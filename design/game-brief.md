@@ -16,6 +16,9 @@ My idea is a fort builder that acts through ancient-medival times with mechnics 
 - Round 2, 3. The end: Hold for N rounds
 - Round 2, 4. First trouble: I like that idea (a light raid in round 1, the first real test around round 3)
 
+- After play: I like it, its of course missing things like more details and animations, but its a great start
+- After play: I liked completing my base for the first time, like hitting the initial checkboxes and fully making a wall ring around my base
+
 **Pitch:** Command a forgotten Roman frontier fort on a stingy budget from Rome: lay out barracks, mess halls, wells and walls so your legionaries stay fed, rested and loyal, then watch them hold the line against raids that swell into a full siege.
 
 **Genre:** fort builder: city builder (layout) + tower defense (walls and waves) + light colony sim (troop needs)
@@ -69,7 +72,8 @@ Round 1 is a light raid that teaches. Round 3 is the first real test: two sides 
 - Failing from bad judgment on resources and allocation · in the slice
 
 ## Keep
--
+- completing the base for the first time: ticking off the legate's first orders *(you said)*
+- fully closing a wall ring around the base, the ground inside turning to packed earth *(you said)*
 
 ## Avoid
 - Steering units by hand: you only place and plan.
