@@ -50,3 +50,29 @@ export function waveOf(r: number, w: WaveRules): string[] {
 export function moraleAfter(n: Needs, factor: number, died: number, perCasualty: number, clean: boolean, cleanBonus: number): number {
   return ((n.food + n.rest) / 2 - 50) * factor + died * perCasualty + (clean ? cleanBonus : 0);
 }
+
+const DIRS: Record<string, [number, number]> = { North: [0, -1], South: [0, 1], East: [1, 0], West: [-1, 0] };
+
+/**
+ * Posts on the palisade for n men at the horn: shared round-robin among the sides the enemy
+ * comes from, each man taking the free wall piece on his side that is nearest the line from the
+ * keep toward that side. A side with no wall facing it gives no post (null: he stays put).
+ */
+export function wallPosts(n: number, walls: Cell[], edges: string[], keep: Cell): (Cell | null)[] {
+  const used = new Set<string>(), out: (Cell | null)[] = [];
+  const ranked = edges.map(edge => {
+    const [dx, dy] = DIRS[edge] ?? [0, -1];
+    return walls
+      .map(w => ({ w, along: (w.c - keep.c) * dx + (w.r - keep.r) * dy, across: Math.abs((w.c - keep.c) * dy - (w.r - keep.r) * dx) }))
+      .filter(o => o.along > 0 && o.across <= o.along + 2)
+      .sort((a, b) => a.across - b.across || a.along - b.along || a.w.c - b.w.c || a.w.r - b.w.r)
+      .map(o => o.w);
+  });
+  for (let i = 0; i < n; i++) {
+    const list = ranked.length ? ranked[i % ranked.length] : [];
+    const pick = list.find(w => !used.has(`${w.c},${w.r}`)) ?? null;
+    if (pick) used.add(`${pick.c},${pick.r}`);
+    out.push(pick);
+  }
+  return out;
+}

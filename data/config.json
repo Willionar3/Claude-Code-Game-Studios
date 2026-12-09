@@ -96,5 +96,13 @@
   "west_from": { "value": 6, "min": 1, "max": 20, "step": 1 },
   "south_from": { "value": 9, "min": 1, "max": 20, "step": 1 },
   "spawn_window": { "value": 22, "min": 3, "max": 90, "step": 1 },
-  "fast_speed": { "value": 2.5, "min": 1, "max": 6, "step": 0.5 }
+  "fast_speed": { "value": 2.5, "min": 1, "max": 6, "step": 0.5 },
+  "anim_attack": { "value": 0.28, "min": 0.05, "max": 1, "step": 0.01 },
+  "march_cadence": { "value": 1.9, "min": 0.5, "max": 5, "step": 0.1 },
+  "stride": { "value": 2.4, "min": 0.5, "max": 6, "step": 0.1 },
+  "fall_time": { "value": 0.45, "min": 0.1, "max": 2, "step": 0.05 },
+  "corpse_time": { "value": 5, "min": 0.5, "max": 30, "step": 0.5 },
+  "hit_flash": { "value": 0.12, "min": 0, "max": 0.5, "step": 0.01 },
+  "crew_march": { "value": 1, "min": 0, "max": 1, "step": 1 },
+  "man_the_walls": { "value": 1, "min": 0, "max": 1, "step": 1 }
 }

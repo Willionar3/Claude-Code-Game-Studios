@@ -63,3 +63,13 @@ holds no comments. The values themselves are in `data/config.json`.
 - `axe_from`: first round with axemen
 - `east_from`: a second side attacks from this round
 - `spawn_window`: seconds over which a wave arrives
+
+---- Animation and marching ------------------------------------------------------------------
+- `anim_attack`: seconds an attack's swing, thrust or chop takes to draw
+- `march_cadence`: steps per second when legionaries march; all in step
+- `stride`: strides per tile for the enemy's out-of-step walk
+- `fall_time`: seconds a dying figure takes to fall
+- `corpse_time`: seconds a fallen figure lies there, fading at the end
+- `hit_flash`: seconds a figure flashes when it is hit
+- `crew_march`: 1 = tower crews march from their barracks and the tower fires only once they arrive; 0 = they start in the tower
+- `man_the_walls`: 1 = at the horn, the field legionaries march to posts on the palisade facing the scouted sides; 0 = they wait at their barracks

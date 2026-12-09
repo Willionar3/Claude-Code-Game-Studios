@@ -1,0 +1,169 @@
+browser	/usr/bin/google-chrome
+time	2026-12-09 05:25:51
+render	cheap
+ua	HeadlessChrome/158.0.0.0
+scene	0	title
+state	0	title	{"t":0,"score":0,"gained":"","round":1,"phase":"build","money":300,"favor":60,"structures":"[10 items]","grid":"[560 items]","roster":[{"id":11,"food":60,"rest":50,"morale":65,"home":null,"alive":true
+scene	1	play
+state	1	play	{"t":0,"score":0,"gained":"","round":1,"phase":"build","money":300,"favor":60,"structures":"[10 items]","grid":"[560 items]","roster":[{"id":11,"food":60,"rest":50,"morale":65,"home":null,"alive":true
+playinput	4	Space
+frame	3481	b217463
+frame	3482	b217463
+frame	3483	b217463
+frame	3484	b217463
+frame	3485	b217463
+frame	3486	b217463
+frame	3487	b217463
+frame	3488	b217463
+frame	3489	b217463
+frame	3490	b217463
+frame	3491	b217463
+frame	3492	b217463
+frame	3493	b217463
+frame	3494	b217463
+frame	3495	b217463
+frame	3496	b217463
+frame	3497	b217463
+frame	3498	b217463
+frame	3499	b217463
+frame	3500	b217463
+frame	3501	b217463
+frame	3502	b217463
+frame	3503	b217463
+frame	3504	b217463
+frame	3505	b217463
+frame	3506	b217463
+frame	3507	b217463
+frame	3508	b217463
+frame	3509	b217463
+frame	3510	b217463
+frame	3511	b217463
+frame	3512	b217463
+frame	3513	b217463
+frame	3514	b217463
+frame	3515	b217463
+frame	3516	b217463
+frame	3517	b217463
+frame	3518	b217463
+frame	3519	b217463
+frame	3520	b217463
+frame	3521	b217463
+frame	3522	b217463
+frame	3523	b217463
+frame	3524	b217463
+frame	3525	b217463
+frame	3526	b217463
+frame	3527	b217463
+frame	3528	b217463
+frame	3529	b217463
+frame	3530	b217463
+frame	3531	b217463
+frame	3532	b217463
+frame	3533	b217463
+frame	3534	b217463
+frame	3535	b217463
+frame	3536	b217463
+frame	3537	b217463
+frame	3538	b217463
+frame	3539	b217463
+frame	3540	b217463
+frame	3541	b217463
+frame	3542	b217463
+frame	3543	b217463
+frame	3544	b217463
+frame	3545	b217463
+frame	3546	b217463
+frame	3547	b217463
+frame	3548	b217463
+frame	3549	b217463
+frame	3550	b217463
+frame	3551	b217463
+frame	3552	b217463
+frame	3553	b217463
+frame	3554	b217463
+frame	3555	b217463
+frame	3556	b217463
+frame	3557	b217463
+frame	3558	b217463
+frame	3559	b217463
+frame	3560	b217463
+frame	3561	b217463
+frame	3562	b217463
+frame	3563	b217463
+frame	3564	b217463
+frame	3565	b217463
+frame	3566	b217463
+frame	3567	b217463
+frame	3568	b217463
+frame	3569	b217463
+frame	3570	b217463
+frame	3571	b217463
+frame	3572	b217463
+frame	3573	b217463
+frame	3574	b217463
+frame	3575	b217463
+frame	3576	b217463
+frame	3577	b217463
+frame	3578	b217463
+frame	3579	b217463
+frame	3580	b217463
+frame	3581	b217463
+frame	3582	b217463
+frame	3583	b217463
+frame	3584	b217463
+frame	3585	b217463
+frame	3586	b217463
+frame	3587	b217463
+frame	3588	b217463
+frame	3589	b217463
+frame	3590	b217463
+frame	3591	b217463
+frame	3592	b217463
+frame	3593	b217463
+frame	3594	b217463
+frame	3595	b217463
+frame	3596	b217463
+frame	3597	b217463
+frame	3598	b217463
+frame	3599	b217463
+frame	3600	b217463
+state	3600	play	{"t":59.98,"score":40,"gained":"","round":1,"phase":"report","money":280,"favor":65,"structures":"[10 items]","grid":"[560 items]","roster":[{"id":11,"food":22,"rest":23,"morale":62,"home":null,"alive
+digits	log	16px Georgia, "Times New Roman", serif	tabular	0
+digits	log	bold 18px Georgia, "Times New Roman", serif	tabular	0
+digits	log	13px Georgia, "Times New Roman", serif	tabular	0
+digits	log	bold 15px Georgia, "Times New Roman", serif	tabular	0
+digits	log	14px Georgia, "Times New Roman", serif	tabular	0
+digits	log	bold 22px Georgia, "Times New Roman", serif	tabular	0
+digits	log	15px Georgia, "Times New Roman", serif	tabular	0
+loop	log	none	no loop() step was marked
+first	log	none	no state.beat
+pressure	none	the game set no number state.margin in play
+steptime	3600	0.010	5.800
+frametime	60	12.4	65.9	300	3	2
+done	3600	play	stop	60.0	3727
+measured	1280x720
+text	play	canvas	16,9,114,23	24.0	12.47	inside	Round 1 / 10
+text	play	canvas	16,31,52,43	18.0	9.51	inside	Report
+text	play	canvas	210,18,237,31	24.0	12.47	inside	280
+text	play	canvas	262,19,298,30	18.0	6.68	inside	denarii
+text	play	canvas	354,10,385,20	18.0	9.51	inside	Favor
+text	play	canvas	462,25,475,35	18.0	12.47	inside	65
+text	play	canvas	516,12,555,23	21.0	12.47	inside	4 men
+text	play	canvas	516,29,549,40	18.0	6.50	inside	beds 0
+text	play	canvas	645,33,666,42	16.5	6.68	inside	food
+text	play	canvas	747,34,763,42	16.5	6.68	inside	rest
+text	play	canvas	840,33,870,42	16.5	6.66	inside	morale
+text	play	canvas	504,230,775,251	30.0	9.97	inside	Report to the legate: round 1
+text	play	canvas	388,269,632,284	21.0	11.61	inside	Raiders slain: 4   ·   Legionaries fallen: 0
+text	play	canvas	388,291,588,306	21.0	11.61	inside	Wages paid: 20 denarii for 4 men
+text	play	canvas	388,319,504,334	21.0	7.85	inside	The legate judges:
+text	play	canvas	400,344,416,355	21.0	9.39	inside	+8
+text	play	canvas	428,344,548,358	21.0	11.61	inside	The post held cleanly
+text	play	canvas	404,366,416,377	21.0	7.10	inside	-3
+text	play	canvas	428,366,539,377	21.0	11.61	inside	Wasted on idle well
+text	play	canvas	526,397,754,412	21.0	9.96	inside	Favor 65  ·  next budget 229 denarii
+text	play	canvas	571,446,709,461	22.5	5.88	inside	Next season  [Enter]
+text	play	canvas	1177,701,1268,712	16.5	7.03	inside	P pause  ·  M mute
+screen	3600	play	808d79d2	drawn
+uncaught	0
+shot	/home/user/Claude-Code-Game-Studios/production/qa/evidence/grow-hold-the-limes/story.png	257190

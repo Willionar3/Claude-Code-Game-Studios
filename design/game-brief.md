@@ -62,6 +62,7 @@ Round 1 is a light raid that teaches. Round 3 is the first real test: two sides 
 - [x] The legate's budget each round and a favor meter, with dispatches that judge your choices
 - [x] A round report; a win at round 10 and three ways to lose
 - [x] Era select (Roman Frontier playable, other eras locked) (thin stand-in)
+- [x] Soldiers march to their posts and towers; walk, attack, hit and death animations for every figure
 
 ## Your systems
 - Layout rules to care for troops, defend the walls and keep the base running · in the slice

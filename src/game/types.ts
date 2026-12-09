@@ -34,7 +34,17 @@ export interface Unit {
   x: number; y: number; hp: number; cd: number;
   home: { x: number; y: number };
   face: number; swing: number;
+  /** Walk cycle: phase or distance walked, whether it moved this step, and its hit flash. */
+  walk: number; moving: boolean; hitT: number;
+  /** Where it stood at the start of the step. */
+  px: number; py: number;
 }
+
+/** A tower crew marching from the barracks to its tower at the horn. */
+export interface Marcher { sol: Soldier; x: number; y: number; tower: Structure }
+
+/** A fallen figure: it falls, lies, then fades. */
+export interface Corpse { kind: string; x: number; y: number; face: number; t: number }
 
 /** A grid cell. */
 export interface Cell { c: number; r: number }
@@ -67,4 +77,5 @@ export interface State {
   inside: { cells: Uint8Array; enclosed: boolean } | null; dragging: boolean; lastPaint: number;
   stats: { killed: number; lost: number; deserted: number; died: number }; rs: RoundStats | null; lose: string;
   trees: Tree[]; hover: Cell | null; keepRef: Structure; attackT: number;
+  marchers: Marcher[]; corpses: Corpse[];
 }

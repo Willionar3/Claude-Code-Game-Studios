@@ -4,8 +4,9 @@
 import { CONFIG, tune, type TuneKey } from './config';
 import { params, manual, clock, seedFrom, install } from './hook';
 import { rng, setSeed } from './game/rng';
-import { cheb, clamp, hash, effOf, budgetOf, edgesOf, waveOf, moraleAfter } from './game/rules';
-import type { State, Structure, Enemy, Soldier, Unit, Cell, Loose } from './game/types';
+import { cheb, clamp, hash, effOf, budgetOf, edgesOf, waveOf, moraleAfter, wallPosts } from './game/rules';
+import { walkPose, attackProgress, thrust, chopAngle, fallPose, corpseGone } from './game/anim';
+import type { State, Structure, Enemy, Soldier, Unit, Cell, Loose, Corpse } from './game/types';
 import { W, H, FONT, INK, ctx, clear, text, wrap, P, R, L, E, shadow } from './screen';
 import { down, hit, pressed, mouse } from './input';
 import { SFX, muted, setMuted } from './audio';
@@ -65,7 +66,7 @@ function reset() {
     shots: [], fx: [], floaters: [], queue: [], spawnT: 0, tool: null, speed: 1, report: null,
     dispatch: [], nextId: 1, flow: null, flowDirty: true, inside: null, dragging: false, lastPaint: -1,
     stats: { killed: 0, lost: 0, deserted: 0, died: 0 }, rs: null, lose: '', trees: [], hover: null,
-    keepRef: null, attackT: 0,
+    keepRef: null, attackT: 0, marchers: [], corpses: [],
   };
   // The forest band, where the raiders come from.
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (isForest(c, r)) {
@@ -235,8 +236,20 @@ function soundHorn() {
   // Crews to the towers first, the rest to the field.
   for (const t of ofKind('tower')) t.crew = null;
   const free = st.roster.slice();
-  for (const t of ofKind('tower')) { if (!free.length) break; t.crew = free.shift(); t.crew.post = t; t.cd = 0.5; }
-  st.units = free.map(sol => { sol.post = null; return { sol, x: sol.x, y: sol.y, hp: tune.hp_legionary, cd: 0, home: { x: sol.x, y: sol.y }, face: 1, swing: 0 }; });
+  st.marchers = [];
+  for (const t of ofKind('tower')) {
+    if (!free.length) break;
+    t.crew = free.shift(); t.crew.post = t; t.cd = 0.5;
+    t.crewIn = !tune.crew_march;
+    if (!t.crewIn) st.marchers.push({ sol: t.crew, x: t.crew.x, y: t.crew.y, tower: t });
+  }
+  st.units = free.map(sol => { sol.post = null; return { sol, x: sol.x, y: sol.y, hp: tune.hp_legionary, cd: 0, home: { x: sol.x, y: sol.y }, face: 1, swing: 0, walk: 0, moving: false, hitT: 0, px: sol.x, py: sol.y }; });
+  // The rest march to posts on the palisade facing the scouted sides.
+  if (tune.man_the_walls) {
+    const walls = st.structures.filter(s => s.kind === 'wall' || s.kind === 'gate').map(s => ({ c: s.c, r: s.r }));
+    const posts = wallPosts(st.units.length, walls, edgesFor(st.round), { c: KEEP_C + 0.5, r: KEEP_R + 0.5 });
+    st.units.forEach((u, i) => { const p = posts[i]; if (p) u.home = { x: p.c + 0.5, y: p.r + 0.55 }; });
+  }
   // The wave.
   const kinds = waveFor(st.round), edges = edgesFor(st.round);
   for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
@@ -273,7 +286,7 @@ function damageStructure(s: Loose, d: number) {
 function destroyStructure(s: Loose) {
   const st = state;
   if (s.kind === 'keep') { s.hp = 0; return; }
-  if (s.kind === 'tower' && s.crew) { killSoldier(s.crew); s.crew = null; }
+  if (s.kind === 'tower' && s.crew) { if (s.crewIn) killSoldier(s.crew); else { s.crew.post = null; state.marchers = state.marchers.filter(m => m.tower !== s); } s.crew = null; }
   removeStructure(s);
   st.rs && st.rs.lost.push(s.kind); st.stats.lost++;
   const p = worldOf(s.c + 0.5, s.r + 0.5);
@@ -284,6 +297,10 @@ function destroyStructure(s: Loose) {
 function killSoldier(sol: Loose) {
   if (!sol.alive) return;
   sol.alive = false; state.roster.splice(state.roster.indexOf(sol), 1);
+  const u = state.units.find(v => v.sol === sol);
+  if (u) state.corpses.push({ kind: 'legionary', x: u.x, y: u.y, face: u.face, t: 0 });
+  else if (sol.post) state.corpses.push({ kind: 'legionary', x: sol.post.c + 0.5, y: sol.post.r + 0.95, face: 1, t: 0 });
+  state.marchers = state.marchers.filter(m => m.sol !== sol);
   state.units = state.units.filter(u => u.sol !== sol);
   if (state.rs) state.rs.died++; state.stats.died++;
 }
@@ -300,8 +317,14 @@ function updateAttack(dt: number) {
   const kc = keep.c + 1, kr = keep.r + 1;
 
   // Towers.
+  for (const m of st.marchers.slice()) { // crews marching to their towers
+    const tx = m.tower.c + 0.5, ty = m.tower.r + 0.9;
+    const d = Math.hypot(tx - m.x, ty - m.y), sp = tune.leg_speed * dt;
+    if (d <= sp || !st.structures.includes(m.tower)) { m.tower.crewIn = true; st.marchers.splice(st.marchers.indexOf(m), 1); continue; }
+    m.x += (tx - m.x) / d * sp; m.y += (ty - m.y) / d * sp;
+  }
   for (const t of ofKind('tower')) {
-    if (!t.crew) continue;
+    if (!t.crew || !t.crewIn) continue;
     t.cd -= dt;
     if (t.cd > 0) continue;
     let best = null, bd = tune.tower_range;
@@ -314,6 +337,8 @@ function updateAttack(dt: number) {
   }
 
   // Legionaries in the field.
+  for (const u of st.units) { u.px = u.x; u.py = u.y; }
+  for (const e of st.enemies) { e.px = e.x; e.py = e.y; }
   for (const u of st.units) {
     u.swing = Math.max(0, u.swing - dt);
     let tgt = null, bd = 1e9;
@@ -327,7 +352,7 @@ function updateAttack(dt: number) {
       u.face = tgt.x < u.x ? -1 : 1;
       if (bd <= tune.leg_reach) {
         u.cd -= dt;
-        if (u.cd <= 0) { u.cd = 0.5; u.swing = 0.2; hurtEnemy(tgt, tune.leg_dps * 0.5 * eff(u.sol)); SFX.clash(); }
+        if (u.cd <= 0) { u.cd = 0.5; u.swing = tune.anim_attack; hurtEnemy(tgt, tune.leg_dps * 0.5 * eff(u.sol)); SFX.clash(); }
         continue;
       }
       gx = tgt.x; gy = tgt.y;
@@ -364,7 +389,7 @@ function updateAttack(dt: number) {
       for (const t of ofKind('tower')) { const d = Math.hypot(t.c + 0.5 - e.x, t.r + 0.5 - e.y); if (d < bd) { bd = d; tgt = t; } }
       if (tgt) {
         e.cd -= dt;
-        if (e.cd <= 0) { e.cd = tune.slinger_interval; e.swing = 0.3; st.shots.push({ kind: 'stone', x0: e.x, y0: e.y, h0: 14, tgt, t: 0, dur: 0.45, dmg: tune.slinger_damage }); }
+        if (e.cd <= 0) { e.cd = tune.slinger_interval; e.swing = tune.anim_attack; st.shots.push({ kind: 'stone', x0: e.x, y0: e.y, h0: 14, tgt, t: 0, dur: 0.45, dmg: tune.slinger_damage }); }
         continue;
       }
     }
@@ -375,12 +400,12 @@ function updateAttack(dt: number) {
       if (tgt) {
         e.face = tgt.x < e.x ? -1 : 1;
         e.cd -= dt;
-        if (e.cd <= 0) { e.cd = 0.6; e.swing = 0.2; tgt.hp -= tune[K.dps] * 0.6; if (tgt.hp <= 0) killSoldier(tgt.sol); }
+        if (e.cd <= 0) { e.cd = 0.6; e.swing = tune.anim_attack; tgt.hp -= tune[K.dps] * 0.6; tgt.hitT = tune.hit_flash; if (tgt.hp <= 0) killSoldier(tgt.sol); }
         continue;
       }
     }
     // At the keep: attack it.
-    if (here >= 0 && st.grid[here] === keep) { e.cd -= dt; if (e.cd <= 0) { e.cd = 0.6; e.swing = 0.2; damageStructure(keep, tune[K.dps] * 0.6); } continue; }
+    if (here >= 0 && st.grid[here] === keep) { e.cd -= dt; if (e.cd <= 0) { e.cd = 0.6; e.swing = tune.anim_attack; damageStructure(keep, tune[K.dps] * 0.6); } continue; }
     // Otherwise follow the flow downhill to the keep.
     let best = -1, bd = 1e9;
     if (here >= 0) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -402,7 +427,7 @@ function updateAttack(dt: number) {
       if (e.kind === 'siege' && (s.kind === 'wall' || s.kind === 'gate' || s.kind === 'tower')) { e.deployT = tune.siege_deploy; e.wallC = bc; e.wallR = br; continue; }
       e.cd -= dt; e.face = bc < c ? -1 : 1;
       if (e.kind === 'siege') continue;
-      if (e.cd <= 0) { e.cd = 0.6; e.swing = 0.2; damageStructure(s, tune[K.dps] * 0.6); if (e.kind === 'ram') SFX.crash(); }
+      if (e.cd <= 0) { e.cd = 0.6; e.swing = tune.anim_attack; damageStructure(s, tune[K.dps] * 0.6); if (e.kind === 'ram') SFX.crash(); }
       continue;
     }
     const tx = bc + 0.5 + e.ox, ty = br + 0.5 + e.oy;
@@ -419,18 +444,22 @@ function updateAttack(dt: number) {
       const g = sh.tgt;
       if (sh.kind === 'arrow') { if (st.enemies.includes(g)) hurtEnemy(g, sh.dmg * (g.kind === 'axeman' ? 1 - tune.axeman_armor : 1)); }
       else if (g.kind && KINDS[g.kind]) { if (st.structures.includes(g)) damageStructure(g, sh.dmg); }
-      else if (st.units.includes(g)) { g.hp -= sh.dmg; if (g.hp <= 0) killSoldier(g.sol); }
+      else if (st.units.includes(g)) { g.hp -= sh.dmg; g.hitT = tune.hit_flash; if (g.hp <= 0) killSoldier(g.sol); }
     }
   }
   st.shots = st.shots.filter(s => !s.done);
   st.enemies = st.enemies.filter(e => e.hp > 0);
+  // Walk cycles and hit flashes, from how far each figure moved this step.
+  for (const u of st.units) { const d = Math.hypot(u.x - u.px, u.y - u.py); u.moving = d > 1e-4; u.walk += d; u.hitT = Math.max(0, u.hitT - dt); }
+  for (const e of st.enemies) { const d = Math.hypot(e.x - e.px, e.y - e.py); e.moving = d > 1e-4; e.walk = (e.walk || 0) + d; e.hitT = Math.max(0, (e.hitT || 0) - dt); }
 
   if (keep.hp <= 0) { lose('The keep has fallen. The frontier is open.'); return; }
   if (!st.queue.length && !st.enemies.length && st.attackT > 2) endAttack();
 }
 function hurtEnemy(e: Loose, d: number) {
-  e.hp -= d;
+  e.hp -= d; e.hitT = tune.hit_flash;
   if (e.hp <= 0 && !e.dead) {
+    state.corpses.push({ kind: e.kind, x: e.x, y: e.y, face: e.face, t: 0 });
     e.dead = true; state.stats.killed++; if (state.rs) state.rs.killed++; state.score += e.kind === 'ram' || e.kind === 'siege' ? 50 : 10;
     const p = worldOf(e.x, e.y);
     for (let i = 0; i < 6; i++) state.fx.push({ x: p.x, y: p.y - 6, vx: (rng() - 0.5) * 50, vy: -30 - rng() * 30, t: 0.5, col: '#5b6b80', s: 2.5 });
@@ -485,7 +514,7 @@ function endAttack() {
   const budget = budgetFor(st.round + 1, st.favor);
   st.report = { round: st.round, lines, favor, df, budget, deserted };
   for (const t of ofKind('tower')) { if (t.crew) t.crew.post = null; t.crew = null; }
-  st.units = []; st.enemies = []; st.shots = [];
+  st.units = []; st.enemies = []; st.shots = []; st.marchers = [];
   events.push({ type: 'report', round: st.round });
 
   if (deserted && st.roster.length < tune.min_garrison) { lose('The garrison deserted. A fort with no men is no fort.'); return; }
@@ -705,22 +734,53 @@ function drawTree(t: Loose) {
   P([x, y - 55 * s, x - 7 * s, y - 38 * s, x + 7 * s, y - 38 * s], '#3f7444');
 }
 
+// ---- Figures: poses ------------------------------------------------------------------------
+/** How a figure stands this frame: its walk phase (radians), whether it walks, and its attack progress (0 = none). */
+interface Pose { phase: number; moving: boolean; k: number }
+const REST: Pose = { phase: 0, moving: false, k: 0 };
+/** Legionaries march in step: one shared cadence. */
+function legionPose(moving: boolean, swing: number): Pose {
+  return { phase: state.t * tune.march_cadence * Math.PI * 2, moving, k: attackProgress(swing, tune.anim_attack) };
+}
+/** The enemy walks out of step: each by the ground it has covered. */
+function enemyPose(e: Enemy): Pose {
+  if (!e) return REST;
+  return { phase: (e.walk || 0) * tune.stride * Math.PI * 2, moving: !!e.moving, k: attackProgress(e.swing || 0, tune.anim_attack) };
+}
+/** Two legs from the hips to the feet, walking or standing. */
+function legs(p: Pose, col: string, w: number, hipY: number, spread: number): number {
+  const wp = walkPose(p.phase, p.moving);
+  L(-spread * 0.6, hipY, -spread + wp.footA, -wp.liftA, col, w);
+  L(spread * 0.6, hipY, spread + wp.footB, -wp.liftB, col, w);
+  return wp.bob;
+}
+/** Draws a figure with a white flash when it was just hit. */
+function flashing(hit: boolean, draw: () => void): void {
+  if (hit) { ctx.save(); ctx.filter = 'brightness(2.4) saturate(0.3)'; draw(); ctx.restore(); }
+  else draw();
+}
+
 // ---- Figures: the legion -------------------------------------------------------------------
-function drawLegionary(x: number, y: number, face: number, sol: Loose, swing = 0, sc = 1) {
+function drawLegionary(x: number, y: number, face: number, sol: Loose, sc = 1, p: Pose = REST) {
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 0, 7, 2.5);
-  L(-2.5, 0, -2, -6, '#4a3424', 2.2); L(2.5, 0, 2, -6, '#4a3424', 2.2);             // legs
+  const bob = legs(p, '#4a3424', 2.2, -6, 2.5);
+  const th = thrust(p.k);
+  ctx.translate(0, bob); ctx.rotate(th * 0.14);                                       // lean into the blow
   P([-5, -6, 5, -6, 4, -15, -4, -15], '#b23a2e');                                   // tunic
   R(-4.2, -15, 8.4, 5, '#a9a9a0', INK, 1); L(-4, -12.5, 4, -12.5, '#6f6f68', 0.8);   // lorica bands
   E(0, -18.5, 3.2, 3.2, '#e0b48a', INK, 1);                                          // face
   P([-3.8, -19, -3.4, -22.5, 0, -23.5, 3.4, -22.5, 3.8, -19], '#c99a3a', INK, 1);    // bronze helmet
   P([-4.5, -23, 4.5, -23, 3.5, -25.5, -3.5, -25.5], '#c83a2a', INK, 0.8);            // transverse crest
-  const a = swing > 0 ? -0.9 : 0;                                                     // pilum or gladius
-  ctx.save(); ctx.translate(4, -12); ctx.rotate(a);
+  ctx.save();                                                                          // pilum: shouldered on the march, thrust in a fight
+  ctx.translate(4 + th * 5, -12 + th * 1.5);
+  ctx.rotate(p.k > 0 ? 0.25 + th * 1.2 : p.moving ? 0.15 + walkPose(p.phase, true).arm * 0.3 : 0);
   L(0, 4, 0, -16, '#6b4a2e', 1.4); P([0, -20, -1.5, -15.5, 1.5, -15.5], '#cfcfcf', INK, 0.8);
   ctx.restore();
-  P([-8.5, -5, -3.5, -5, -3, -18, -8, -18], '#b83226', INK, 1.1);                    // scutum
+  ctx.save(); ctx.translate(th * 2.5, 0);                                              // scutum, pushed forward with the thrust
+  P([-8.5, -5, -3.5, -5, -3, -18, -8, -18], '#b83226', INK, 1.1);
   L(-5.8, -6, -5.8, -17, '#e2b84a', 1); E(-5.8, -11.5, 1.6, 1.6, '#e2b84a', INK, 0.6);
+  ctx.restore();
   ctx.restore();
   if (sol) needRing(x, y - 34 * sc, sol, sc);
 }
@@ -734,35 +794,38 @@ function needRing(x: number, y: number, sol: Loose, sc = 1) {
     ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + span * clamp(sol[k], 0, 100) / 100); ctx.strokeStyle = col; ctx.lineWidth = 2.2 * sc; ctx.stroke();
   });
 }
-function drawArcher(x: number, y: number, sc = 1) { // a legionary auxiliary on a tower: bow, no scutum
+/** An auxiliary archer on a tower; draw is how far the bowstring is pulled (0-1). */
+function drawArcher(x: number, y: number, sc = 1, draw = 0) {
   ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
   P([-4, 0, 4, 0, 3.5, -9, -3.5, -9], '#8a3a2e');
   E(0, -12, 3, 3, '#e0b48a', INK, 1);
   P([-3.5, -12.5, -3, -15.5, 0, -16.5, 3, -15.5, 3.5, -12.5], '#c99a3a', INK, 1);
   ctx.beginPath(); ctx.arc(6, -7, 7, -1.3, 1.3); ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 1.6; ctx.stroke();
-  L(8, -13.5, 8, -0.5, '#e8e0c8', 0.8);
+  const sx = 8 - draw * 6;                                                              // the string, pulled back to the cheek
+  L(7.9, -13.6, sx, -7, '#e8e0c8', 0.8); L(sx, -7, 7.9, -0.4, '#e8e0c8', 0.8);
+  if (draw > 0.15) L(sx, -7, sx + 11, -7, '#3a2a1e', 1.1);                              // the nocked arrow
   ctx.restore();
 }
 
 // ---- Figures: the enemy --------------------------------------------------------------------
 const WOAD = '#6f86a6', WOAD_D = '#4e6383';
 function drawRaider(x: number, y: number, face: number, e: Loose, sc = 1) {
-  const bob = e ? Math.sin(e.anim * 10) * 0.8 : 0;
-  ctx.save(); ctx.translate(x, y + bob); ctx.scale(face * sc, sc);
-  shadow(0, -bob, 6, 2.2);
-  L(-2, 0, -3, -6, '#5a3d27', 2.2); L(2, 0, 3, -6, '#5a3d27', 2.2);
+  const p = enemyPose(e);
+  ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
+  shadow(0, 0, 6, 2.2);
+  const bob = legs(p, '#5a3d27', 2.2, -6, 2.5);
+  ctx.translate(0, bob);
   P([-4, -6, 4, -6, 3, -14, -3, -14], WOAD);                                  // bare woad torso
   L(-2, -12, 1, -8, WOAD_D, 1); L(1, -13, -1, -9, WOAD_D, 1);                // woad swirls
   R(-4.5, -7.5, 9, 2.5, '#7a5a3a', INK, 0.8);                                // belt
   E(0, -17, 3, 3, WOAD, INK, 1);
   P([-4, -17, -5, -22, -2, -20, 0, -24, 2, -20, 5, -22, 4, -17], '#c9822e', INK, 0.9); // wild hair
-  {                                                                          // torch
-    ctx.save(); ctx.translate(5, -11); ctx.rotate(e && e.swing > 0 ? -0.8 : -0.25);
-    L(0, 4, 0, -10, '#6b4a2e', 1.6);
-    const fl = e ? Math.sin(e.anim * 20) * 1.2 : 0;
-    P([0, -18 - fl, -3, -11, 0, -9, 3, -11], '#ffb33a', '#c2501e', 0.8);
-    ctx.restore();
-  }
+  ctx.save(); ctx.translate(5, -11);                                         // torch: swung overhead and down
+  ctx.rotate(chopAngle(p.k, -0.25 + walkPose(p.phase, p.moving).arm, -1.9, 0.9));
+  L(0, 4, 0, -10, '#6b4a2e', 1.6);
+  const fl = e ? Math.sin((e.anim || 0) * 20) * 1.2 : 0;
+  P([0, -18 - fl, -3, -11, 0, -9, 3, -11], '#ffb33a', '#c2501e', 0.8);
+  ctx.restore();
   ctx.restore();
 }
 function drawLadderRaider(x: number, y: number, face: number, e: Loose, sc = 1) {
@@ -777,16 +840,18 @@ function drawLadderRaider(x: number, y: number, face: number, e: Loose, sc = 1) 
   drawRaider(x, y - (cl ? e.climbT / tune.climb_time * 10 : 0), face, e, sc);
 }
 function drawAxeman(x: number, y: number, face: number, e: Loose, sc = 1) {
-  const bob = e ? Math.sin(e.anim * 6) * 0.6 : 0;
-  ctx.save(); ctx.translate(x, y + bob); ctx.scale(face * sc, sc);
-  shadow(0, -bob, 9, 3);
-  L(-3, 0, -3.5, -7, '#4a3424', 3); L(3, 0, 3.5, -7, '#4a3424', 3);
+  const p = enemyPose(e);
+  ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
+  shadow(0, 0, 9, 3);
+  const bob = legs(p, '#4a3424', 3, -7, 3.2);
+  ctx.translate(0, bob);
+  ctx.rotate(p.k > 0.45 ? thrust((p.k - 0.45) / 0.55) * 0.18 : p.k > 0 ? -0.08 : 0); // rears back, then throws his weight in
   P([-7, -7, 7, -7, 6, -19, -6, -19], '#7d7f7a');                            // mail shirt, broad
   for (let i = -16; i <= -9; i += 3) L(-6, i, 6, i, '#5f615c', 0.7);
   E(0, -22.5, 3.6, 3.6, WOAD, INK, 1);
   P([-4.2, -22, 0, -29, 4.2, -22], '#8c8f94', INK, 1);                       // conical helmet
   L(0, -24, 0, -20, INK, 1.2);                                                // nasal guard
-  ctx.save(); ctx.translate(6, -14); ctx.rotate(e && e.swing > 0 ? 0.9 : -0.3); // the great axe
+  ctx.save(); ctx.translate(6, -14); ctx.rotate(chopAngle(p.k, -0.3, -2.0, 1.2)); // the great axe: wind-up, then the chop
   L(0, 6, 0, -14, '#6b4a2e', 2);
   P([0, -14, 6, -17, 7, -10, 0, -10], '#b9bcbf', INK, 1);
   ctx.restore();
@@ -795,47 +860,82 @@ function drawAxeman(x: number, y: number, face: number, e: Loose, sc = 1) {
   ctx.restore();
 }
 function drawSlinger(x: number, y: number, face: number, e: Loose, sc = 1) {
+  const p = enemyPose(e);
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 0, 6, 2);
-  L(-3, 0, -1, -5, '#5a3d27', 2.2); L(3, 0, 1.5, -5, '#5a3d27', 2.2);       // crouched legs
+  const bob = p.moving ? legs(p, '#5a3d27', 2.2, -5, 2.5) : (L(-3, 0, -1, -5, '#5a3d27', 2.2), L(3, 0, 1.5, -5, '#5a3d27', 2.2), 0); // crouched when slinging
+  ctx.translate(0, bob);
   P([-4, -5, 4, -5, 2, -12, -3, -12], '#5e7d5a');                            // hooded cloak, green-grey
   P([-3.5, -12, 0, -18, 3.5, -12], '#4f6b4c', INK, 1);                        // hood
   E(0.5, -12.5, 1.8, 1.8, WOAD, INK, 0.8);
-  const a = e ? e.anim * (e.swing > 0 ? 25 : 12) : 0.8;                       // the whirling sling
-  const sx = 3 + Math.cos(a) * 7, sy = -18 + Math.sin(a) * 3;
-  L(2.5, -11, 3, -18, '#7a5a3a', 1);
-  ctx.beginPath(); ctx.moveTo(3, -18); ctx.lineTo(sx, sy); ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 1; ctx.stroke();
-  P([sx - 1.6, sy, sx, sy - 1.6, sx + 1.6, sy, sx, sy + 1.6], '#9a948a', INK, 0.6);
+  if (p.k > 0) {                                                              // the release: arm flung forward, stone gone
+    const r = thrust(p.k);
+    L(2.5, -11, 6 + r * 4, -16 + r * 4, '#7a5a3a', 1);
+    L(6 + r * 4, -16 + r * 4, 10 + r * 5, -12, '#7a5a3a', 1);
+  } else {                                                                    // the whirl overhead
+    const a = e ? (e.anim || 0) * 12 : 0.8;
+    const sx = 3 + Math.cos(a) * 7, sy = -18 + Math.sin(a) * 3;
+    L(2.5, -11, 3, -18, '#7a5a3a', 1);
+    ctx.beginPath(); ctx.moveTo(3, -18); ctx.lineTo(sx, sy); ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 1; ctx.stroke();
+    P([sx - 1.6, sy, sx, sy - 1.6, sx + 1.6, sy, sx, sy + 1.6], '#9a948a', INK, 0.6);
+  }
   ctx.restore();
 }
+/** A wooden wheel whose spokes turn as it rolls. */
+function wheel(x: number, y: number, r: number, turn: number) {
+  E(x, y, r, r, '#5e4630', INK, 1.1);
+  for (let i = 0; i < 2; i++) { const a = turn + i * Math.PI / 2; L(x - Math.cos(a) * (r - 1), y - Math.sin(a) * (r - 1), x + Math.cos(a) * (r - 1), y + Math.sin(a) * (r - 1), '#3b2a1e', 0.8); }
+}
 function drawRam(x: number, y: number, face: number, e: Loose, sc = 1) {
+  const p = enemyPose(e), turn = e ? (e.walk || 0) * 4 : 0;
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 1, 18, 4);
-  const swing = e && e.swing > 0 ? 4 : 0;
+  const swing = thrust(p.k) * 7 - (p.k > 0 && p.k < 0.3 ? 2 : 0);           // drawn back, then driven home
   R(-6 + swing, -11, 26, 5, '#7a5634', INK, 1.1);                             // the log
   P([20 + swing, -12, 25 + swing, -8.5, 20 + swing, -5], '#7d8288', INK, 1);  // iron head
   P([-16, -4, 12, -4, 8, -22, -12, -22], '#8b6a45');                          // the hide-covered shed
   for (let i = -12; i < 10; i += 5) L(i, -5, i + 2, -21, '#6e5235', 0.8);
   P([-12, -22, 8, -22, 4, -25, -9, -25], '#a07a50', INK, 1);
-  for (const wx of [-11, 7]) { E(wx, -2, 4, 4, '#5e4630', INK, 1.1); L(wx - 3, -2, wx + 3, -2, '#3b2a1e', 0.8); L(wx, -5, wx, 1, '#3b2a1e', 0.8); }
+  for (const wx of [-11, 7]) wheel(wx, -2, 4, turn);
   E(-16, -9, 2.2, 2.2, WOAD, INK, 0.8); E(13, -9, 2.2, 2.2, WOAD, INK, 0.8); // crew peeking out
   ctx.restore();
 }
 function drawSiege(x: number, y: number, face: number, e: Loose, sc = 1) {
+  const turn = e ? (e.walk || 0) * 4 : 0, sway = e && e.moving ? Math.sin((e.walk || 0) * 9) * 0.02 : 0;
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 1, 16, 4);
+  ctx.save(); ctx.rotate(sway);                                                 // it lurches as it rolls
   P([-12, 0, 12, 0, 10, -56, -10, -56], '#8a6845');
   for (let i = -48; i < 0; i += 8) L(-11.5, i, 11.5, i, '#6e5235', 1);        // planking
   L(-6, -2, -6, -54, '#5e4630', 1.2); L(6, -2, 6, -54, '#5e4630', 1.2);
   P([-12, -56, 12, -56, 12, -62, -12, -62], '#9c7a52', INK, 1.2);              // fighting top
   for (let i = -11; i <= 9; i += 5) R(i, -66, 3, 4, '#9c7a52', INK, 0.8);
-  const open = e && e.deployT !== undefined;                                    // drawbridge
-  if (open) P([10, -50, 22, -48, 22, -45, 10, -46], '#7a5634', INK, 1);
-  else P([8, -50, 11, -50, 11, -34, 8, -34], '#7a5634', INK, 1);
-  for (const wx of [-8, 8]) { E(wx, -1, 4, 4, '#5e4630', INK, 1.1); }
+  const open = e && e.deployT !== undefined;                                    // drawbridge, lowered over a few frames
+  const k = open ? clamp(1 - e.deployT / tune.siege_deploy, 0, 1) : 0;
+  ctx.save(); ctx.translate(10, -50); ctx.rotate(-Math.PI / 2 * (1 - Math.min(1, k * 3)) + 0.05);
+  P([0, 0, 13, 0, 13, 3, 0, 3], '#7a5634', INK, 1);
+  ctx.restore();
+  ctx.restore();
+  for (const wx of [-8, 8]) wheel(wx, -1, 4, turn);
   ctx.restore();
 }
 const DRAW_ENEMY: Record<string, (x: number, y: number, face: number, e: Enemy, sc?: number) => void> = { raider: drawRaider, ladder: drawLadderRaider, axeman: drawAxeman, slinger: drawSlinger, ram: drawRam, siege: drawSiege };
+
+/** A fallen figure: it topples back from where it faced, lies a while, then fades. Engines sink and darken. */
+function drawCorpse(c: Corpse) {
+  const fp = fallPose(c.t, tune.fall_time, tune.corpse_time);
+  ctx.save(); ctx.globalAlpha = fp.alpha; ctx.translate(c.x * T, c.y * TD);
+  if (c.kind === 'ram' || c.kind === 'siege') {
+    ctx.filter = `brightness(${1 - fp.tilt * 0.55})`; ctx.translate(0, fp.tilt * 5);
+    ctx.rotate(c.face * fp.tilt * (c.kind === 'siege' ? 0.5 : 0.12));
+    DRAW_ENEMY[c.kind](0, 0, c.face, null);
+  } else {
+    ctx.rotate(-c.face * fp.tilt * Math.PI / 2);
+    if (c.kind === 'legionary') drawLegionary(0, 0, c.face, null);
+    else DRAW_ENEMY[c.kind](0, 0, c.face, null);
+  }
+  ctx.restore();
+}
 
 // ---- Structures ----------------------------------------------------------------------------
 function box(x: number, y: number, w: number, d: number, h: number, top: Loose, front: Loose) { R(x, y + d - h, w, h, front); R(x, y - h, w, d, top); }
@@ -913,7 +1013,7 @@ function drawStructure(s: Loose) {
       L(x + 7, y + d - 6, x + w - 7, y - 20, '#7a5634', 1.2); L(x + w - 7, y + d - 6, x + 7, y - 20, '#7a5634', 1.2);
       box(x + 2, y - 26, w - 4, d - 6, 8, '#b08458', '#8a6540');              // platform
       for (let i = x + 3; i < x + w - 3; i += 6) R(i, y - 40, 3, 6, '#8a6540', INK, 0.8);
-      if (s.crew) drawArcher(x + w / 2, y - 26, 1);
+      if (s.crew && (s.crewIn || state.phase !== 'attack')) drawArcher(x + w / 2, y - 26, 1, state.phase === 'attack' ? clamp(1 - (s.cd || 0) / 0.6, 0, 1) : 0);
       if (state && state.phase !== 'build' && !s.crew) text('unmanned', x + w / 2, y - 46, 11, '#ffd0a0');
       break;
     }
@@ -1026,9 +1126,11 @@ function drawWorld() {
   if (st.phase === 'build' || st.phase === 'report') {
     for (const sol of st.roster) items.push({ y: sol.y * TD + 0.5, f: () => drawLegionary(sol.x * T, sol.y * TD, 1, sol) });
   } else {
-    for (const u of st.units) items.push({ y: u.y * TD + 0.5, f: () => { drawLegionary(u.x * T, u.y * TD, u.face, u.sol, u.swing); if (u.hp < tune.hp_legionary) { R(u.x * T - 7, u.y * TD - 44, 14, 2.5, '#3a2a1e', null); R(u.x * T - 7, u.y * TD - 44, 14 * u.hp / tune.hp_legionary, 2.5, '#8ccf5a', null); } } });
-    for (const e of st.enemies) items.push({ y: e.y * TD + 0.6, f: () => { DRAW_ENEMY[e.kind](e.x * T, e.y * TD, e.face, e); if (e.hp < e.maxhp) { const top = e.kind === 'siege' ? 74 : e.kind === 'ram' ? 34 : 32; R(e.x * T - 8, e.y * TD - top, 16, 2.5, '#3a2a1e', null); R(e.x * T - 8, e.y * TD - top, 16 * e.hp / e.maxhp, 2.5, '#e0523e', null); } } });
+    for (const u of st.units) items.push({ y: u.y * TD + 0.5, f: () => { flashing(u.hitT > 0, () => drawLegionary(u.x * T, u.y * TD, u.face, u.sol, 1, legionPose(u.moving, u.swing))); if (u.hp < tune.hp_legionary) { R(u.x * T - 7, u.y * TD - 44, 14, 2.5, '#3a2a1e', null); R(u.x * T - 7, u.y * TD - 44, 14 * u.hp / tune.hp_legionary, 2.5, '#8ccf5a', null); } } });
+    for (const e of st.enemies) items.push({ y: e.y * TD + 0.6, f: () => { flashing((e.hitT || 0) > 0, () => DRAW_ENEMY[e.kind](e.x * T, e.y * TD, e.face, e)); if (e.hp < e.maxhp) { const top = e.kind === 'siege' ? 74 : e.kind === 'ram' ? 34 : 32; R(e.x * T - 8, e.y * TD - top, 16, 2.5, '#3a2a1e', null); R(e.x * T - 8, e.y * TD - top, 16 * e.hp / e.maxhp, 2.5, '#e0523e', null); } } });
   }
+  for (const m of st.marchers) items.push({ y: m.y * TD + 0.5, f: () => drawLegionary(m.x * T, m.y * TD, m.tower.c + 0.5 < m.x ? -1 : 1, m.sol, 1, legionPose(true, 0)) });
+  for (const c of st.corpses) items.push({ y: c.y * TD + 0.4, f: () => drawCorpse(c) });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.f();
   // Missiles.
@@ -1211,7 +1313,7 @@ function drawEraCard(i: number, hov: boolean) {
   R(b.x, b.y, b.w, 106, e.open ? '#8fae5c' : '#4a4a40', null);
   ctx.globalAlpha = e.open ? 1 : 0.35;
   const cx = b.x + b.w / 2, gy = b.y + 96;
-  if (i === 0) { drawPalisade(cx - 80, gy - 24, 40, 24, { c: -9, r: -9 }); ctx.save(); ctx.translate(cx - 50, gy - 60); drawKeep(0, 0, 80, 58); ctx.restore(); drawPalisade(cx + 40, gy - 24, 40, 24, { c: -9, r: -9 }); drawLegionary(cx + 15, gy + 4, -1, null, 0, 1.2); }
+  if (i === 0) { drawPalisade(cx - 80, gy - 24, 40, 24, { c: -9, r: -9 }); ctx.save(); ctx.translate(cx - 50, gy - 60); drawKeep(0, 0, 80, 58); ctx.restore(); drawPalisade(cx + 40, gy - 24, 40, 24, { c: -9, r: -9 }); drawLegionary(cx + 15, gy + 4, -1, null, 1.2); }
   else if (i === 1) { P([cx - 100, gy + 10, cx - 40, gy - 50, cx + 40, gy - 50, cx + 100, gy + 10], '#6f8a4a'); for (let k = -36; k < 40; k += 8) P([cx + k, gy - 50, cx + k + 6, gy - 50, cx + k + 3, gy - 62], '#8a6a48'); }
   else if (i === 2) { E(cx, gy - 20, 80, 26, '#6f8a4a'); E(cx, gy - 22, 60, 18, '#8a7350'); for (let k = -60; k <= 60; k += 10) R(cx + k - 2, gy - 44, 4, 16, '#7a5634', INK, 0.8); }
   else { R(cx - 50, gy - 60, 100, 60, '#8f8a80', INK, 1); for (let k = -50; k < 50; k += 14) R(cx + k, gy - 68, 9, 8, '#8f8a80', INK, 1); R(cx - 10, gy - 28, 20, 28, '#3a2e24', INK, 1); }
@@ -1231,7 +1333,7 @@ const scenes: Record<string, Scene> = {
       text('Hold the Limes: figures', W / 2, 40, 26, '#2a2018', 'center', true);
       const sol = { food: 80, rest: 55, morale: 35 };
       const row: [string, (x: number) => void][] = [
-        ['Legionary', x => drawLegionary(x, 230, 1, sol, 0, 3)],
+        ['Legionary', x => drawLegionary(x, 230, 1, sol, 3)],
         ['Tower archer', x => drawArcher(x, 230, 3.4)],
         ['Raider', x => drawRaider(x, 230, 1, null, 3)],
         ['Ladder raider', x => drawLadderRaider(x, 230, 1, null, 3)],
@@ -1286,6 +1388,9 @@ const scenes: Record<string, Scene> = {
       for (const p of st.fx) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; }
       st.fx = st.fx.filter(p => p.t > 0);
       for (const f of st.floaters) f.t -= dt;
+      const cdt = st.phase === 'attack' && st.speed > 1 ? dt * Math.round(tune.fast_speed) : dt;
+      for (const c of st.corpses) c.t += cdt;
+      st.corpses = st.corpses.filter(c => !corpseGone(c.t, tune.fall_time, tune.corpse_time));
       st.floaters = st.floaters.filter(f => f.t > 0);
     },
     draw() { clear('#2e3a24'); drawWorld(); drawHUD(); },
