@@ -1,146 +1,33 @@
-// The game: the one-shot's script, carried over as it was. The grow step splits it
-// by what the code does and moves it to TypeScript.
-import './config.js';
-
-'use strict';
 // Hold the Limes: a Roman frontier fort. Build in rounds on the legate's budget, lay the fort
 // out so the men are fed, rested and armed, then watch them hold against raids that grow into
-// a siege. Built on the one-shot starter: fixed step, clock hook, window.game, play and figures.
+// a siege. Scenes and the loop live here; rules in game/, drawing kit in screen.ts.
+import { CONFIG, tune, type TuneKey } from './config';
+import { params, manual, clock, seedFrom, install } from './hook';
+import { rng, setSeed } from './game/rng';
+import { cheb, clamp, hash, effOf, budgetOf, edgesOf, waveOf, moraleAfter } from './game/rules';
+import type { State, Structure, Enemy, Soldier, Unit, Cell, Loose } from './game/types';
+import { W, H, FONT, INK, ctx, clear, text, wrap, P, R, L, E, shadow } from './screen';
+import { down, hit, pressed, mouse } from './input';
+import { SFX, muted, setMuted } from './audio';
 
-// ---- Built to be checked ----------------------------------------------------------------
-const params = new URLSearchParams(location.search);
-const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
 const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
-const W = 1280, H = 720;        // logical size
-const PIXEL = false;
-const FONT = 'Georgia, "Times New Roman", serif';
 const TITLE = 'Hold the Limes';
 const CONTROLS = [
   'Mouse: pick a building (1-8), click to place, drag to build palisade',
   'Right-click or X: sell  ·  Right-drag / Arrows / WASD: pan  ·  Wheel: zoom',
   'Space: sound the horn (start the attack)  ·  F: fast  ·  P: pause  ·  M: mute',
 ];
-const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
-const CHEAP = params.get('render') === 'cheap';
-let seed;
-function rng() { // mulberry32; every gameplay random call reads this, never Math.random
-  seed = (seed + 0x6D2B79F5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
-const events = [];
-
-// ---- Screen ---------------------------------------------------------------------------
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-let SCALE = 1;
-function fit() {
-  const k = Math.min(innerWidth / W, innerHeight / H);
-  const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
-  const r = PIXEL ? 1 : s * (devicePixelRatio || 1);
-  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
-  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
-  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
-  canvas.style.imageRendering = PIXEL ? 'pixelated' : 'auto';
-  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = !PIXEL; SCALE = r;
-}
-addEventListener('resize', fit); fit();
-function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
-function text(s, x, y, size, c, align = 'center', bold = false) {
-  ctx.fillStyle = c; ctx.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`; ctx.textAlign = align;
-  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
-}
-function wrap(s, x, y, maxW, size, c, lh) { // left-aligned wrapped text; returns lines used
-  ctx.font = `${size}px ${FONT}`;
-  const words = s.split(' '); let line = '', n = 0;
-  for (const w of words) {
-    const t = line ? line + ' ' + w : w;
-    if (ctx.measureText(t).width > maxW && line) { text(line, x, y + n * lh, size, c, 'left'); n++; line = w; }
-    else line = t;
-  }
-  if (line) { text(line, x, y + n * lh, size, c, 'left'); n++; }
-  return n;
-}
-
-// ---- Input: keys by position (event.code), OS key repeat ignored ------------------------
-const down = new Set(), hit = new Set();
-const pressed = code => hit.has(code);
-addEventListener('keydown', e => {
-  startAudio();
-  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
-  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-});
-addEventListener('keyup', e => down.delete(e.code));
-addEventListener('pointerdown', () => startAudio());
-addEventListener('blur', () => down.clear());
-
-// Mouse, in logical screen coordinates.
-const mouse = { x: -1, y: -1, over: false, left: false, right: false, rx: 0, ry: 0, moved: 0, clicks: [] };
-function toLogical(e) {
-  const b = canvas.getBoundingClientRect();
-  return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height];
-}
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('pointermove', e => {
-  const [x, y] = toLogical(e);
-  if (mouse.right) { mouse.moved += Math.abs(x - mouse.x) + Math.abs(y - mouse.y); }
-  mouse.x = x; mouse.y = y; mouse.over = true;
-  mouse.clicks.push({ type: 'move', x, y });
-});
-canvas.addEventListener('pointerleave', () => { mouse.over = false; });
-canvas.addEventListener('pointerdown', e => {
-  const [x, y] = toLogical(e); mouse.x = x; mouse.y = y;
-  if (e.button === 0) { mouse.left = true; mouse.clicks.push({ type: 'down', x, y }); }
-  else { mouse.right = true; mouse.moved = 0; mouse.rx = x; mouse.ry = y; }
-});
-addEventListener('pointerup', e => {
-  const [x, y] = toLogical(e);
-  if (e.button === 0) { mouse.left = false; mouse.clicks.push({ type: 'up', x, y }); }
-  else { if (mouse.right && mouse.moved < 6) mouse.clicks.push({ type: 'rclick', x, y }); mouse.right = false; }
-});
-canvas.addEventListener('wheel', e => { e.preventDefault(); mouse.clicks.push({ type: 'wheel', x: mouse.x, y: mouse.y, d: e.deltaY }); }, { passive: false });
-
-// ---- Audio: started on first input, mute on M --------------------------------------------
-let audio = null, muted = false;
-function startAudio() {
-  if (!audio) {
-    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
-    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
-    out.connect(ac.destination); audio = { ac, out };
-  }
-  if (audio.ac.state === 'suspended') audio.ac.resume();
-}
-function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
-addEventListener('tune', () => setMuted(muted));
-function tone(freq, dur, type = 'square', vol = 0.3, slide = 0) {
-  if (!audio || muted) return;
-  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
-  o.type = type; o.frequency.value = freq;
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
-}
-const SFX = {
-  place() { tone(180, 0.12, 'triangle', 0.35, 0.6); tone(90, 0.15, 'sine', 0.3); },
-  sell() { tone(520, 0.08, 'triangle', 0.2); tone(780, 0.1, 'triangle', 0.15); },
-  deny() { tone(110, 0.15, 'square', 0.15); },
-  horn() { tone(147, 0.9, 'sawtooth', 0.18, 1.02); tone(220, 0.9, 'sawtooth', 0.12, 1.0); },
-  arrow() { tone(900, 0.05, 'triangle', 0.06, 0.5); },
-  clash() { tone(1400 + rng() * 400, 0.04, 'square', 0.04); },
-  crash() { tone(80, 0.35, 'sawtooth', 0.25, 0.4); },
-  coin() { tone(988, 0.07, 'triangle', 0.2); tone(1319, 0.12, 'triangle', 0.15); },
-  fanfare() { [392, 494, 587, 784].forEach((f, i) => setTimeout(() => tone(f, 0.25, 'triangle', 0.18), i * 120)); },
-  dread() { tone(98, 0.8, 'sawtooth', 0.15, 0.7); },
-};
+/** Anything the game wants a run to see. */
+const events: Loose[] = [];
 
 // ---- The world ----------------------------------------------------------------------------
 const T = 40, YS = 0.72, TD = T * YS;          // tile width and depth, world px (angled view)
 const COLS = 28, ROWS = 20, FOREST = 2;
 const KEEP_C = 13, KEEP_R = 9;
 const WORLD_W = COLS * T, WORLD_H = ROWS * TD;
-const INK = '#3b2a1e';
-const KINDS = {
+/** A building kind: its name, and the config keys of its hit points and cost. */
+interface KindDef { name: string; hp: TuneKey; cost?: TuneKey; w?: number; h?: number; desc?: string }
+const KINDS: Record<string, KindDef> = {
   keep:     { name: 'Keep', hp: 'hp_keep', w: 2, h: 2 },
   barracks: { name: 'Barracks', cost: 'cost_barracks', hp: 'hp_building', desc: 'Beds for 4 legionaries. Wants a well (rest) and a mess hall (food) in reach.' },
   mess:     { name: 'Mess hall', cost: 'cost_mess', hp: 'hp_building', desc: 'Feeds up to 8 legionaries whose barracks are in reach.' },
@@ -152,8 +39,10 @@ const KINDS = {
   tower:    { name: 'Archer tower', cost: 'cost_tower', hp: 'hp_tower', desc: 'Takes one legionary as crew. An armory in reach gives full arrows. Can stand on the palisade.' },
 };
 const TOOLS = ['barracks', 'mess', 'well', 'granary', 'armory', 'wall', 'gate', 'tower', 'sell'];
-const BARRIER = { wall: 1, gate: 1, tower: 1, keep: 1 };
-const ENEMY = {
+const BARRIER: Record<string, number> = { wall: 1, gate: 1, tower: 1, keep: 1 };
+/** An enemy kind: its name, and the config keys of its numbers. */
+interface EnemyDef { name: string; hp: TuneKey; speed: TuneKey; dps: TuneKey }
+const ENEMY: Record<string, EnemyDef> = {
   raider:  { name: 'Raider', hp: 'raider_hp', speed: 'raider_speed', dps: 'raider_dps' },
   ladder:  { name: 'Ladder raider', hp: 'raider_hp', speed: 'raider_speed', dps: 'raider_dps' },
   axeman:  { name: 'Armoured axeman', hp: 'axeman_hp', speed: 'axeman_speed', dps: 'axeman_dps' },
@@ -161,18 +50,15 @@ const ENEMY = {
   ram:     { name: 'Ram crew', hp: 'ram_hp', speed: 'ram_speed', dps: 'ram_dps' },
   siege:   { name: 'Siege tower', hp: 'siege_hp', speed: 'siege_speed', dps: 'raider_dps' },
 };
-const idx = (c, r) => r * COLS + c;
-const inMap = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS;
-const isForest = (c, r) => c < FOREST || r < FOREST || c >= COLS - FOREST || r >= ROWS - FOREST;
-const cheb = (a, b) => Math.max(Math.abs(a.c - b.c), Math.abs(a.r - b.r));
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const idx = (c: number, r: number): number => r * COLS + c;
+const inMap = (c: number, r: number): boolean => c >= 0 && r >= 0 && c < COLS && r < ROWS;
+const isForest = (c: number, r: number): boolean => c < FOREST || r < FOREST || c >= COLS - FOREST || r >= ROWS - FOREST;
 
-let scene, state;
+let scene: string, state: State;
 const cam = { x: WORLD_W / 2, y: WORLD_H / 2 + 10, z: 1.05 };
 
 function reset() {
-  seed = Number(params.get('seed')) || CONFIG.seed;
+  setSeed(seedFrom(CONFIG.seed));
   state = {
     t: 0, score: 0, gained: '', round: 1, phase: 'build', money: tune.start_money, favor: tune.favor_start,
     structures: [], grid: new Array(COLS * ROWS).fill(null), roster: [], units: [], enemies: [],
@@ -197,48 +83,48 @@ function reset() {
 }
 
 // ---- Structures, the grid and the layout rules ------------------------------------------
-function addStructure(kind, c, r) {
+function addStructure(kind: string, c: number, r: number) {
   const k = KINDS[kind], w = k.w || 1, h = k.h || 1;
-  const s = { id: state.nextId++, kind, c, r, w, h, hp: tune[k.hp], maxhp: tune[k.hp], crew: null, hitT: 0, paid: k.cost ? tune[k.cost] : 0 };
+  const s = { id: state.nextId++, kind, c, r, w, h, hp: tune[k.hp], maxhp: tune[k.hp], crew: null, hitT: 0, paid: k.cost ? tune[k.cost!] : 0 };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) state.grid[idx(c + x, r + y)] = s;
   state.structures.push(s); state.flowDirty = true; state.inside = null;
   return s;
 }
-function removeStructure(s) {
+function removeStructure(s: Loose) {
   for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) state.grid[idx(s.c + x, s.r + y)] = null;
   state.structures.splice(state.structures.indexOf(s), 1);
   state.flowDirty = true; state.inside = null;
   for (const sol of state.roster) if (sol.home === s) sol.home = null;
 }
-const ofKind = k => state.structures.filter(s => s.kind === k);
-const centerOf = s => ({ c: s.c + (s.w - 1) / 2, r: s.r + (s.h - 1) / 2 });
-function inReach(a, kind, range) { return ofKind(kind).filter(s => cheb(a, s) <= range); }
-function hasWell(b) { return inReach(b, 'well', tune.well_range).length > 0; }
-function hasArmory(t) { return inReach(t, 'armory', tune.armory_range).length > 0; }
-function nearGranary(p) { return ofKind('granary').some(g => Math.max(Math.abs(p.c - g.c), Math.abs(p.r - g.r)) <= tune.granary_range); }
+const ofKind = (k: string): Structure[] => state.structures.filter(s => s.kind === k);
+const centerOf = (s: Structure): Cell => ({ c: s.c + (s.w - 1) / 2, r: s.r + (s.h - 1) / 2 });
+function inReach(a: Cell, kind: string, range: number): Structure[] { return ofKind(kind).filter(s => cheb(a, s) <= range); }
+function hasWell(b: Loose) { return inReach(b, 'well', tune.well_range).length > 0; }
+function hasArmory(t: Loose) { return inReach(t, 'armory', tune.armory_range).length > 0; }
+function nearGranary(p: Loose) { return ofKind('granary').some(g => Math.max(Math.abs(p.c - g.c), Math.abs(p.r - g.r)) <= tune.granary_range); }
 // Which legionaries the mess halls feed: each hall feeds mess_capacity men, barracks in reach, first come.
 function feeding() {
-  const fed = new Set(), left = new Map(ofKind('mess').map(m => [m, tune.mess_capacity]));
+  const fed = new Set<Soldier>(), left = new Map<Structure, number>(ofKind('mess').map(m => [m, tune.mess_capacity]));
   for (const sol of state.roster) {
     if (!sol.home) continue;
     for (const [m, n] of left) if (n > 0 && cheb(sol.home, m) <= tune.mess_range) { fed.add(sol); left.set(m, n - 1); break; }
   }
   return { fed, left };
 }
-function barracksStatus(b) {
+function barracksStatus(b: Loose) {
   const men = state.roster.filter(s => s.home === b);
   const f = feeding().fed;
   return { men: men.length, well: hasWell(b), fed: men.length ? men.every(m => f.has(m)) : inReach(b, 'mess', tune.mess_range).length > 0 };
 }
 
 // The garrison.
-function newSoldier(food, rest, morale) {
+function newSoldier(food: Loose, rest: Loose, morale: Loose) {
   const sol = { id: state.nextId++, food, rest, morale, home: null, alive: true, x: KEEP_C + 1, y: KEEP_R + 2.4 };
   state.roster.push(sol); return sol;
 }
 function assignHomes() {
-  const beds = new Map(ofKind('barracks').map(b => [b, tune.beds_per_barracks]));
-  for (const sol of state.roster) if (sol.home && beds.has(sol.home)) beds.set(sol.home, beds.get(sol.home) - 1); else sol.home = null;
+  const beds = new Map<Structure, number>(ofKind('barracks').map(b => [b, tune.beds_per_barracks]));
+  for (const sol of state.roster) if (sol.home && beds.has(sol.home)) beds.set(sol.home, beds.get(sol.home)! - 1); else sol.home = null;
   for (const sol of state.roster) if (!sol.home) {
     for (const [b, n] of beds) if (n > 0) { sol.home = b; beds.set(b, n - 1); break; }
   }
@@ -252,16 +138,16 @@ function settleUnits() { // where the men idle in the build phase
     else { sol.x = KEEP_C - 0.6 + (n % 4) * 0.9; sol.y = KEEP_R + 2.6 + Math.floor(n / 4) * 0.5; }
   }
 }
-const eff = s => tune.eff_min + (1 - tune.eff_min) * (s.food + s.rest + s.morale) / 300;
-function avgNeed(k) { const r = state.roster; return r.length ? r.reduce((a, s) => a + s[k], 0) / r.length : 0; }
+const eff = (s: Soldier): number => effOf(s, tune.eff_min);
+function avgNeed(k: 'food' | 'rest' | 'morale'): number { const r = state.roster; return r.length ? r.reduce((a, s) => a + s[k], 0) / r.length : 0; }
 
 // Inside the walls: cells the forest edge cannot reach without crossing a wall, gate or tower.
 function computeInside() {
   const seen = new Uint8Array(COLS * ROWS), q = [];
-  const open = i => { const s = state.grid[i]; return !(s && BARRIER[s.kind]); };
+  const open = (i: number): boolean => { const s = state.grid[i]; return !(s && BARRIER[s.kind]); };
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (isForest(c, r) && open(idx(c, r))) { seen[idx(c, r)] = 1; q.push(idx(c, r)); }
   while (q.length) {
-    const i = q.pop(), c = i % COLS, r = (i / COLS) | 0;
+    const i = q.pop()!, c = i % COLS, r = (i / COLS) | 0;
     for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nc = c + dc, nr = r + dr; if (!inMap(nc, nr)) continue;
       const j = idx(nc, nr); if (!seen[j] && open(j)) { seen[j] = 1; q.push(j); }
@@ -278,16 +164,16 @@ function computeInside() {
   }
   state.inside = { cells: inside, enclosed };
 }
-function legAllowed(c, r) {
+function legAllowed(c: number, r: number) {
   if (!inMap(c, r)) return false;
   if (!state.inside) computeInside();
-  if (!state.inside.enclosed) return !isForest(c, r);
+  if (!state.inside!.enclosed) return !isForest(c, r);
   const s = state.grid[idx(c, r)];
-  return state.inside.cells[idx(c, r)] === 1 || (s && BARRIER[s.kind] && s.kind !== 'keep') || s === state.keepRef;
+  return state.inside!.cells[idx(c, r)] === 1 || (s && BARRIER[s.kind] && s.kind !== 'keep') || s === state.keepRef;
 }
 
 // The raiders' way to the keep: Dijkstra over the grid, a structure costing what it takes to break.
-function enterCost(i) {
+function enterCost(i: number) {
   const s = state.grid[i];
   if (!s) { const c = i % COLS, r = (i / COLS) | 0; return isForest(c, r) ? 1.4 : 1; }
   if (s.kind === 'keep') return 0;
@@ -313,26 +199,11 @@ function computeFlow() {
 }
 
 // ---- Rounds --------------------------------------------------------------------------------
-function edgesFor(r) {
-  const e = ['North'];
-  if (r >= tune.east_from) e.push('East');
-  if (r >= tune.west_from) e.push('West');
-  if (r >= tune.south_from) e.push('South');
-  return e;
-}
-function waveFor(r) {
-  const list = [];
-  const add = (k, n) => { for (let i = 0; i < n; i++) list.push(k); };
-  add('raider', tune.raid_base + tune.raid_per_round * (r - 1));
-  if (r >= tune.axe_from) add('axeman', r - tune.axe_from + 1);
-  if (r >= tune.slinger_from) add('slinger', Math.floor((r - tune.slinger_from) / 1.5) + 1);
-  if (r >= tune.ram_from) add('ram', Math.floor((r - tune.ram_from) / 2) + 1);
-  if (r >= tune.siege_from) add('siege', r - tune.siege_from + 1);
-  return list;
-}
-function dispatchFor(r) {
+function edgesFor(r: number): string[] { return edgesOf(r, tune); }
+function waveFor(r: number): string[] { return waveOf(r, tune); }
+function dispatchFor(r: number) {
   const lines = [];
-  const kinds = waveFor(r), count = k => kinds.filter(x => x === k).length;
+  const kinds = waveFor(r), count = (k: string): number => kinds.filter(x => x === k).length;
   if (r === 1) lines.push('Legate Varro: Hold this quiet stretch of the limes for ' + tune.rounds + ' seasons, until the new cohort relieves you. Rome expects thrift. Your budget: ' + tune.start_money + ' denarii.');
   const edges = edgesFor(r);
   let scout = `Scouts: ${kinds.length} enemies gather in the ${edges.join(', ')} forest`;
@@ -349,7 +220,7 @@ function dispatchFor(r) {
   if (state && state.favor < tune.budget_cut_below) lines.push('Legate Varro: Your budget is cut. Fail me again and you are recalled.');
   return lines;
 }
-function budgetFor(round, favor) { return Math.round((tune.base_budget + tune.budget_growth * (round - 1)) * (0.4 + favor / 100)); }
+function budgetFor(round: number, favor: number): number { return budgetOf(round, favor, tune.base_budget, tune.budget_growth); }
 
 function soundHorn() {
   const st = state;
@@ -370,7 +241,7 @@ function soundHorn() {
   const kinds = waveFor(st.round), edges = edgesFor(st.round);
   for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
   // Heavy pieces come late in the wave.
-  kinds.sort((a, b) => (a === 'ram' || a === 'siege') - (b === 'ram' || b === 'siege'));
+  kinds.sort((a, b) => Number(a === 'ram' || a === 'siege') - Number(b === 'ram' || b === 'siege'));
   st.queue = kinds.map((k, i) => {
     let kind = k;
     if (k === 'raider' && st.round >= tune.ladder_from && rng() < tune.ladder_chance) kind = 'ladder';
@@ -383,7 +254,7 @@ function soundHorn() {
   events.push({ type: 'horn', round: st.round });
 }
 
-function spawn(q) {
+function spawn(q: Loose) {
   const k = ENEMY[q.kind];
   let c, r;
   const along = 3 + Math.floor(rng() * (COLS - 6)), down = 3 + Math.floor(rng() * (ROWS - 6));
@@ -395,11 +266,11 @@ function spawn(q) {
   state.enemies.push({ kind: q.kind, x: c + 0.5, y: r + 0.5, hp, maxhp: hp, cd: rng(), ox: (rng() - 0.5) * 0.4, oy: (rng() - 0.5) * 0.4, climbT: 0, onWall: null, face: 1, swing: 0, deployed: false, anim: rng() * 6 });
 }
 
-function damageStructure(s, d) {
+function damageStructure(s: Loose, d: number) {
   s.hp -= d; s.hitT = 0.15;
   if (s.hp <= 0 && state.structures.includes(s)) destroyStructure(s);
 }
-function destroyStructure(s) {
+function destroyStructure(s: Loose) {
   const st = state;
   if (s.kind === 'keep') { s.hp = 0; return; }
   if (s.kind === 'tower' && s.crew) { killSoldier(s.crew); s.crew = null; }
@@ -410,16 +281,16 @@ function destroyStructure(s) {
   floater(s.c + 0.5, s.r, KINDS[s.kind].name + ' lost', '#ffb08a');
   SFX.crash();
 }
-function killSoldier(sol) {
+function killSoldier(sol: Loose) {
   if (!sol.alive) return;
   sol.alive = false; state.roster.splice(state.roster.indexOf(sol), 1);
   state.units = state.units.filter(u => u.sol !== sol);
   if (state.rs) state.rs.died++; state.stats.died++;
 }
-function floater(c, r, s, col) { state.floaters.push({ c, r, s, col, t: 1.6 }); }
-function worldOf(c, r) { return { x: c * T, y: r * TD }; }
+function floater(c: number, r: number, s: Loose, col: string) { state.floaters.push({ c, r, s, col, t: 1.6 }); }
+function worldOf(c: number, r: number) { return { x: c * T, y: r * TD }; }
 
-function updateAttack(dt) {
+function updateAttack(dt: number) {
   const st = state;
   st.attackT += dt;
   if (st.flowDirty) computeFlow();
@@ -516,7 +387,7 @@ function updateAttack(dt) {
       const nc = c + dc, nr = r + dr; if (!inMap(nc, nr)) continue;
       const j = idx(nc, nr), s = st.grid[j];
       const passable = !s || j === e.onWall;
-      const v = st.flow[j] + (passable ? 1 : enterCost(j));
+      const v = st.flow![j] + (passable ? 1 : enterCost(j));
       if (v < bd) { bd = v; best = j; }
     }
     if (best < 0) continue;
@@ -557,7 +428,7 @@ function updateAttack(dt) {
   if (keep.hp <= 0) { lose('The keep has fallen. The frontier is open.'); return; }
   if (!st.queue.length && !st.enemies.length && st.attackT > 2) endAttack();
 }
-function hurtEnemy(e, d) {
+function hurtEnemy(e: Loose, d: number) {
   e.hp -= d;
   if (e.hp <= 0 && !e.dead) {
     e.dead = true; state.stats.killed++; if (state.rs) state.rs.killed++; state.score += e.kind === 'ram' || e.kind === 'siege' ? 50 : 10;
@@ -567,7 +438,7 @@ function hurtEnemy(e, d) {
 }
 
 function endAttack() {
-  const st = state, rs = st.rs, lines = [], favor = [];
+  const st = state, rs = st.rs!, lines: string[] = [], favor: [number, string][] = [];
   // After the fight: tired, and hungry unless a granary kept them fed.
   for (const sol of st.roster) {
     sol.rest = clamp(sol.rest - tune.rest_fight_cost, 0, 100);
@@ -579,7 +450,7 @@ function endAttack() {
   const keepLost = Math.max(0, rs.keepStart - st.keepRef.hp) / st.keepRef.maxhp * 100;
   const clean = keepLost < 0.5 && rs.lost.length === 0;
   for (const sol of st.roster) {
-    sol.morale += ((sol.food + sol.rest) / 2 - 50) * tune.morale_factor + rs.died * tune.morale_casualty + (clean ? tune.morale_clean : 0);
+    sol.morale += moraleAfter(sol, tune.morale_factor, rs.died, tune.morale_casualty, clean, tune.morale_clean);
   }
   lines.push(`Raiders slain: ${rs.killed}   ·   Legionaries fallen: ${rs.died}`);
   if (rs.lost.length) lines.push(`Lost: ${rs.lost.map(k => KINDS[k].name).join(', ')}`);
@@ -635,13 +506,13 @@ function idleBuildings() {
   for (const g of ofKind('granary')) if (!state.structures.some(s => (s.kind === 'tower' || s.kind === 'wall' || s.kind === 'gate') && cheb(s, g) <= tune.granary_range)) out.push(g);
   return out;
 }
-function lose(why) {
+function lose(why: string) {
   state.lose = why; state.gained = why; scene = 'over'; SFX.dread();
   events.push({ type: 'lose', why });
 }
 function nextRound() {
   const st = state;
-  st.money += st.report.budget;
+  st.money += st.report!.budget;
   st.round++;
   // Recruits come through a gate, if there is one and a bed for them.
   let recruits = 0;
@@ -654,7 +525,7 @@ function nextRound() {
   }
   assignHomes(); settleUnits();
   st.dispatch = dispatchFor(st.round);
-  st.dispatch.unshift(`The legate sends ${st.report.budget} denarii.` + (recruits ? ` ${recruits} recruits arrive (${recruits * tune.recruit_fee} denarii).` : ''));
+  st.dispatch.unshift(`The legate sends ${st.report!.budget} denarii.` + (recruits ? ` ${recruits} recruits arrive (${recruits * tune.recruit_fee} denarii).` : ''));
   st.report = null; st.phase = 'build';
   for (const s of st.structures) s.hp = Math.min(s.maxhp, s.hp + s.maxhp * 0.25); // carpenters patch a quarter
   st.flowDirty = true;
@@ -662,20 +533,20 @@ function nextRound() {
 }
 
 // ---- Building ------------------------------------------------------------------------------
-function canPlace(kind, c, r) {
+function canPlace(kind: string, c: number, r: number) {
   if (!inMap(c, r) || isForest(c, r)) return 'Not in the forest';
   const s = state.grid[idx(c, r)];
   if (s && !(kind === 'tower' && s.kind === 'wall')) return 'Occupied';
-  const cost = tune[KINDS[kind].cost] - (s ? 0 : 0);
+  const cost = tune[KINDS[kind].cost!] - (s ? 0 : 0);
   if (state.money < cost) return 'Not enough denarii';
   return '';
 }
-function place(kind, c, r) {
+function place(kind: string, c: number, r: number) {
   const why = canPlace(kind, c, r);
   if (why) { SFX.deny(); return false; }
   const old = state.grid[idx(c, r)];
   if (old) removeStructure(old);
-  state.money -= tune[KINDS[kind].cost];
+  state.money -= tune[KINDS[kind].cost!];
   const s = addStructure(kind, c, r);
   assignHomes(); settleUnits();
   // Say what the layout gives, where it was placed.
@@ -687,18 +558,18 @@ function place(kind, c, r) {
   events.push({ type: 'place', kind, c, r });
   return s;
 }
-function sell(c, r) {
+function sell(c: number, r: number) {
   const s = inMap(c, r) && state.grid[idx(c, r)];
   if (!s || s.kind === 'keep') { SFX.deny(); return; }
-  const back = Math.round(tune[KINDS[s.kind].cost] * tune.sell_refund * (s.hp / s.maxhp));
+  const back = Math.round(tune[KINDS[s.kind].cost!] * tune.sell_refund * (s.hp / s.maxhp));
   removeStructure(s); state.money += back;
   assignHomes(); settleUnits();
   floater(c + 0.5, r, `+${back}`, '#ffe08a'); SFX.sell();
 }
 // What a building would do at (c, r), in words, for the ghost and the floaters.
-function placementTags(kind, c, r, placed) {
-  const p = { c, r }, out = [];
-  const good = s => out.push({ s, good: true }), bad = s => out.push({ s, good: false });
+function placementTags(kind: string, c: number, r: number, placed: boolean) {
+  const p = { c, r }, out: { s: string; good: boolean }[] = [];
+  const good = (s: string): number => out.push({ s, good: true }), bad = (s: string): number => out.push({ s, good: false });
   if (kind === 'barracks') {
     inReach(p, 'well', tune.well_range).length ? good('+rest (well in reach)') : bad('no well in reach: poor rest');
     const halls = inReach(p, 'mess', tune.mess_range);
@@ -724,10 +595,10 @@ function placementTags(kind, c, r, placed) {
   }
   return out;
 }
-const RANGE_OF = { well: ['well_range', '#5aa9e6'], mess: ['mess_range', '#e6b35a'], armory: ['armory_range', '#d9764a'], granary: ['granary_range', '#c9c25a'] };
+const RANGE_OF: Record<string, [TuneKey, string]> = { well: ['well_range', '#5aa9e6'], mess: ['mess_range', '#e6b35a'], armory: ['armory_range', '#d9764a'], granary: ['granary_range', '#c9c25a'] };
 
 // ---- The legate's tutorial (round 1) --------------------------------------------------------
-function hints() {
+function hints(): [string, boolean][] {
   const st = state, b = ofKind('barracks');
   const fed = feeding().fed;
   return [
@@ -741,22 +612,22 @@ function hints() {
 
 // ---- Camera and UI layout -------------------------------------------------------------------
 const TOPH = 50, BAR_Y = H - 84;
-function screenToWorld(px, py) { return { x: (px - W / 2) / cam.z + cam.x, y: (py - H / 2) / cam.z + cam.y }; }
-function screenToCell(px, py) { const w = screenToWorld(px, py); return { c: Math.floor(w.x / T), r: Math.floor(w.y / TD) }; }
+function screenToWorld(px: number, py: number) { return { x: (px - W / 2) / cam.z + cam.x, y: (py - H / 2) / cam.z + cam.y }; }
+function screenToCell(px: number, py: number) { const w = screenToWorld(px, py); return { c: Math.floor(w.x / T), r: Math.floor(w.y / TD) }; }
 function toolButtons() {
   const bw = 112, gap = 6, x0 = (W - (TOOLS.length * (bw + gap) - gap)) / 2;
   return TOOLS.map((k, i) => ({ k, x: x0 + i * (bw + gap), y: BAR_Y + 8, w: bw, h: 68 }));
 }
 const HORN_BTN = { x: W - 214, y: 6, w: 204, h: 38 };
 const CONT_BTN = { x: W / 2 - 110, y: 0, w: 220, h: 42 };
-const inBox = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+const inBox = (b: { x: number; y: number; w: number; h: number }, x: number, y: number): boolean => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 
 function handleMouse() {
   const st = state;
   for (const ev of mouse.clicks) {
     if (ev.type === 'wheel') {
       const before = screenToWorld(ev.x, ev.y);
-      cam.z = clamp(cam.z * (ev.d > 0 ? 0.9 : 1.1), 0.7, 2.4);
+      cam.z = clamp(cam.z * (ev.d! > 0 ? 0.9 : 1.1), 0.7, 2.4);
       const after = screenToWorld(ev.x, ev.y);
       cam.x += before.x - after.x; cam.y += before.y - after.y;
       continue;
@@ -789,38 +660,13 @@ function handleMouse() {
   // Right-drag pans.
   if (mouse.right) { cam.x -= (mouse.x - mouse.rx) / cam.z; cam.y -= (mouse.y - mouse.ry) / cam.z; mouse.rx = mouse.x; mouse.ry = mouse.y; }
 }
-function panKeys(dt) {
+function panKeys(dt: number) {
   const v = 420 * dt / cam.z;
   if (down.has('ArrowLeft') || down.has('KeyA')) cam.x -= v;
   if (down.has('ArrowRight') || down.has('KeyD')) cam.x += v;
   if (down.has('ArrowUp') || down.has('KeyW')) cam.y -= v;
   if (down.has('ArrowDown') || down.has('KeyS')) cam.y += v;
   cam.x = clamp(cam.x, 0, WORLD_W); cam.y = clamp(cam.y, 0, WORLD_H);
-}
-
-// ---- Drawing helpers -----------------------------------------------------------------------
-function P(pts, fill, stroke = INK, lw = 1.4) {
-  ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
-  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-  ctx.closePath();
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-}
-function R(x, y, w, h, fill, stroke = INK, lw = 1.4) {
-  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(x, y, w, h); }
-}
-function L(x1, y1, x2, y2, col = INK, lw = 1.4) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); }
-function E(x, y, rx, ry, fill, stroke = INK, lw = 1.4) {
-  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-}
-function shadow(x, y, rx, ry) { E(x, y, rx, ry, 'rgba(30,25,10,0.25)', null); }
-function shade(hex, k) { // darken (k<1) or lighten (k>1) a #rrggbb colour
-  const n = parseInt(hex.slice(1), 16);
-  const f = v => clamp(Math.round(k > 1 ? v + (255 - v) * (k - 1) : v * k), 0, 255);
-  return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
 // ---- Ground and trees ----------------------------------------------------------------------
@@ -830,13 +676,13 @@ function drawGround() {
     const h = hash(c, r), x = c * T, y = r * TD;
     let col;
     if (isForest(c, r)) col = h < 0.5 ? '#4d6b39' : '#47633a';
-    else if (state.inside.cells[idx(c, r)]) col = h < 0.5 ? '#c9b07e' : '#c4aa77'; // packed earth inside the walls
+    else if (state.inside!.cells[idx(c, r)]) col = h < 0.5 ? '#c9b07e' : '#c4aa77'; // packed earth inside the walls
     else col = h < 0.33 ? '#8fae5c' : h < 0.66 ? '#88a857' : '#94b462';
     ctx.fillStyle = col; ctx.fillRect(x, y, T + 0.5, TD + 0.5);
-    if (!isForest(c, r) && !state.inside.cells[idx(c, r)] && h > 0.8) { // grass tufts
+    if (!isForest(c, r) && !state.inside!.cells[idx(c, r)] && h > 0.8) { // grass tufts
       L(x + 10, y + 18, x + 12, y + 12, '#6d8f45', 1.2); L(x + 14, y + 18, x + 15, y + 11, '#6d8f45', 1.2); L(x + 17, y + 18, x + 19, y + 13, '#6d8f45', 1.2);
     }
-    if (state.inside.cells[idx(c, r)] && h > 0.85) E(x + 12 + h * 10, y + 14, 2.5, 1.5, '#a89268', null);
+    if (state.inside!.cells[idx(c, r)] && h > 0.85) E(x + 12 + h * 10, y + 14, 2.5, 1.5, '#a89268', null);
   }
   // A faint grid in the build phase, so placement reads.
   if (state.phase === 'build') {
@@ -850,7 +696,7 @@ function drawGround() {
   ctx.strokeStyle = 'rgba(160,130,90,0.35)'; ctx.lineWidth = 10;
   ctx.beginPath(); ctx.moveTo((KEEP_C + 1) * T, KEEP_R * TD); ctx.lineTo((KEEP_C + 1) * T, ROWS * TD); ctx.stroke();
 }
-function drawTree(t) {
+function drawTree(t: Loose) {
   const x = t.x, y = t.y, s = t.s;
   shadow(x, y + 2, 9 * s, 4 * s);
   R(x - 2 * s, y - 8 * s, 4 * s, 9 * s, '#6b4a2e', INK, 1);
@@ -860,7 +706,7 @@ function drawTree(t) {
 }
 
 // ---- Figures: the legion -------------------------------------------------------------------
-function drawLegionary(x, y, face, sol, swing = 0, sc = 1) {
+function drawLegionary(x: number, y: number, face: number, sol: Loose, swing = 0, sc = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 0, 7, 2.5);
   L(-2.5, 0, -2, -6, '#4a3424', 2.2); L(2.5, 0, 2, -6, '#4a3424', 2.2);             // legs
@@ -879,7 +725,7 @@ function drawLegionary(x, y, face, sol, swing = 0, sc = 1) {
   if (sol) needRing(x, y - 34 * sc, sol, sc);
 }
 // The need ring: three arcs over a man, food (amber), rest (blue), morale (red).
-function needRing(x, y, sol, sc = 1) {
+function needRing(x: number, y: number, sol: Loose, sc = 1) {
   const rr = 5 * sc;
   const parts = [['food', '#e6a93a'], ['rest', '#5aa9e6'], ['morale', '#e0523e']];
   parts.forEach(([k, col], i) => {
@@ -888,7 +734,7 @@ function needRing(x, y, sol, sc = 1) {
     ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + span * clamp(sol[k], 0, 100) / 100); ctx.strokeStyle = col; ctx.lineWidth = 2.2 * sc; ctx.stroke();
   });
 }
-function drawArcher(x, y, sc = 1) { // a legionary auxiliary on a tower: bow, no scutum
+function drawArcher(x: number, y: number, sc = 1) { // a legionary auxiliary on a tower: bow, no scutum
   ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
   P([-4, 0, 4, 0, 3.5, -9, -3.5, -9], '#8a3a2e');
   E(0, -12, 3, 3, '#e0b48a', INK, 1);
@@ -900,7 +746,7 @@ function drawArcher(x, y, sc = 1) { // a legionary auxiliary on a tower: bow, no
 
 // ---- Figures: the enemy --------------------------------------------------------------------
 const WOAD = '#6f86a6', WOAD_D = '#4e6383';
-function drawRaider(x, y, face, e, sc = 1) {
+function drawRaider(x: number, y: number, face: number, e: Loose, sc = 1) {
   const bob = e ? Math.sin(e.anim * 10) * 0.8 : 0;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(face * sc, sc);
   shadow(0, -bob, 6, 2.2);
@@ -919,7 +765,7 @@ function drawRaider(x, y, face, e, sc = 1) {
   }
   ctx.restore();
 }
-function drawLadderRaider(x, y, face, e, sc = 1) {
+function drawLadderRaider(x: number, y: number, face: number, e: Loose, sc = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   const cl = e && e.climbT > 0;
   // The ladder, carried on the back, or raised against the wall while climbing.
@@ -930,7 +776,7 @@ function drawLadderRaider(x, y, face, e, sc = 1) {
   ctx.restore();
   drawRaider(x, y - (cl ? e.climbT / tune.climb_time * 10 : 0), face, e, sc);
 }
-function drawAxeman(x, y, face, e, sc = 1) {
+function drawAxeman(x: number, y: number, face: number, e: Loose, sc = 1) {
   const bob = e ? Math.sin(e.anim * 6) * 0.6 : 0;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(face * sc, sc);
   shadow(0, -bob, 9, 3);
@@ -948,7 +794,7 @@ function drawAxeman(x, y, face, e, sc = 1) {
   L(-13, -13, -1, -13, '#5a3a22', 1); L(-7, -19, -7, -7, '#5a3a22', 1); E(-7, -13, 1.6, 1.6, '#b9bcbf', INK, 0.6);
   ctx.restore();
 }
-function drawSlinger(x, y, face, e, sc = 1) {
+function drawSlinger(x: number, y: number, face: number, e: Loose, sc = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 0, 6, 2);
   L(-3, 0, -1, -5, '#5a3d27', 2.2); L(3, 0, 1.5, -5, '#5a3d27', 2.2);       // crouched legs
@@ -962,7 +808,7 @@ function drawSlinger(x, y, face, e, sc = 1) {
   P([sx - 1.6, sy, sx, sy - 1.6, sx + 1.6, sy, sx, sy + 1.6], '#9a948a', INK, 0.6);
   ctx.restore();
 }
-function drawRam(x, y, face, e, sc = 1) {
+function drawRam(x: number, y: number, face: number, e: Loose, sc = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 1, 18, 4);
   const swing = e && e.swing > 0 ? 4 : 0;
@@ -975,7 +821,7 @@ function drawRam(x, y, face, e, sc = 1) {
   E(-16, -9, 2.2, 2.2, WOAD, INK, 0.8); E(13, -9, 2.2, 2.2, WOAD, INK, 0.8); // crew peeking out
   ctx.restore();
 }
-function drawSiege(x, y, face, e, sc = 1) {
+function drawSiege(x: number, y: number, face: number, e: Loose, sc = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(face * sc, sc);
   shadow(0, 1, 16, 4);
   P([-12, 0, 12, 0, 10, -56, -10, -56], '#8a6845');
@@ -989,11 +835,11 @@ function drawSiege(x, y, face, e, sc = 1) {
   for (const wx of [-8, 8]) { E(wx, -1, 4, 4, '#5e4630', INK, 1.1); }
   ctx.restore();
 }
-const DRAW_ENEMY = { raider: drawRaider, ladder: drawLadderRaider, axeman: drawAxeman, slinger: drawSlinger, ram: drawRam, siege: drawSiege };
+const DRAW_ENEMY: Record<string, (x: number, y: number, face: number, e: Enemy, sc?: number) => void> = { raider: drawRaider, ladder: drawLadderRaider, axeman: drawAxeman, slinger: drawSlinger, ram: drawRam, siege: drawSiege };
 
 // ---- Structures ----------------------------------------------------------------------------
-function box(x, y, w, d, h, top, front) { R(x, y + d - h, w, h, front); R(x, y - h, w, d, top); }
-function drawStructure(s) {
+function box(x: number, y: number, w: number, d: number, h: number, top: Loose, front: Loose) { R(x, y + d - h, w, h, front); R(x, y - h, w, d, top); }
+function drawStructure(s: Loose) {
   const x = s.c * T, y = s.r * TD, w = s.w * T, d = s.h * TD;
   const hurt = s.hitT > 0;
   ctx.save();
@@ -1082,12 +928,12 @@ function drawStructure(s) {
   if (f < 0.999 && state && state.phase !== 'build') { R(x + 4, y - 34, w - 8, 3, '#3a2a1e', null); R(x + 4, y - 34, (w - 8) * f, 3, f > 0.5 ? '#8ccf5a' : '#e6823a', null); }
   ctx.restore();
 }
-function drawPalisade(x, y, w, d, s, gateGap) {
+function drawPalisade(x: number, y: number, w: number, d: number, s: Loose, gateGap?: boolean) {
   // Earth bank and a row of sharpened timber stakes, a walkway behind.
   P([x, y + d, x + w, y + d, x + w - 2, y + d - 5, x + 2, y + d - 5], '#8a7350', INK, 1);
   R(x + 1, y + 2, w - 2, d - 8, '#a88a5e', null);
   const c = s.c, r = s.r, g = state && state.grid;
-  const isW = (cc, rr) => g && inMap(cc, rr) && g[idx(cc, rr)] && BARRIER[g[idx(cc, rr)].kind] && g[idx(cc, rr)].kind !== 'keep';
+  const isW = (cc: number, rr: number): boolean => g && inMap(cc, rr) && g[idx(cc, rr)] && BARRIER[g[idx(cc, rr)].kind] && g[idx(cc, rr)].kind !== 'keep';
   const vert = (isW(c, r - 1) || isW(c, r + 1)) && !(isW(c - 1, r) || isW(c + 1, r));
   if (vert) {
     for (let i = 0; i < 4; i++) { const py = y + 4 + i * (d / 4), px = x + w / 2 - 5; P([px, py + 4, px + 10, py + 4, px + 10, py - 18, px + 5, py - 24, px, py - 18], i % 2 ? '#9c7448' : '#a97f50', INK, 1); }
@@ -1099,7 +945,7 @@ function drawPalisade(x, y, w, d, s, gateGap) {
     L(x + 1, y + 2, x + w - 1, y + 2, '#6b4a2e', 1.6);                       // cross rail
   }
 }
-function drawKeep(x, y, w, d) {
+function drawKeep(x: number, y: number, w: number, d: number) {
   box(x + 4, y + 6, w - 8, d - 8, 48, '#cdbb98', '#b5a27e');                  // sandstone keep
   for (let i = y + d - 46; i < y + d - 2; i += 7) L(x + 4, i, x + w - 4, i, '#9e8c6a', 0.8);
   for (let i = x + 8; i < x + w - 6; i += 10) L(i, y + d - 44, i, y + d - 2, 'rgba(120,100,70,0.35)', 0.8);
@@ -1119,17 +965,17 @@ function drawKeep(x, y, w, d) {
 }
 
 // ---- Overlays: reach, ghost, scouts -------------------------------------------------------
-function rangeSquare(c, r, n, col, w = 1, h = 1) {
+function rangeSquare(c: number, r: number, n: number, col: string, w = 1, h = 1) {
   const x0 = Math.max(FOREST, c - n), y0 = Math.max(FOREST, r - n), x1 = Math.min(COLS - FOREST, c + w + n), y1 = Math.min(ROWS - FOREST, r + h + n);
   ctx.fillStyle = col + '26'; ctx.fillRect(x0 * T, y0 * TD, (x1 - x0) * T, (y1 - y0) * TD);
   ctx.setLineDash([6, 4]); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(x0 * T, y0 * TD, (x1 - x0) * T, (y1 - y0) * TD); ctx.setLineDash([]);
 }
-function outlineCell(s, col) { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.strokeRect(s.c * T + 1, s.r * TD + 1, s.w * T - 2, s.h * TD - 2); }
-function drawReach(kind, c, r) {
+function outlineCell(s: Loose, col: string) { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.strokeRect(s.c * T + 1, s.r * TD + 1, s.w * T - 2, s.h * TD - 2); }
+function drawReach(kind: string, c: number, r: number) {
   const p = { c, r };
   if (RANGE_OF[kind]) {
     const [k, col] = RANGE_OF[kind]; rangeSquare(c, r, tune[k], col);
-    const serves = { well: 'barracks', mess: 'barracks', armory: 'tower', granary: 'tower' }[kind];
+    const serves = ({ well: 'barracks', mess: 'barracks', armory: 'tower', granary: 'tower' } as Record<string, string>)[kind];
     for (const s of inReach(p, serves, tune[k])) outlineCell(s, '#7fe07a');
   } else if (kind === 'barracks') {
     for (const s of inReach(p, 'well', tune.well_range)) outlineCell(s, '#5aa9e6');
@@ -1219,17 +1065,17 @@ function drawWorld() {
 }
 
 // ---- HUD -----------------------------------------------------------------------------------
-function panel(x, y, w, h, a = 0.86) {
+function panel(x: number, y: number, w: number, h: number, a = 0.86) {
   ctx.fillStyle = `rgba(42,32,22,${a})`; ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = '#c99a3a'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 }
-function iconFood(x, y) { P([x - 7, y + 3, x + 7, y + 3, x + 6, y - 2, x + 2, y - 5, x - 2, y - 5, x - 6, y - 2], '#d99a46', INK, 1); L(x - 3, y - 3, x - 1, y + 1, '#a86a28', 1); L(x + 1, y - 3, x + 3, y + 1, '#a86a28', 1); }
-function iconRest(x, y) { ctx.beginPath(); ctx.arc(x, y, 6, 0.6, Math.PI * 2 - 0.6); ctx.arc(x + 3, y - 1, 5, Math.PI * 2 - 0.9, 0.9, true); ctx.closePath(); ctx.fillStyle = '#9cc8ee'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); }
-function iconMorale(x, y) { L(x - 4, y + 7, x - 4, y - 7, '#6b4a2e', 1.6); P([x - 4, y - 7, x + 6, y - 7, x + 4, y - 3, x + 6, y + 1, x - 4, y + 1], '#e0523e', INK, 1); }
-function iconCoin(x, y) { E(x, y, 7, 7, '#e2b84a', INK, 1.2); E(x, y, 4, 4, null, '#a8822a', 1); }
-function iconFavor(x, y) { P([x, y - 8, x - 8, y - 2, x - 3, y, x, y + 4, x + 3, y, x + 8, y - 2], '#e2b84a', INK, 1); }
-function iconMen(x, y) { P([x - 6, y + 7, x - 2, y + 7, x - 2, y - 6, x - 6, y - 6], '#b83226', INK, 1); E(x + 2, y - 5, 2.6, 2.6, '#e0b48a', INK, 0.8); P([x - 1, y + 7, x + 5, y + 7, x + 4, y - 2, x, y - 2], '#b23a2e', INK, 0.8); }
-function bar(x, y, w, v, col) { R(x, y, w, 7, '#1e160e', null); R(x, y, w * clamp(v, 0, 100) / 100, 7, col, null); ctx.strokeStyle = '#6b5536'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 6); }
+function iconFood(x: number, y: number) { P([x - 7, y + 3, x + 7, y + 3, x + 6, y - 2, x + 2, y - 5, x - 2, y - 5, x - 6, y - 2], '#d99a46', INK, 1); L(x - 3, y - 3, x - 1, y + 1, '#a86a28', 1); L(x + 1, y - 3, x + 3, y + 1, '#a86a28', 1); }
+function iconRest(x: number, y: number) { ctx.beginPath(); ctx.arc(x, y, 6, 0.6, Math.PI * 2 - 0.6); ctx.arc(x + 3, y - 1, 5, Math.PI * 2 - 0.9, 0.9, true); ctx.closePath(); ctx.fillStyle = '#9cc8ee'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); }
+function iconMorale(x: number, y: number) { L(x - 4, y + 7, x - 4, y - 7, '#6b4a2e', 1.6); P([x - 4, y - 7, x + 6, y - 7, x + 4, y - 3, x + 6, y + 1, x - 4, y + 1], '#e0523e', INK, 1); }
+function iconCoin(x: number, y: number) { E(x, y, 7, 7, '#e2b84a', INK, 1.2); E(x, y, 4, 4, null, '#a8822a', 1); }
+function iconFavor(x: number, y: number) { P([x, y - 8, x - 8, y - 2, x - 3, y, x, y + 4, x + 3, y, x + 8, y - 2], '#e2b84a', INK, 1); }
+function iconMen(x: number, y: number) { P([x - 6, y + 7, x - 2, y + 7, x - 2, y - 6, x - 6, y - 6], '#b83226', INK, 1); E(x + 2, y - 5, 2.6, 2.6, '#e0b48a', INK, 0.8); P([x - 1, y + 7, x + 5, y + 7, x + 4, y - 2, x, y - 2], '#b23a2e', INK, 0.8); }
+function bar(x: number, y: number, w: number, v: number, col: string) { R(x, y, w, 7, '#1e160e', null); R(x, y, w * clamp(v, 0, 100) / 100, 7, col, null); ctx.strokeStyle = '#6b5536'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 6); }
 
 function drawHUD() {
   const st = state;
@@ -1264,7 +1110,7 @@ function drawHUD() {
     panel(0, BAR_Y, W, H - BAR_Y, 0.92);
     for (const b of toolButtons()) {
       const sel = st.tool === b.k, hov = inBox(b, mouse.x, mouse.y);
-      const cost = b.k === 'sell' ? 0 : tune[KINDS[b.k].cost], afford = b.k === 'sell' || st.money >= cost;
+      const cost = b.k === 'sell' ? 0 : tune[KINDS[b.k].cost!], afford = b.k === 'sell' || st.money >= cost;
       R(b.x, b.y, b.w, b.h, sel ? '#6b4f2e' : hov ? '#4f3c26' : '#3a2c1e', sel ? '#f0d27a' : '#8a6a3a', sel ? 2.5 : 1.2);
       ctx.save(); ctx.beginPath(); ctx.rect(b.x + 1, b.y + 1, b.w - 2, b.h - 2); ctx.clip();
       if (b.k === 'sell') {
@@ -1306,16 +1152,16 @@ function drawHUD() {
   }
   // Tooltip: the ghost's layout tags, or the building under the pointer.
   if (st.phase === 'build' && st.hover && mouse.over && mouse.y > TOPH && mouse.y < BAR_Y) {
-    const { c, r } = st.hover; let title = '', lines = [];
+    const { c, r } = st.hover; let title = '', lines: { s: string; good: boolean }[] = [];
     if (st.tool && st.tool !== 'sell') {
       const why = canPlace(st.tool, c, r);
-      title = `${KINDS[st.tool].name}  ·  ${tune[KINDS[st.tool].cost]} denarii`;
+      title = `${KINDS[st.tool].name}  ·  ${tune[KINDS[st.tool].cost!]} denarii`;
       lines = why ? [{ s: why, good: false }] : placementTags(st.tool, c, r, false);
     } else if (inMap(c, r) && st.grid[idx(c, r)]) {
       const s = st.grid[idx(c, r)]; title = KINDS[s.kind].name;
       if (s.kind === 'barracks') { const bs = barracksStatus(s); lines = [{ s: `${bs.men} / ${tune.beds_per_barracks} men`, good: true }, { s: bs.well ? 'well in reach: rested' : 'no well in reach', good: bs.well }, { s: bs.fed ? 'fed by a mess hall' : 'not fed: no mess hall room', good: bs.fed }]; }
       else if (s.kind === 'keep') lines = [{ s: `${Math.round(s.hp)} / ${s.maxhp}: if it falls, all is lost`, good: true }];
-      else { lines = placementTags(s.kind, s.c, s.r, true); if (st.tool === 'sell' || true) lines.push({ s: `right-click to sell: +${Math.round(tune[KINDS[s.kind].cost] * tune.sell_refund * s.hp / s.maxhp)}`, good: true }); }
+      else { lines = placementTags(s.kind, s.c, s.r, true); if (st.tool === 'sell' || true) lines.push({ s: `right-click to sell: +${Math.round(tune[KINDS[s.kind].cost!] * tune.sell_refund * s.hp / s.maxhp)}`, good: true }); }
     }
     if (title) {
       ctx.font = `13px ${FONT}`;
@@ -1332,7 +1178,7 @@ function drawHUD() {
   text('P pause  ·  M ' + (muted ? 'unmute' : 'mute'), W - 12, st.phase === 'build' ? BAR_Y - 12 : H - 14, 12, 'rgba(255,245,220,0.75)', 'right');
 }
 function drawReport() {
-  const rp = state.report, w = 560;
+  const rp = state.report!, w = 560;
   const h = 184 + rp.lines.length * 22 + Math.max(1, rp.favor.length) * 22;
   const x = W / 2 - w / 2, y = Math.max(TOPH + 20, H / 2 - h / 2 - 10);
   panel(x, y, w, h, 0.95);
@@ -1357,8 +1203,8 @@ const ERA_CARDS = [
   { name: 'Viking Ringfort', sub: 'coming later', open: false },
   { name: 'Stone Castle', sub: 'coming later', open: false },
 ];
-const eraBox = i => ({ x: 160 + i * 250, y: 300, w: 220, h: 170 });
-function drawEraCard(i, hov) {
+const eraBox = (i: number) => ({ x: 160 + i * 250, y: 300, w: 220, h: 170 });
+function drawEraCard(i: number, hov: boolean) {
   const e = ERA_CARDS[i], b = eraBox(i);
   R(b.x, b.y, b.w, b.h, e.open ? (hov ? '#5a4128' : '#4a3520') : '#2e2620', e.open ? '#f0d27a' : '#5a4a3a', e.open ? 2.5 : 1.2);
   ctx.save(); ctx.beginPath(); ctx.rect(b.x + 2, b.y + 2, b.w - 4, 104); ctx.clip();
@@ -1375,14 +1221,16 @@ function drawEraCard(i, hov) {
 }
 function startGame() { reset(); scene = 'play'; SFX.horn(); events.push({ type: 'start' }); }
 
-const scenes = {
+/** A screen of the game: it steps and draws. */
+interface Scene { update(dt: number): void; draw(): void }
+const scenes: Record<string, Scene> = {
   figures: {
     update(dt) { state.t += dt; },
     draw() {
       clear('#94b462');
       text('Hold the Limes: figures', W / 2, 40, 26, '#2a2018', 'center', true);
       const sol = { food: 80, rest: 55, morale: 35 };
-      const row = [
+      const row: [string, (x: number) => void][] = [
         ['Legionary', x => drawLegionary(x, 230, 1, sol, 0, 3)],
         ['Tower archer', x => drawArcher(x, 230, 3.4)],
         ['Raider', x => drawRaider(x, 230, 1, null, 3)],
@@ -1473,7 +1321,7 @@ function step() {
   if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
   scenes[scene].update(STEP); hit.clear();
 }
-let last, acc = 0, ALPHA = 1;
+let last = 0, acc = 0, ALPHA = 1;
 function tick() {
   const now = clock.now();
   acc += Math.min(now - last, 0.25); last = now;
@@ -1486,7 +1334,7 @@ function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 
 // ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
-window.game = {
+install({
   get scene() { return scene; },
   get state() { return state; },
   press(code) { hit.add(code); },
@@ -1496,10 +1344,10 @@ window.game = {
     for (let i = 0; i < n; i++) step();
     if (draw) { ALPHA = alpha; drawFrame(); }
   },
-};
+});
 
 reset();
 scene = params.get('scene') || 'title';
 last = clock.now();
-if (params.get('manual') === '1') drawFrame();
+if (manual) drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
