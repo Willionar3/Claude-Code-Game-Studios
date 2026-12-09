@@ -1,0 +1,1 @@
+Nearest game: Stronghold; this one differs in that you never steer a unit: a ruler's per-round budget and favor, and needs met only by layout reach rules (well and mess hall near barracks, armory near towers, granary near the walls), decide the fight, which plays out in discrete build-then-attack rounds.

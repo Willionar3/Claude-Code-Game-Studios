@@ -1,0 +1,149 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-12-09 05:04:22"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Look: crisp illustrated vector, warm sandstone and timber on a green-ochre frontier field; red-and-bronze legionaries, blue-grey woad-painted barbarians; each need shown as a small icon ring above a unit; signature detail: the eagle standard over the keep dips as morale falls. Every figure drawn, no emoji, no plain circles."
+  - id: L2
+    result: not_run
+    mark: not assessed
+    why: "references are guessed likenesses (Stronghold, Kingdom Rush, Banished); a likeness cannot be shown by a shot"
+    evidence: "evidence/play.png"
+    item: "References: Stronghold (fort layout and walls) *(guessed)*, Kingdom Rush (readable waves, crisp look) *(guessed)*, Banished (a needs-driven settlement) *(guessed)*."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2.5D · Camera: angled top-down, about 50 degrees, with pan and zoom."
+  - id: F1
+    result: pass
+    evidence: "index.html:1219"
+    item: "Grid placement with a ghost preview, adjacency bonuses shown before placing, and sell-back"
+  - id: F2
+    result: pass
+    evidence: "evidence/build.png"
+    item: "Roman buildings: barracks, mess hall, well, granary, armory, wall, gate, archer tower, keep"
+  - id: F3
+    result: pass
+    evidence: "index.html:231"
+    item: "Layout rules: barracks need a well and a mess hall near them (rest, food); towers need an armory in range (ammunition); a granary's range feeds the troops on the walls"
+  - id: F4
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Legionaries with 3 needs (food, rest, morale), shown on each unit, that drive how well they fight"
+  - id: F5
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Waves from the forest edge that grow from raid to siege: 4 enemy kinds, each attacking differently (raider, armoured axeman, slinger at range, ram crew) *(guessed)*"
+  - id: F6
+    result: pass
+    evidence: "evidence/build.png"
+    item: "The legate's budget each round and a favor meter, with dispatches that judge your choices"
+  - id: F7
+    result: pass
+    evidence: "evidence/play.png"
+    item: "A round report; a win at round 10 and three ways to lose"
+  - id: F8
+    result: pass
+    evidence: "index.html:1376"
+    item: "Era select (Roman Frontier playable, other eras locked) (thin stand-in)"
+  - id: S1
+    result: pass
+    evidence: "index.html:231"
+    item: "Layout rules to care for troops, defend the walls and keep the base running · in the slice"
+  - id: S2
+    result: pass
+    evidence: "index.html:1376"
+    item: "Eras that can be pre-selected, each with its own buildings and challenges · thin stand-in *(guessed)*"
+  - id: S3
+    result: pass
+    evidence: "index.html:338"
+    item: "Raids that grow into a siege the longer the base lasts · in the slice"
+  - id: S4
+    result: pass
+    evidence: "evidence/play.png"
+    item: "A few needs shown on each unit · in the slice"
+  - id: S5
+    result: pass
+    evidence: "index.html:657"
+    item: "A budget per round from the ruler · in the slice"
+  - id: S6
+    result: pass
+    evidence: "index.html:607"
+    item: "Failing from bad judgment on resources and allocation · in the slice"
+  - id: M1
+    result: pass
+    evidence: "index.html:1376"
+    item: "The era select shows Roman Frontier, with the other eras greyed \"coming later\"."
+  - id: M2
+    result: pass
+    evidence: "evidence/build.png"
+    item: "The fort opens with a keep, a stretch of palisade and 4 legionaries."
+  - id: M3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "A dispatch from the legate sets the budget: 300 denarii."
+  - id: M4
+    result: pass
+    evidence: "index.html:714"
+    item: "You place a barracks, and its ghost glows green beside the well (\"+rest\"); a mess hall touching it (\"+food\"); an archer tower on the wall shows which armory range covers it."
+  - id: M5
+    result: pass
+    evidence: "evidence/play.png"
+    item: "You press Start: a handful of raiders hit the gate, and your rested, fed troops hold it, and you see why."
+  - id: C1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Round 1 is a light raid that teaches."
+  - id: C2
+    result: pass
+    evidence: "index.html:331"
+    item: "Round 3 is the first real test: two sides at once, and a gap in food or rest shows as wavering troops."
+  - id: C3
+    result: pass
+    evidence: "index.html:542"
+    item: "From round 5 rams and ladders arrive; by round 8, siege towers."
+  - id: C4
+    result: pass
+    evidence: "index.html:364"
+    item: "Losses are staged: unmet needs lower morale until troops desert; overspending or a fort left unready lowers the legate's favor, then the budget is cut, then you are recalled."
+  - id: C5
+    result: pass
+    evidence: "index.html:572"
+    item: "The keep falling ends it too."
+measures:
+  - id: step-time
+    value: 6.500
+    unit: ms
+    by: browser
+    detail: "mean 0.012 ms, slowest 6.500 ms, 1842 steps"

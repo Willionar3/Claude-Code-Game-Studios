@@ -1,0 +1,27 @@
+L1	pass	evidence/figures.png	ink-outlined vector figures and buildings; red-and-bronze legionaries, blue-grey woad raiders; need ring over each legionary; aquila on the keep tilts with avg morale (index.html:1127)
+L2	not_assessed	evidence/play.png	references are guessed likenesses (Stronghold, Kingdom Rush, Banished); a likeness cannot be shown by a shot
+L3	pass	evidence/play.png	angled top-down grid at 0.72 depth with front-faced buildings; wheel zoom and right-drag/key pan (index.html:774)
+F1	pass	index.html:1219	ghost tinted green/red, reach overlays and tags in the tooltip before placing (index.html:1145), right-click or X sells for 75% (index.html:705)
+F2	pass	evidence/build.png	build bar shows barracks, mess hall, well, granary, armory, palisade, gate, archer tower; the keep stands at the centre
+F3	pass	index.html:231	rest from a well in reach, food from a mess hall with capacity, full arrows from an armory in reach, granary reach keeps fighting men fed (index.html:592)
+F4	pass	evidence/play.png	need rings on each legionary; fighting strength scales with food+rest+morale (index.html:270)
+F5	pass	evidence/figures.png	raider, armoured axeman (arrow armour), slinger (stops at range and shoots), ram crew (structures only), plus ladder raiders and siege towers; waves grow by round (index.html:338)
+F6	pass	evidence/build.png	dispatch panel; favor bar in the HUD; budget from favor each round (index.html:367); report lists the legate's judgements
+F7	pass	evidence/play.png	round report shown after round 1; results scene at round 10; lose on keep, desertion, recall (index.html:572, 635, 636)
+F8	pass	index.html:1376	title shows four era cards, only Roman Frontier playable, others "coming later"
+S1	pass	index.html:231	same rules as F3, plus idle-building waste judged by the legate
+S2	pass	index.html:1376	stand-in: era select with one era playable
+S3	pass	index.html:338	raiders grow by round; axemen r2, slingers and East r3, rams and ladders r5, West r6, siege towers r8, South r9
+S4	pass	evidence/play.png	three-arc need ring above every legionary, averages in the HUD
+S5	pass	index.html:657	the legate's budget added each new round, scaled by favor
+S6	pass	index.html:607	debt cuts favor and morale; idle buildings and unmanned towers cost favor; low morale makes men desert; favor 0 recalls you
+M1	pass	index.html:1376	era cards on the title, three greyed "coming later"
+M2	pass	evidence/build.png	keep, a palisade with a gate, a well and 4 legionaries in tents
+M3	pass	evidence/play.png	round 1 dispatch names the 300-denarii budget; the HUD shows it
+M4	pass	index.html:714	ghost green, tooltip "+rest (well in reach)", "+food (mess hall in reach)", tower shows armory reach outline (index.html:1145)
+M5	pass	evidence/play.png	round 1: 4 raiders from the North hit the palisade and are cut down; report shows 4 slain, 0 fallen
+C1	pass	evidence/play.png	round 1 is 4 raiders from one side
+C2	pass	index.html:331	round 3 adds the East side and slingers; low food or rest shows as short need arcs and weaker blows
+C3	pass	index.html:542	rams and ladders from round 5, siege towers landing men from round 8 (index.html:546)
+C4	pass	index.html:364	morale falls, men desert under 25; favor falls with waste or debt, the budget shrinks and a warning dispatch comes, at 0 you are recalled
+C5	pass	index.html:572	keep at 0 hit points ends the game
