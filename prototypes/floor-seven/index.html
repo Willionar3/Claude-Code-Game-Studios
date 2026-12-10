@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floor Seven</title>
+<meta name="claude:search" content="A quarantine horror deduction game set in a sealed apartment hallway. Each quarantine draws six neighbours from a pool of ten, in shuffled rooms with randomised story details and secrets. Each afternoon you knock on six doors and question your neighbours through the chained door gap about their memories, hands, eyes and the sounds behind the walls, press the ones who seem to be lying, confront them with their own words and what others heard, ask neighbours about each other to cross-check stories, watch their patience run out (the infected never get annoyed), ask to see the objects from their stories, hear the intercom grow less reassuring each morning, read unsigned slips pushed under your door (the paper gives the writer away), look through peepholes (two looks a day across the hall, usable after curfew) to catch neighbours off guard, watch the hallway rot day by day (wet footprints lead to the doors of the night walkers), then decide who to report to the hazmat team and whether to let a knocking neighbour in after curfew (a clean one brings a pivotal clue, a sick one is a jumpscare), reach one of fifteen endings decided by how you played (no innocents reported, every secret confessed, a witch hunt, a slow fever) and collect them across quarantines, and spend each night alone in your apartment deciding whether to answer the knocks at your door. Some neighbours hide innocent secrets that look like infection, and the longer you spend at sick doors, the more your own symptoms, hallucinations and rotting notes start to lie to you. Hand-inked animated art with flickering bulbs, breathing characters with darting eyes, film grain and a paper case notebook. Similar to social deduction and interrogation horror games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: hushed, clammy horror; quiet UI, the dread lives in the animated scene
+   IDEA a sealed apartment corridor drawn in boiling hand-inked lines, seen through chained door gaps, plus the warden's case file
+   PICTURE a live canvas: swaying bulbs, flicker, shadows under doors; neighbours who breathe, blink and watch you
+   COLOUR fixed night: grimy mustard walls, olive, rotten-wood brown, deep ink black, bulb yellow #e3b94c, flesh red accent
+   TYPE Archivo Narrow for signage and UI, Special Elite typewriter for speech and notes
+   LAYOUT laptop: scene left 3/5, dialogue right, notebook band below. phone: title, scene, panel, notebook */
+:root{color-scheme:dark;--bg:#0c0a07;--ink:#e6dfc8;--dim:#a79f86;--tube:#e3b94c;--flesh:#c94a4f;--paper:#d8cfa8;--pink:#1c1810;--line:#3a3322}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Archivo Narrow",system-ui,sans-serif}
+.game{position:relative;height:100%;overflow:hidden;background:#0b0906}
+.hud{position:absolute;top:0;left:0;right:132px;z-index:2;display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;padding:12px 16px;pointer-events:none;text-shadow:0 1px 4px #000,0 0 12px #000}
+h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em;font-weight:700;color:var(--tube)}
+.stat{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--dim);font-size:15px}
+.stat b{color:var(--ink);font-weight:600;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--flesh);margin-left:4px;vertical-align:-1px}
+.dot.on{background:var(--flesh)}
+.rot{color:#8e2434;font-style:italic;text-decoration:underline wavy rgba(142,36,52,.5)}
+.feel{color:var(--ink);font-weight:600}.feel.s1{color:#e0a07a}.feel.s2{color:#e9b8a0}.feel.s3{color:#ff9a9e;letter-spacing:.06em}
+.fig{position:absolute;inset:0;background:#0b0906;overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:2;max-height:56%;display:flex;flex-direction:column;gap:10px;padding:46px max(3vw,16px) max(14px,env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(8,6,3,0),rgba(8,6,3,.86) 38px,rgba(8,6,3,.94));pointer-events:none}
+.bar>*{pointer-events:auto;max-width:980px;width:100%;margin-inline:auto}
+.who{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.who b{font-size:20px;color:var(--ink)}
+.who span{color:var(--dim)}
+.who .pat{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.pat b{display:inline-block;width:86px;height:7px;border:1px solid #6b5a38;border-radius:4px;overflow:hidden;background:#1a140c}
+.pat i{display:block;height:100%;background:var(--tube);transition:width .6s ease}.pat.low i{background:var(--flesh)}
+.say{font-family:"Special Elite",monospace;font-size:15px;line-height:1.5;margin:0}
+.hint{color:var(--dim);align-self:center}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.evl{display:flex;flex-direction:column;gap:6px;max-height:26vh;overflow:auto;margin:0 0 8px}.evl .hint{margin:0}
+.evr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.evr span{flex:1 1 220px;font-size:13px;line-height:1.35;opacity:.9}.evr button{flex:0 0 auto}
+.row button{flex:1 1 96px;white-space:nowrap}
+.row button.slim{flex:0 1 auto}
+.who .acts{display:flex;gap:6px;margin-left:10px;flex:0 0 auto}
+@media (min-width:561px){.who{flex-wrap:nowrap;align-items:center}.who b{flex:0 0 auto}.who>span:not(.pat):not(.acts){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .pat{flex:0 0 auto}}.who .acts button{min-height:34px;padding:5px 14px;font-size:15px}
+.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+.qcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qcol h4{margin:0 0 1px;font:700 11px "Archivo Narrow",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.qcol h4 em{font-style:normal;font-weight:400;letter-spacing:.02em;text-transform:none}
+.qcol button{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-height:40px;padding:8px 11px;white-space:nowrap}
+.qcol button small{display:inline;margin:0;flex:0 0 auto}
+.qcol.push button{border-color:#6e3036}.qcol.push button:hover:not(:disabled){border-color:var(--flesh)}
+.choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choice button{display:flex;flex-direction:column;gap:2px;white-space:normal}.choice button small{display:block;margin:0}
+.choice button.risk{border-color:#6e3036}.choice.two{grid-template-columns:repeat(2,minmax(0,1fr))}.who .acts:only-child,.who>span.acts{margin-left:auto}
+.choice button.go small{color:#3a2e14}
+@media (max-width:900px){.row button small{display:none}}
+.log{display:flex;flex-direction:column;gap:6px;max-height:17vh;overflow-y:auto;padding-right:4px}
+.log p{margin:0}
+.log p.ann{opacity:0;animation:annIn .5s ease forwards}
+@keyframes annIn{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.log p.ann{animation:none;opacity:1}}
+.log .you{color:var(--dim)}
+.log .obs{color:var(--tube);font-family:"Archivo Narrow",sans-serif;font-size:16px;border-left:2px solid var(--tube);padding-left:10px}
+.log .bad{color:#ff9a9e;border-color:var(--flesh)}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{font:600 16px/1.2 "Archivo Narrow",sans-serif;min-height:44px;padding:10px 14px;border-radius:3px;border:1px solid #4d4430;background:#1f1a10;color:var(--ink);cursor:pointer;text-align:left}
+button:hover:not(:disabled){background:#2b2414;border-color:var(--tube)}
+button:focus-visible{outline:2px solid var(--tube);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--tube);color:#17130a;border-color:var(--tube)}
+button.go:hover:not(:disabled){background:#efcd72}
+button small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
+button.go small{color:#4a3d1a}
+.sheet button small{display:block;margin:0}
+.nbtn{position:absolute;top:10px;right:12px;z-index:3;width:54px;height:54px;padding:0;display:grid;place-items:center;background:var(--paper);border:2px solid var(--pink);border-radius:3px;transform:rotate(-5deg);box-shadow:0 3px 10px #000a}
+.nbtn:hover:not(:disabled){background:#e6ddb6;border-color:var(--pink);transform:rotate(-2deg) scale(1.05)}
+.nbtn svg{width:34px;height:34px}
+.sbtn{position:absolute;top:18px;right:76px;z-index:3;width:42px;height:42px;min-height:0;padding:0;display:grid;place-items:center;background:#1f1a10cc;border-color:#4d4430}
+.sbtn svg{width:22px;height:22px}.sbtn[aria-pressed="false"] .wave{display:none}.sbtn[aria-pressed="true"] .x{display:none}
+.how ul{list-style:disc;padding-left:20px;gap:4px}.how li{display:list-item;border:0;padding:0}
+.sheet .choice button.pick{outline:3px solid #8e2c35;outline-offset:2px}
+.badge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--flesh);color:#fff;font:700 13px/22px "Archivo Narrow",sans-serif;text-align:center}
+.badge:empty{display:none}
+.book{position:absolute;top:0;right:0;bottom:0;z-index:4;width:min(440px,100%);overflow-y:auto;padding:18px 18px 28px;background:#171309;border-left:2px solid var(--line);box-shadow:-10px 0 30px #000c;transition:transform .25s ease}
+.book[hidden]{display:block;transform:translateX(105%);visibility:hidden}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.book h2{margin:0;font-size:24px;color:var(--paper)}
+.book>p{margin:4px 0 14px;color:var(--dim)}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (prefers-reduced-motion:reduce){.book{transition:none}}
+.card{background:var(--paper);color:var(--pink);padding:14px 16px 12px;border-radius:2px;box-shadow:0 2px 0 #00000066;display:flex;flex-direction:column;gap:8px}
+.card.out{opacity:.62}
+.card h3{margin:0;font-size:20px;line-height:1.1;display:flex;justify-content:space-between;gap:8px}
+.card h3 span{font-weight:400;color:#6b6248;white-space:nowrap}
+.card .job{margin:-6px 0 0;color:#5d5440;font-size:14px}
+.card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-family:"Special Elite",monospace;font-size:13px;line-height:1.4}
+.card li b{font-family:"Archivo Narrow",sans-serif;color:#7a2e34}
+.card .none{color:#7c7358;font-style:italic}
+.mark{align-self:flex-start;background:transparent;color:var(--pink);border:1px solid #8f866a;min-height:36px;padding:6px 12px}
+.mark:hover:not(:disabled){background:#cbc199;border-color:var(--pink)}
+.mark.c{background:#4a5a32;color:#f0f2e2;border-color:#4a5a32}
+.mark.u{background:#9b7a2a;color:#fff8e4;border-color:#9b7a2a}
+.mark.s{background:#8e2c35;color:#fff;border-color:#8e2c35}
+.stamp{font:700 13px "Archivo Narrow",sans-serif;color:#8e2c35;border:2px solid #8e2c35;padding:1px 6px;align-self:flex-start;transform:rotate(-3deg)}
+.stamp.neg{color:#4a5a32;border-color:#4a5a32}
+.modal{position:fixed;inset:0;background:#050403d9;display:grid;place-items:center;padding:16px;z-index:5;overflow-y:auto}
+.modal[hidden]{display:none}
+.modal.end{background:#0504038c;align-items:start}
+.etone{font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6a5a3a}.etone.good{color:#3d6a3a}.etone.bad{color:#8e2c35}.etone.bitter{color:#8a6a20}
+.found summary{cursor:pointer;font-weight:700}.found ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.found li{display:flex;flex-direction:column;border-left:3px solid #6a5a3a;padding:2px 8px;font-size:14px;line-height:1.3}.found li span{color:#5a4e36}.found li.good{border-color:#3d6a3a}.found li.bad{border-color:#8e2c35}.found li.bitter{border-color:#b08a2a}.found li.locked{opacity:.6;border-style:dashed}.found li.now{background:#00000012}
+.sheet{background:var(--paper);color:var(--pink);max-width:560px;width:100%;padding:24px clamp(16px,4vw,32px);border-radius:2px;display:flex;flex-direction:column;gap:12px}
+.sheet h2{margin:0;font-size:30px;line-height:1.05}
+.sheet p{margin:0}
+.sheet button{background:#2a2414;color:var(--paper);border-color:#2a2414}
+.sheet button:hover:not(:disabled){background:#3d3420;border-color:#3d3420}
+.sheet button.warn{background:#8e2c35;border-color:#8e2c35;color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid #b5ab88;vertical-align:top}
+@media (max-width:560px){.qgrid{grid-template-columns:1fr;gap:6px}.qcol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 5px}.qcol h4{grid-column:1/-1;font-size:10px;margin:2px 0 0}.qcol button{flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:5px 8px;font-size:14px;line-height:1.15}.qcol button small{font-size:11px}.who .acts{margin-left:auto}.choice button{padding:8px}.row button{flex:1 1 40%}.hud{padding:10px 12px}h1{font-size:19px}.stat{font-size:14px}.log{max-height:16vh}.bar{padding-top:36px}}
+@media (max-width:420px){.picks{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="game">
+  <div class="fig" id="scene"></div>
+  <header class="hud"><h1>Floor Seven</h1><div class="stat" id="stat"></div></header>
+  <button class="nbtn sbtn" id="sbtn" aria-label="Sound" aria-pressed="true" title="Sound on/off (M)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6dfc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#e6dfc8"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+  <button class="nbtn" id="nbtn" aria-label="Open the case notebook" aria-expanded="false" aria-controls="book">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 5h21a2 2 0 0 1 2 2v27a2 2 0 0 1-2 2H9z" fill="#7a2e34" stroke="#16110a" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 5v31" stroke="#16110a" stroke-width="2.2"/><path d="M5 10h7M5 17h7M5 24h7M5 31h7" stroke="#16110a" stroke-width="2.4" stroke-linecap="round"/><rect x="15" y="11" width="13" height="8" fill="#d8cfa8" stroke="#16110a" stroke-width="1.6"/><path d="M17 14h9M17 16.5h6" stroke="#16110a" stroke-width="1.2"/></svg>
+    <span class="badge" id="badge"></span>
+  </button>
+  <section class="bar" id="panel" aria-live="polite"></section>
+  <aside class="book" id="book" hidden aria-label="Case notebook">
+    <div class="bhead"><h2>Case notebook</h2><button class="slim" id="nclose">Close</button></div>
+    <p>Every answer is written down here. Watch their faces too: the eyes give things away.</p>
+    <div class="cards" id="cards"></div>
+  </aside>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+/* ================= data ================= */
+const RES=[
+ {id:'marta',room:701,name:'Marta Okafor',job:'Retired nurse, 68',fact:'My {a} proposed to me on the ferry to {b}. I was seasick the whole way.',a:['Desmond','Daniel','Dennis'],b:['Tangier','Malta','Naples'],
+  v:{skin:'#9c6b4b',hair:'#cfc6b2',hs:'bun',shirt:'#56667a',hw:58,hh:72,jaw:.74,eye:1,lid:.22,mouth:22,glasses:1,iris:'#3a2618'}},
+ {id:'theo',room:702,name:'Theo Lindqvist',job:'Night-shift baker, 41',fact:'{a} has lived with me {b} years. She hates the bakery smell on my coat.',a:['Pickles','Biscuit','Mochi'],b:['eleven','four','seven'],
+  v:{skin:'#dfb294',hair:'#c9a253',hs:'short',shirt:'#b4a988',hw:66,hh:70,jaw:.9,eye:.9,lid:.38,mouth:25,stubble:1,iris:'#4d6a7a'}},
+ {id:'ruth',room:703,name:'Ruth Abara',job:'Piano teacher, 35',fact:'My first recital was {a}. I was {b} and I cried on the bench afterwards.',a:['Chopin','Bach','Debussy'],b:['seven','twelve','nine'],
+  v:{skin:'#6b4331',hair:'#17110c',hs:'long',shirt:'#7a3646',hw:52,hh:78,jaw:.68,eye:1.1,lid:.12,mouth:19,iris:'#2a1a10'}},
+ {id:'danny',room:704,name:'Danny Reyes',job:'Engineering student, 20',fact:"I'm from {a}. My mom still mails me {b}, like they don't sell them here.",a:['Tucson','El Paso','Laredo'],b:['tortillas','tamales','pecan candy'],
+  v:{skin:'#b78260',hair:'#201812',hs:'curly',shirt:'#3e6448',hw:57,hh:72,jaw:.8,eye:1.22,lid:0,mouth:21,iris:'#3a2618'}},
+ {id:'gus',room:705,name:'Gus Pell',job:'Building superintendent, 59',fact:"I've kept the {a} in this building running since {b}. Every winter, me and her.",a:['boiler','elevator','furnace'],b:["'98","'09","'03"],
+  v:{skin:'#cf9479',hair:'#8d857a',hs:'bald',shirt:'#2f4860',hw:68,hh:74,jaw:.95,eye:.82,lid:.28,mouth:26,beard:1,iris:'#56604a'}},
+ {id:'noor',room:706,name:'Noor Haddad',job:'Graphic designer, 29',fact:'See this scar on my {a} wrist? Bike crash when I was {b}.',a:['left','right'],b:['fourteen','nine','eleven'],
+  v:{skin:'#c28b68',hair:'#38221a',hs:'fringe',shirt:'#b8952f',hw:55,hh:75,jaw:.7,eye:1.1,lid:.1,mouth:20,iris:'#3a2618'}},
+ {id:'lev',room:701,name:'Lev Morozov',job:'Retired cab driver, 72',fact:'I drove a cab in this city for {a} years. My last fare asked for {b}.',a:['thirty-one','twenty-six','forty'],b:['the airport','the opera house','the harbour'],
+  v:{skin:'#d9a98a',hair:'#e4e0d8',hs:'bald',shirt:'#5a4a3a',hw:64,hh:74,jaw:.92,eye:.85,lid:.32,mouth:24,stubble:1,iris:'#5a6a7a'}},
+ {id:'priya',room:702,name:'Priya Natarajan',job:'Night-school accountant, 33',fact:'My sister {a} is getting married in {b}. I’m meant to give the speech.',a:['Anjali','Meera','Kavya'],b:['June','March','October'],
+  v:{skin:'#a8714f',hair:'#120c0a',hs:'long',shirt:'#2f6a6a',hw:54,hh:76,jaw:.72,eye:1.05,lid:.15,mouth:20,iris:'#24160e'}},
+ {id:'otto',room:703,name:'Otto Brandt',job:'Clockmaker, 63',fact:'I wind the big clock at {a} station every Sunday. I have done for {b} years.',a:['Union','Central','Harbour'],b:['twenty','fifteen','thirty'],
+  v:{skin:'#e0b49a',hair:'#9a9088',hs:'short',shirt:'#3c3a4a',hw:60,hh:76,jaw:.85,eye:.9,lid:.3,mouth:22,glasses:1,beard:1,iris:'#4a5a6a'}},
+ {id:'jules',room:704,name:'Jules Abernathy',job:'Florist, 27',fact:'I grew up over my mum’s flower shop in {a}. It was called {b}.',a:['Brighton','Leeds','Cork'],b:['Bloom & Bramble','The Green Door','Petal Street'],
+  v:{skin:'#f0c8a8',hair:'#c0482a',hs:'curly',shirt:'#6a8a4a',hw:56,hh:72,jaw:.78,eye:1.15,lid:.05,mouth:21,iris:'#3a6a4a'}}
+];
+const Q={
+ story:{q:'"Tell me something about yourself. Something only you would know."',l:'Their story'},
+ night:{q:'"What did you hear last night?"',l:'Last night'},
+ hands:{q:'"Show me your hands. Both of them."',l:'Hands'},
+ eyes:{q:'"Look at the light for me."',l:'Flashlight'},
+ obj:{q:'"Show me something."',l:'Show me…'},
+ press:{q:'"You’re hiding something. I can see it on you."',l:'Press them'},
+ about:{q:'',l:'Ask about…'},
+ confront:{q:'"I want to read you something."',l:'Confront'}
+};
+/* The questions, grouped by what they are for. */
+const QG=[['Talk','',['story','night','about']],['Examine','',['hands','eyes','obj']],['Push','costs patience',['press','confront']]];
+const DAYS=5,HOURS=6;
+const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ME={id:'me',room:707,name:'You',job:'Floor warden',v:{skin:'#c99a78',shirt:'#3c4048'}};
+/* Each game casts six of the pool into rooms 701-706 and picks which story details are true.
+   info() hands back the resident with this game's room and story values in [true, drifted] order. */
+const _ic=new Map();let _is=null;
+const info=id=>{if(id==='me')return ME;if(_is!==st){_ic.clear();_is=st}let o=_ic.get(id);
+  if(!o){const r=RES.find(x=>x.id===id),c=st&&st.cast&&st.cast[id];o=c?{...r,room:c.room,a:[r.a[c.a[0]],r.a[c.a[1]]],b:[r.b[c.b[0]],r.b[c.b[1]]]}:r;_ic.set(id,o)}return o};
+/* Your own infection: a hidden 0-100 meter. You only see it through symptoms. */
+const meS=()=>st.me<25?0:st.me<50?1:st.me<75?2:3;
+const FEEL=['fine','itchy','warm','wonderful'];
+const SELF=[
+ ['Your hands are steady. Chapped from bleach, nothing else. You’re clean. For now.','The bite has scabbed over cleanly. Your hands are steady. You’re clean. For now.'],
+ ['A patch on the inside of your wrist itches. The skin there gives a little too easily under your thumb. Early. Maybe.','There’s a pink ring around the bite, and thin red lines are creeping out from it. It itches when you stop thinking about it.'],
+ ['The skin on your wrist has gone grey and soft. When you press it, the dent stays. You feel calm about this, and the calm frightens you more than the skin does.','The bite has gone grey and soft at the edges, and the lines from it reach your elbow now. You feel calm about this, and the calm frightens you.'],
+ ['One knuckle bends the wrong way, and it doesn’t hurt. You watch it for a long time. You feel wonderful. You should tell someone. You don’t want to.','The bite has closed into something like a mouth. One knuckle bends the wrong way, and it doesn’t hurt at all. You feel wonderful.']
+];
+const HALL_SICK=['Someone is standing at the end of the hall. No. Nobody is there.','Behind one of the doors, someone is saying your name softly, like a question.','The hall feels warm today. Pleasant, even. You’re not sure why that’s wrong.','The bulbs are humming in a tune you almost recognise.'];
+const HALL=['Six doors. Six neighbours. The bulbs buzz and sway overhead.','Nobody is in the hall. Every door has a towel pushed under it.','The carpet is damp near the stairwell. Six doors wait.','Somewhere a tap is running. It has been running all day.'];
+/* Innocent secrets: each one makes a healthy person lie and leaves clues that look like infection. */
+const SEC={
+ marta:{what:'took the first-aid kit',wall:1,lie:'I haven’t left this room since they sealed the floor. Not once.',heard:'glass clinking, and pills rattling in a bottle, over and over',
+  hands:'The fingertips are stained orange-brown, like iodine. "Cooking," she says.',hk:'iodine',morning:'The first-aid cabinet by the stairwell is hanging open. It’s empty.',
+  conf:'Fine. I took the first-aid kit from the super’s closet. Somebody on this floor had to keep it safe, and I’m the nurse.'},
+ theo:{what:'feeds a stray cat in the vents',wall:1,lie:'Slept. The cat slept on my feet. That’s all.',heard:'scratching inside the wall, and something crying, very thin',
+  hands:'Fresh scratches across both hands, thin and red, some still beaded. "The cat," he says, too fast.',hk:'scratch',morning:'Someone has left a saucer of milk under the vent grille at the end of the hall.',
+  conf:'There’s a cat in the ductwork. A stray. I feed her through the vent. If they find out they’ll gas the vents, and she’ll die in there.'},
+ ruth:{what:'has an ordinary flu',wall:1,lie:'I slept fine. I feel fine. Why, do I look ill?',heard:'coughing on and off until morning. Wet, heavy coughing',
+  hands:'Hot and clammy. She pulls them back quickly, and her pulse is racing.',hk:'clammy',eyes:'Her eyes are red and streaming, but the pupils snap down to pinpricks like they should.',ek:'fever',
+  morning:'There’s a used tissue in the hall outside Ruth’s door. Then a second one.',
+  conf:'It’s the flu. Just the flu. I had it before they sealed us in. I didn’t say anything because I knew what you’d think.'},
+ danny:{what:'sneaks up to the roof stairwell at night',lie:'In my room all night. Studying. You can check.',heard:'Out in the hall, around 3 a.m.: a door, then footsteps going toward the stairwell',
+  eyes:'Bloodshot and ringed dark from no sleep, but the pupils shrink fast and he squints.',ek:'tired',morning:'The stairwell door was propped open overnight with a folded shoe.',
+  conf:'I go up to the roof stairwell. It’s the only place with a signal. I call my mom. Please don’t take my phone.',tip:'stair'},
+ gus:{what:'uses the master keys at night',lie:'Where would I go? I’m in here like everybody else.',heard:'Out in the hall: keys jingling, slow, door to door',
+  hands:'Black grease worked deep into the creases, and a red dent across one palm, like a key ring gripped hard.',hk:'grease',morning:'The boiler room door at the end of the hall is unlocked. It was locked yesterday.',
+  conf:'I’ve got the master keys. I go down to the boiler at night. If it quits, this whole floor freezes, order or no order.',tip:'keys'},
+ noor:{what:'watches the hall through her peephole',lie:'Asleep by ten. Headphones in. I didn’t hear anything at all.',heard:'Out in the hall: I could feel someone watching. The peephole in Noor’s door kept going dark, then light, then dark',
+  hands:'Ink on every fingertip, blue-black and ground into the skin.',hk:'ink',morning:'A tiny drawing has been slid under your door: the hallway, six doors, and a question mark.',
+  conf:'I watch the hall through my peephole. All night. I write down who goes where.',tip:'peep'},
+ lev:{what:'is hoarding the ration crates',wall:1,lie:'One crate, same as everybody. I hardly eat.',heard:'cardboard tearing, and tins being stacked, very carefully, for hours',
+  hands:'Paper cuts on every fingertip, a dozen of them, and a smell of tinned fish. "Boxes," he says.',hk:'scratch',morning:'The ration crates were left by the stairwell door. Someone took three.',
+  conf:'I took the extra crates. I was hungry once, a whole winter, in ’91. I won’t be again. You can have some. Please, take some.'},
+ priya:{what:'is hiding someone who isn’t on the list',wall:1,lie:'It’s just me in here. It’s always been just me.',heard:'two voices through the wall, very low. One of them is a man’s',
+  eyes:'Red-rimmed and tired, the pupils fine. Over her shoulder, two toothbrushes in one glass.',ek:'tired',morning:'There’s a man’s shoe in the hall, a size nobody on this floor wears.',
+  conf:'His name is Sam. He was visiting when they sealed the floor, and he isn’t on the list. If they count us, they’ll take him. He isn’t sick. Please.'},
+ otto:{what:'taps messages on the pipes to his brother on six',wall:1,lie:'Quiet as a mouse. At my age you sleep like the dead.',heard:'tapping on the pipes. Short, long, short. It stops, and something taps back from below',
+  hands:'The knuckles of the right hand are split and bruised, as if he’s been knocking on metal for hours.',hk:'scratch',morning:'The radiator pipe in the hall has fresh dents in it at knee height, in a neat row.',
+  conf:'It’s Morse. My brother is on six. I tap, he taps back. Last night he stopped tapping back.'},
+ jules:{what:'forged a clearance letter to walk out',lie:'I’m not going anywhere. Where would I even go?',heard:'Out in the hall, around 4 a.m.: someone trying the stairwell door, very quietly, three times',
+  hands:'Purple ink smudged along the side of one hand, like a rubber stamp pressed too hard.',hk:'stamp',morning:'There are fresh scratches around the stairwell lock, as if someone tried a key that didn’t fit.',
+  conf:'I made a clearance letter. The stamp is cut out of a potato and I practised the signature fifty times. I was going to walk out on day five. I’m not sick. I just can’t breathe in here.'}
+};
+let st;
+/* Difficulty: how many start sick, and how fast it moves through the walls. */
+const DIFF={
+ quiet:{t:'Quiet week',d:'At most one of them, and it spreads slowly. A good first week.',n:()=>rnd()<.25?0:1,spread:.6,grow:.45},
+ standard:{t:'Standard',d:'Usually one. Sometimes two. Sometimes none at all.',n:()=>rnd()<.1?0:rnd()<.78?1:2,spread:1,grow:.6},
+ outbreak:{t:'Outbreak',d:'Two or three of them from day one, and it moves fast.',n:()=>rnd()<.6?2:3,spread:1.35,grow:.72}};
+const lastDiff=()=>{try{const d=localStorage.getItem('floor7.diff');return DIFF[d]?d:'standard'}catch(e){return 'standard'}};
+const dk=()=>DIFF[st&&st.diff]||DIFF.standard;
+
+function fresh(diff){
+  diff=DIFF[diff]?diff:lastDiff();
+  const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const two=n=>{const t=Math.floor(rnd()*n);let d=Math.floor(rnd()*(n-1));if(d>=t)d++;return [t,d]};
+  const cast={},pool=shuf(RES.map(r=>r.id)).slice(0,6),rooms=shuf([701,702,703,704,705,706]);
+  pool.forEach((id,i)=>{const r=RES.find(x=>x.id===id);cast[id]={room:rooms[i],a:two(r.a.length),b:two(r.b.length)}});
+  pool.sort((x,y)=>cast[x].room-cast[y].room);
+  const n=DIFF[diff].n();
+  const ids=shuf(pool).slice(0,n),sids=shuf(pool).slice(0,2);
+  return {diff,day:1,hour:0,me:0,bite:false,evid:[],here:null,wrong:0,modal:'intro',flash:'',talk:[],asked:{},hallLine:pick(HALL),entry:'',busy:false,shut:{},seen:0,cast,
+    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null};
+}
+function tipFor(p){
+  const S=SEC[p.id];if(!S.tip)return '';
+  const inf=st.res.filter(x=>!x.out&&x.inf&&x.id!==p.id).sort((a,b)=>b.inf-a.inf),rm=inf.length?info(inf[0].id).room:0;
+  return {stair:rm?`And last night, coming back down, someone was standing in the hall outside ${rm}. Not moving. Just standing in the dark.`:'The hall has been empty every night. Whatever you’re hearing, it isn’t out there.',
+    keys:rm?`And I’ll tell you something else. When I passed ${rm}, the handle was warm. Warm like skin.`:'Every door was quiet when I passed. Every single one.',
+    peep:rm?`${rm} never turns their light off. They stand right behind their door all night. I can see the shadow of their feet.`:'Nobody’s acting wrong that I can see. Just scared. Like me.'}[S.tip];
+}
+const P=id=>st.res.find(r=>r.id===id);
+const byRoom=n=>st.res.find(r=>info(r.id).room===n&&!r.out);
+const present=()=>st.res.filter(r=>!r.out);
+const wallN=n=>[n-2,n+2].map(byRoom).filter(Boolean);
+const across=n=>byRoom(n%2?n+1:n-1);
+const first=id=>info(id).name.split(' ')[0];
+const asked=(id,k)=>!!st.asked[id+k];
+const now=()=>performance.now()/1000;
+
+/* ================= answers ================= */
+/* ---------- object checks: the thing from their story, which can't drift ---------- */
+/* Object texts are functions of T, this game's true story values, so the object never drifts. */
+const OBJ={
+ marta:{q:'"Have you got a photo of him? From the ferry?"',name:'the ferry photo',
+  ok:T=>`She brings a small photo in a cracked frame. "${T.a}. ${T.b}. I was green the whole way."`,okObs:T=>`On the back, in faded ink: \u201c${T.a[0]}. & M., ${T.b} ferry, 1971.\u201d It matches what she says.`,
+  odd:v=>`"That\u2019s ${v.a}. On the way to ${v.b}." She holds it out without looking at it.`,oddObs:T=>`On the back, in faded ink: \u201c${T.a[0]}. & M., ${T.b} ferry, 1971.\u201d She never turns it over.`,
+  s3:'The frame is empty. She holds it up anyway. "Isn\u2019t he handsome?"',sec:' Behind her, on the shelf, a row of little brown bottles.'},
+ theo:{q:'"Where\u2019s your cat? Can I see her?"',name:'the cat',
+  ok:T=>`"${T.a}! Here, girl." A grey cat winds round his ankles and stares up at you.`,okObs:T=>`The collar tag says ${T.a.toUpperCase()}. She purrs against his leg.`,
+  odd:()=>'"She\u2019s sleeping." Something under the bed hisses at him, low and steady.',oddObs:'Two eyes under the bed, as far from him as the room allows.',
+  s3:'"What cat?" He smiles. There\u2019s an empty bowl by the door, and a smell.',sec:' There\u2019s a second bowl on the floor, under the vent.'},
+ ruth:{q:'"Will you play something? The piece from your first recital."',name:'the piano',
+  ok:'She sits at the upright and plays a few bars, quietly. She fumbles once and laughs at herself.',okObs:T=>`The sheet music on the stand says ${T.a}. Her hands know it.`,
+  odd:()=>'She plays three notes. The same three notes. Again. Again.',oddObs:T=>`The sheet music says ${T.a}. Her hands don\u2019t follow it. You\u2019ve heard those three notes before, through a wall.`,
+  s3:'She lays her palms flat on the keys and leaves them there. The chord just hangs in the air.',sec:' She stops twice to cough into her sleeve.'},
+ danny:{q:'"Your mom\u2019s package. Can I see it?"',name:'the care package',
+  ok:T=>`He holds up a battered box, FROM MOM \u2014 ${T.a.toUpperCase()} in marker. "${cap(T.b)}. Want some?"`,okObs:'Opened, half eaten, crumbs everywhere. Very normal.',
+  odd:()=>'He holds up the box. It\u2019s still taped shut. "I\u2019m not hungry any more."',oddObs:T=>`FROM MOM \u2014 ${T.a.toUpperCase()}. It\u2019s been sitting there for days.`,
+  s3:'The box is open. Whatever was in it has gone soft and grey, and he holds it out like a gift.',sec:' His phone lies on the box, at 3%, with a dozen missed calls from MOM.'},
+ gus:{q:T=>`"The ${T.a} log. You keep one, don\u2019t you?"`,name:T=>`the ${T.a} log`,
+  ok:T=>`He shows you a greasy ledger, ${T.a.toUpperCase()} \u2014 SINCE ${T.b}. Neat columns of readings and dates.`,okObs:'Steady handwriting. Every day accounted for.',
+  odd:()=>'The ledger. The last pages are one line, over and over: \u201cAll fine. All fine. All fine.\u201d',oddObs:'The handwriting gets bigger and looser down the page.',
+  s3:'The last page has no words on it. Just one long line, pressed so hard it tore the paper.',sec:' The newest entries are timed 2:10 a.m. and 3:05 a.m.'},
+ noor:{q:'"Can I see your sketchbook?"',name:'the sketchbook',
+  ok:T=>`She flips it open. The hallway, the bulbs, and a self-portrait: a girl with a bike and a scar on her ${T.a} wrist.`,okObs:T=>`Under the portrait: \u201cme, ${T.b}.\u201d Quick, careful drawings.`,
+  odd:()=>'She shows you page after page of the same door, drawn again and again.',oddObs:'The number on the door is 707. Your door.',
+  s3:'Every face in the book has had its eyes rubbed out with a thumb.',sec:''},
+ lev:{q:'"Your cab licence. Do you still have it?"',name:'the cab licence',
+  ok:T=>`He fishes a laminated card out of a drawer. "${cap(T.a)} years. Not one accident."`,okObs:T=>`HACKNEY LICENCE, with a younger Lev frowning at the camera. Stamped: ${T.a} years of service.`,
+  odd:v=>`"${cap(v.a)} years," he says, holding the card up upside down.`,oddObs:T=>`It says ${T.a} years. The photo has been scratched with a fingernail, right across the eyes.`,
+  s3:'He holds up an empty hand, pinched, as if there\u2019s a card in it. "Not one accident."',sec:' Behind him, ration crates are stacked almost to the ceiling.'},
+ priya:{q:'"The wedding invitation. Can I see it?"',name:'the wedding invitation',
+  ok:T=>`She holds up a cream card with gold edges. "${T.a}. ${T.b}. Three hundred guests, God help me."`,okObs:T=>`In gold script: \u201c${T.a} & Rohan \u2026 ${T.b}.\u201d The corner is soft from being handled.`,
+  odd:v=>`"${v.a}, in ${v.b}," she says. The card in her hand is upside down.`,oddObs:T=>`The gold script says ${T.a}, ${T.b}. She never looks at it.`,
+  s3:'She holds out the envelope. It\u2019s full of wet, torn paper, and it smells sweet.',sec:' Behind her, two mugs of tea steam on the table.'},
+ otto:{q:'"Your pocket watch. May I see it?"',name:'the pocket watch',
+  ok:T=>`He opens a brass watch on a chain. It ticks loudly. "From the ${T.a} station guild. ${cap(T.b)} years."`,okObs:T=>`Engraved inside the lid: \u201cO.B. \u2014 ${T.a}, ${T.b} years.\u201d It\u2019s right to the minute.`,
+  odd:v=>`"${v.a} station. ${cap(v.b)} years." The watch in his hand isn\u2019t ticking.`,oddObs:T=>`The engraving says ${T.a}, ${T.b} years. The hands have stopped at 3:05.`,
+  s3:'He opens the watch. The face has been prised out, and the hollow is packed with something soft and grey.',sec:' His other hand is wrapped in a handkerchief, spotted red at the knuckles.'},
+ jules:{q:'"Have you got anything from home? From the shop?"',name:'the pressed flowers',
+  ok:T=>`They hold up a little frame of pressed flowers. "From ${T.b}. Mum made these, back in ${T.a}."`,okObs:T=>`On the back, in marker: \u201c${T.b}, ${T.a}.\u201d The flowers are brittle and perfect.`,
+  odd:v=>`"From ${v.b}," they say. "In ${v.a}." They hold the frame against their chest, picture side in.`,oddObs:T=>`The back says ${T.b}, ${T.a}. When they turn it round, the flowers have been crushed into a brown smear.`,
+  s3:'They hold out a fistful of fresh petals, crushed and wet. They smell wonderful. Far too wonderful.',sec:' A bag is packed by the door, with a coat folded on top.'}
+};
+function objAns(p){
+  const O=OBJ[p.id],r=info(p.id),s=p.inf,T={a:r.a[0],b:r.b[0]},F=x=>typeof x==='function'?x(T):x,q=F(O.q);
+  if(p.id==='noor'&&p.sec&&!p.conf&&!s)return {q,say:'No. That\u2019s private.',obs:'She holds it behind her back, and glances down the hall.',note:'Wouldn\u2019t show me her sketchbook. Hid it behind her back.'};
+  let v='ok';if(s&&rnd()<[0,.4,.75,1][s])v=s===3&&rnd()<.6?'s3':'odd';
+  const dr=[0,.35,.6,.9][s],vals={a:r.a[rnd()<dr?1:0],b:r.b[rnd()<dr?1:0]};
+  const say=(v==='ok'?F(O.ok):v==='odd'?O.odd(vals):F(O.s3))+(p.sec&&!p.conf&&!s?O.sec:'');
+  const obs=v==='ok'?F(O.okObs):v==='odd'?F(O.oddObs):'';
+  return {q,say,obs,note:`Asked to see ${F(O.name)}. ${say}${obs?' '+obs:''}`,kind:p.id+':'+v,tell:v!=='ok'};
+}
+function answer(p,k){
+  if(k==='obj')return objAns(p);
+  const r=info(p.id),s=p.inf;
+  if(k==='story'){
+    const sw=[0,.35,.6,.9][s];
+    const ai=rnd()<sw?1:0,bi=rnd()<sw?1:0;
+    let t=r.fact.replace('{a}',r.a[ai]).replace('{b}',r.b[bi]);
+    addEv({t:'story',about:p.id,a:ai,b:bi});
+    if(s>=2&&rnd()<.5)t+=' '+pick(['I like telling that one. It feels like mine.','Say it back to me, would you? I want to hear how it sounds.',"I've been practising it."]);
+    else if(!s&&p.sec&&!p.conf&&rnd()<.55)t+=' '+pick(['Can we make this quick?','Why are you looking past me, into the room?','Is that all you wanted?']);
+    else if(!s&&rnd()<.3)t+=' '+pick(['Why are you writing this down?','Sorry. I am so tired.','Is this a test? It feels like a test.']);
+    return {say:t,note:t};
+  }
+  if(k==='press'){
+    if(s)return {say:pick(['There’s nothing to tell. Isn’t that nice? Nothing at all.','I’m not hiding anything. Ask me anything you like. I don’t mind.','You look tired. You should rest. I’m fine. Everyone’s fine.']),obs:'They don’t get angry. They don’t get anything.',note:'Pressed: perfectly calm, almost pleasant.'};
+    if(p.sec&&!p.conf){
+      if(rnd()<.6){const t=confess(p);return {say:t,obs:`${first(p.id)} ${SEC[p.id].what}. That explains some of it.`,note:'Confessed: '+t}}
+      const t=pick(['Get away from my door.','I don’t have to tell you anything. You’re not the police.','Come back when you trust me. I don’t trust you.']);
+      return {say:t,obs:'Their face goes red. Their hand tightens on the door.',note:`Pressed: got angry and shut the door. "${t}"`,slam:true};
+    }
+    return {say:pick(['I’ve told you everything. I’m scared too, you know.','What do you want me to say? I’m just trying to get through this.','Nothing. I swear. Ask the others.']),obs:'They look hurt more than guilty.',note:'Pressed: upset, but nothing more to tell.'};
+  }
+  if(k==='night'){
+    const n=r.room;let t;
+    if(s&&rnd()<.55)t=pick(['Slept wonderfully. Deep and warm. I didn’t hear a thing.','Nothing. I was very still all night. It was lovely.']);
+    else if(s){const o=present().filter(x=>x.id!==p.id&&!x.inf);
+      if(o.length){const x=pick(o);t=`Nothing from my side. But ${info(x.id).room} was up all night, pacing. You should look in on them.`;addEv({t:'heard',about:x.id,src:p.id,text:'up all night, pacing',lie:true})}else t='Nothing at all.'}
+    else if(p.sec&&!p.conf)t=SEC[p.id].lie;
+    else{
+      const sick=wallN(n).filter(x=>x.inf&&rnd()<.3+.2*x.inf);
+      const sec=present().filter(x=>x.id!==p.id&&x.sec&&!x.conf&&!x.inf&&(SEC[x.id].wall?wallN(n).includes(x):rnd()<.5)&&rnd()<.55);
+      if(sec.length&&(!sick.length||rnd()<.4)){const x=sec[0],S=SEC[x.id];t=S.wall?`Through the wall to ${info(x.id).room}: ${S.heard}.`:`${S.heard}.`;addEv({t:'heard',about:x.id,src:p.id,text:S.heard,sec:true})}
+      else if(sick.length){const snd=pick(['a wet sound, like someone wringing out a towel, for hours.','knuckles cracking. Hundreds of them, slowly.','humming. The same three notes until it got light.','someone laughing very quietly at nothing.']);
+        t=`Through the wall to ${info(sick[0].id).room}: ${snd}`;addEv({t:'heard',about:sick[0].id,src:p.id,text:snd.replace(/\.$/,'')})}
+      else t=pick(['Just the vent rattling. I lay there listening to it.','Couldn’t sleep. I was listening for anything. There wasn’t anything.','Somebody’s TV, then quiet. I think it came from down the hall.','Rain on the window. Sirens a long way off.']);
+    }
+    return {say:t,note:t};
+  }
+  if(k==='hands'){
+    let o,tell=false,kind='normal';
+    if(s&&rnd()<[0,.35,.7,1][s]){tell=true;const i=Math.floor(rnd()*3);kind=['hinge','dough','nail'][i];o=['The knuckles bend a little too far, as if there were an extra hinge.','The skin is warm and soft, like proving dough. It holds your thumbprint.','A fingernail lifts when they flex. They don’t seem to notice.'][i]}
+    else if(p.sec&&SEC[p.id].hands){kind=SEC[p.id].hk;o=SEC[p.id].hands}
+    else if(!s&&rnd()<.12){kind='rash';o='A red rash across the back of one hand. "It’s the sanitizer," they say. It might be.'}
+    else o=pick(['Chapped from bleach. They’re shaking a little, and embarrassed about it.','Ordinary hands. Cold. A bitten thumbnail.','Rough and dry. They wipe them on their trousers when you let go.']);
+    if(s&&!tell)o=o.replace('They’re shaking a little, and embarrassed about it.','They hold them very steady.');
+    if(p.id==='noor')o+=` The old scar is on the ${info('noor').a[0]} wrist.`;
+    return {say:'"Fine. Look."',obs:o,note:o,tell,kind};
+  }
+  let o,tell=false,kind='normal';
+  if(s&&rnd()<[0,.5,.8,1][s]){tell=true;const i=Math.floor(rnd()*2);kind=['still','swell'][i];o=['The pupils don’t shrink at all. They stay wide and black, and they don’t blink.','The eyes follow the beam a beat late, then the pupils swell instead of shrinking.'][i]}
+  else if(p.sec&&SEC[p.id].eyes){kind=SEC[p.id].ek;o=SEC[p.id].eyes}
+  else if(!s&&rnd()<.06){kind='slow';o='One pupil is slow to shrink. They say they hit their head on a cupboard door last week.'}
+  else o=pick(['They squint and swear at you. Pupils snap down to pinpricks.','They flinch away, eyes watering. Normal pupils.']);
+  return {say:'"Oh, come on." They look.',obs:o,note:o,tell,kind};
+}
+
+/* ================= actions ================= */
+let A={};               // per-visit animation state
+const G={sh:null,shNext:3,shake:null,hover:null,motes:[],self:0,gh:null,ghNext:6,ff:0,ffNext:5};
+function resetA(){const t=now();G.pick=false;A={bt:-9,bn:t+1+rnd()*2,l:[0,0],l2:[0,0],lt:[0,0],ln:t+.5,pr:3.6,fe:0,fp:3.6,fl:-9,tu:t+1.6,tw:-9,tn:t+2,td:1,lunge:0,hand:false,mouse:null,view:null,vt:0,kind:'normal',ep:[16,16],el:[[0,0],[0,0]]}}
+const skinOf=p=>{const k=info(p.id).v.skin;return p.inf===3?mix(k,.4,'#76825f'):p.inf===2?mix(k,.14,'#8a8f78'):k};
+function enter(id){
+  const p=P(id);if(!p||p.out||st.modal||st.busy||st.hour>=HOURS)return;
+  if(st.shut&&st.shut[id]===st.day){sfx.rattle();G.shake={id,t:now()};st.flash=`${info(id).room} won’t open. "Go away," ${first(id)} says through the door. "Come back tomorrow."`;return render()}
+  if(p.inf===3&&rnd()<.5){sfx.knock(3,0,.3);G.shake={id,t:now()};st.flash=`${info(id).room} stays shut. You can hear breathing on the other side, slow and wet, right against the door.`;return render()}
+  st.here=id;st.talk=[];st.flash='';sfx.knock(2,0,.22,.7);sfx.chain(.55);
+  st.entry=`${first(id)} opens the door as far as the chain allows. The room behind smells of ${pick(['bleach','old coffee','radiator dust','something sweet, like fruit going over'])}.`;
+  if(st.spied&&st.spied[id]===st.day)st.entry+=` "Were you looking through my door just now? I saw the light change under it."`;
+  G.peep=null;G.door=null;resetA();render();
+}
+/* ---------- the peephole, backwards: you look in before you knock ---------- */
+const PEEK={
+ norm:{marta:'Marta is in her armchair, knitting something long and grey. She counts stitches under her breath.',
+  theo:'Theo is on the floor with the cat, trailing a shoelace for her. He laughs at something she does.',
+  ruth:'Ruth is at the piano, pencilling marks onto the sheet music. She hums a phrase, then crosses it out.',
+  danny:'Danny is at his desk with headphones on, nodding along to something and eating cereal out of the box.',
+  gus:'Gus is at his table with the boiler log, reading glasses on the end of his nose, writing slowly.',
+  noor:'Noor is at her desk, drawing. She rubs something out, frowns, and starts again.',
+  lev:'Lev is in his armchair with the radio on low, doing a crossword in pen and arguing with it.',
+  priya:'Priya is at her table with a laptop, reading her speech out loud to nobody and crossing lines out.',
+  otto:'Otto is at his bench under a lamp, a watch open in front of him, one eye screwed shut behind a loupe.',
+  jules:'Jules is watering a row of sad pot plants on the windowsill, talking to each one by name.'},
+ sec:{marta:['Marta is at her table with a first-aid kit open in front of her, counting pills out of little brown bottles into neat rows.','counting pills out of a first-aid kit'],
+  theo:['Theo is on his knees at the vent grille, holding a saucer of milk up to the slats and whispering into the dark.','at your vent with a saucer of milk, whispering into it'],
+  ruth:['Ruth is bent double, coughing into her sleeve. Crumpled tissues all over the floor. She looks awful, and completely ordinary.','coughing your lungs out, with tissues everywhere'],
+  danny:['Danny is stuffing a blanket and a flashlight into a backpack. He checks the time on his phone, twice.','packing a bag with a flashlight, like you were going somewhere'],
+  gus:['Gus is sorting a huge ring of keys on his table, holding each one up to the light. Far too many keys for one man.','sorting a ring of keys. Everybody’s keys'],
+  lev:['Lev is stacking ration tins into towers along the wall, counting under his breath. There are a lot of tins.','stacking ration tins along your wall, counting them'],
+  priya:['Priya is at the table with a tall man you have never seen. He isn’t on the list. They’re sharing one plate of crackers.','sharing a plate with a man who isn’t on the list'],
+  otto:['Otto is on his knees at the radiator, tapping it with a spoon. Short, long, short. He presses his ear to the pipe and waits.','tapping on your radiator pipe with a spoon'],
+  jules:['Jules is at the table with a rubber stamp and a pile of official-looking letters, practising one signature over and over.','forging a clearance letter, practising the signature'],
+  noor:['There’s only an eye. Hers. She’s at her own peephole, watching the hall. Watching you.','at your own peephole, watching the hall']},
+ inf:[null,
+  [F=>`${F} is standing in the middle of the room, doing nothing at all. Whatever ${F} was busy with lies forgotten on the table.`,'standing in the middle of your room, doing nothing'],
+  [F=>`${F} is standing in the corner with their face to the wall, swaying a little, like someone asleep on a train.`,'standing in the corner with your face to the wall'],
+  [F=>`${F} is standing in the middle of the room, facing the door. Facing you. Smiling, and not blinking.`,'standing in the middle of the room, smiling at the door'],
+  [F=>`Something dark blocks the lens. Then it moves back an inch and it’s ${F}’s face, pressed to the other side, smiling. ${F} was already waiting at the door.`,'waiting right behind your door, smiling']]
+};
+const PEEKS=2;
+const peeksLeft=()=>PEEKS-(st.peeks&&st.peeks.d===st.day?st.peeks.n:0);
+/* Doors you can walk up to: any door in daytime; after curfew, only to look. */
+const canApproach=id=>{const p=P(id);return !!p&&!p.out&&(st.hour<HOURS||peeksLeft()>0)};
+function peek(id){
+  const p=P(id);if(!p||p.out||st.busy||peeksLeft()<=0)return;
+  st.peek=st.peek||{};if(st.peek[id]===st.day)return;st.peek[id]=st.day;
+  st.peeks={d:st.day,n:PEEKS-peeksLeft()+1};sfx.lens();
+  const F=first(id),s=p.inf;let sc='norm',text,ev=null,sec=false;
+  if(s===3){sc=rnd()<.5?'door':'still';const I=PEEK.inf[sc==='door'?4:3];text=I[0](F);ev=I[1]}
+  else if(s===2){sc='wall';text=PEEK.inf[2][0](F);ev=PEEK.inf[2][1]}
+  else if(s===1&&rnd()<.45){sc='pause';text=PEEK.inf[1][0](F);ev=PEEK.inf[1][1]}
+  else if(p.sec&&!p.conf&&(s||rnd()<.75)){sc='sec';[text,ev]=PEEK.sec[id];sec=true}
+  else text=PEEK.norm[id];
+  // the healthy can feel a stare; the infected don't care
+  const seen=!s&&(id==='noor'&&sc==='sec'||rnd()<.25);
+  if(seen&&sc!=='sec'||seen&&id!=='noor'){text+=' Then the head turns toward the door. A floorboard must have creaked under you.'}
+  if(seen){(st.spied=st.spied||{})[id]=st.day;p.pr=Math.min(95,(p.pr||0)+20)}
+  if(ev)addEv({t:'seen',about:id,text:ev,sec,peep:true});
+  (st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'peep',t:text});
+  resetA();G.door=null;G.peep={id,sc,t:now(),seen,text};render();
+}
+/* ---------- evidence and confrontation ---------- */
+function addEv(o){if(!st.evid)st.evid=[];o.d=st.day;if(!st.evid.some(e=>e.t===o.t&&e.about===o.about&&e.d===o.d&&e.text===o.text))st.evid.push(o)}
+const evFor=id=>(st.evid||[]).map((e,i)=>Object.assign({i},e)).filter(e=>e.about===id).slice(-5);
+function confess(p){
+  p.conf=true;const tip=tipFor(p);let t=SEC[p.id].conf+(tip?' '+tip:'');
+  if(p.id==='marta'&&st.me>0){st.me=Math.max(0,st.me-30);t+=' …Wait. Give me your arm. Hold still. This will sting.'}
+  return t;
+}
+function evLabel(e){
+  const r=info(e.about),src=e.src&&first(e.src);
+  return {story:()=>`Their story, day ${e.d}: “${r.a[e.a]}”, “${r.b[e.b]}”`,
+    heard:()=>e.said?`Day ${e.d}: ${src} says they ${e.text}`:`Day ${e.d}: ${src} heard them: ${e.text}`,
+    told:()=>`Day ${e.d}: ${src}’s version of their story: “${r.a[e.a]}”, “${r.b[e.b]}”`,
+    seen:()=>`Day ${e.d}: you saw them ${e.text.replace('my door','your door').replace('yourself','themself')}`,
+    claim:()=>`Day ${e.d}: at ${e.time}, a voice at your door said it was ${first(e.about)}`}[e.t]();
+}
+const cap=w=>String(w).charAt(0).toUpperCase()+String(w).slice(1);
+function confrontAns(p,E,m){
+  const s=p.inf,n=first(p.id),r=info(p.id),corr=[1,.6,.3,0][s];
+  if(E.t==='story'||E.t==='told'){
+    let qa=E.a,qb=E.b,rotted=false;const flipA=rnd()<.5,told=E.t==='told',src=told&&first(E.src);
+    if(m==='wrong'){if(flipA)qa=1-qa;else qb=1-qb}
+    else if(meS()>=2&&rnd()<.35){rotted=true;if(flipA)qa=1-qa;else qb=1-qb}
+    const tell=r.fact.replace('{a}',r.a[qa]).replace('{b}',r.b[qb]);
+    const q=told?`"${src} told me your story: ‘${TOLD[p.id].replace('{a}',r.a[qa]).replace('{b}',r.b[qb])}’ Is that right?"`:`"Day ${E.d}, you told me: ‘${tell}’ That’s what you said."`;
+    const bad=qa?['a',qa]:qb?['b',qb]:null;
+    if(!bad){
+      if(s>=2)return {q,say:'If that’s what I said, then that’s what happened.',obs:'They say it slowly, like someone learning it.',note:'Read their story back to them, exactly right. They agreed like they were hearing it for the first time.',tell:true};
+      return {q,say:pick(['Yes. That’s right. Why are you reading it back to me?','That’s it. That’s my story. Is something wrong with it?']),obs:'They look puzzled, not worried.',note:'Read their story back, exactly right. They agreed, puzzled.'};
+    }
+    const wrong=r[bad[0]][1],right=r[bad[0]][0];
+    if(rnd()<corr){
+      const say=s?`…No. It was ${right}. Not ${wrong}. Wasn’t it? Yes. ${cap(right)}.`:`No. ${cap(right)}, not ${wrong}. I’ve told that story a hundred times.`;
+      const obs=rotted?'You were sure you had it right. You check the notebook. You didn’t.':s?'They had to think about it.':told?`They correct ${src}’s version without hesitating. So ${src} misremembered it, or lied.`:m==='wrong'?'They catch the change immediately.':'They correct you without even thinking.';
+      return {q,say,obs,note:`${told?`${src}’s version`:m==='wrong'?'Changed a detail on purpose':rotted?'I misread my own notes':'Read it back'}: said “${wrong}”. They corrected it: “${right}”.${s?' They hesitated.':''}`};
+    }
+    return {q,say:pick([`Yes. ${cap(wrong)}. That’s exactly right.`,`${cap(wrong)}. Yes. You remember it better than I do.`]),obs:`They agree with “${wrong}”. ${told?`That’s ${src}’s version. Is it theirs?`:m==='wrong'?'You made that detail up.':rotted?'Is that what they said? You aren’t sure any more.':'It isn’t what they told you the first time.'}`,note:`${told?`Put ${src}’s version to them`:'Read their story back'} with “${wrong}”. They agreed with it.`,tell:true};
+  }
+  if(E.t==='claim'){
+    const q=`"At ${E.time} last night, someone at my door said they were you."`;
+    if(E.self&&!p.inf)return {q,say:'It was me. I needed to talk to you, and you didn’t open. …It doesn’t matter now.',obs:'Hurt, not guilty.',note:'Asked about the knock in their name. It really was them. Hurt that I didn’t open.'};
+    if(s>=2)return {q,say:'Was it? It might have been. I walk at night now. It’s so quiet.',obs:'No surprise at all.',note:`Told them someone used their name at my door. "It might have been me."`,tell:true};
+    return {q,say:pick(['Someone is using my name? …Who? Who would do that?','That wasn’t me. I had a chair under my door handle all night.']),obs:'They go pale. They didn’t know.',note:'Told them someone used their name at my door. They were shocked.'};
+  }
+  const who=E.t==='seen'?'I saw you':`${first(E.src)} heard you`;
+  const q=E.t==='seen'&&E.peep?`"I looked through your door. You were ${E.text}."`:E.t==='seen'?`"I saw you last night. ${E.text.charAt(0).toUpperCase()+E.text.slice(1)}."`:E.said?`"${first(E.src)} told me you aren’t right. That I should call you in."`:`"${first(E.src)} heard you last night: ${E.text}."`;
+  if(E.sec&&p.sec&&!p.conf&&!s){
+    if(rnd()<.85){const t=confess(p);return {q,say:`${/^Fine/.test(t)?'…':'…Fine. Fine. '}${t}`,obs:`Caught. ${n} ${SEC[p.id].what}.`,note:'Confronted with evidence. Confessed: '+t}}
+    return {q,say:'I don’t care what anyone heard. Get away from my door.',obs:'They know you’ve got them. They shut the door anyway.',note:'Confronted with evidence: shut the door on me.',slam:true};
+  }
+  if(E.sec&&p.conf)return {q,say:'I already told you. That was me. That’s all it was.',obs:'Tired, not scared.',note:'Confronted: it was their secret, already confessed.'};
+  if(s>=2)return {q,say:pick([`Then ${E.src?first(E.src):'you'} heard wrong. Poor thing. Someone should look in on them.`,'Maybe. I don’t mind. Does it matter where I was?']),obs:'Not a flicker of surprise.',note:`Confronted (${who}): calm, didn’t deny it.`,tell:true};
+  if(s===1)return {q,say:'I… I don’t remember. I sleep so deeply now. Is that bad?',obs:'They look genuinely confused, and then frightened.',note:`Confronted (${who}): couldn’t remember the night.`};
+  if(E.said)return {q,say:`Me? ${first(E.src)} said that? …Then you should ask yourself why ${first(E.src)} wants me gone so badly.`,obs:'Hurt, then angry. It sounds honest.',note:`Told them ${first(E.src)} wants them called in. Denied it, and pointed back at ${first(E.src)}.`};
+  if(E.lie)return {q,say:`Pacing? I was asleep. Who told you that? …${first(E.src)}? Then ask ${first(E.src)} what they were doing awake to hear it.`,obs:'Angry, and it sounds honest.',note:`Confronted with ${first(E.src)}’s claim I was pacing. Denied it, and pointed back at ${first(E.src)}.`};
+  return {q,say:'That wasn’t me. I swear it wasn’t. Ask them again.',obs:'They look frightened, and then they look at the other doors.',note:`Confronted (${who}): denied it, frightened.`};
+}
+/* ---------- asking one neighbour about another ---------- */
+const TOLD={
+ marta:'Her {a} proposed on the ferry to {b}. She tells everyone. She was seasick the whole way.',
+ theo:'He’s got a cat, {a}. Had her {b} years. She hates the bakery smell on his coat.',
+ ruth:'Her first recital was {a}, when she was {b}. She cried on the bench afterwards.',
+ danny:'The kid’s from {a}. His mom still mails him {b}. He shares them, sometimes.',
+ gus:'He’s kept the {a} running since {b}. Talks about it like it’s his wife.',
+ noor:'She’s got a scar on her {a} wrist. Bike crash, when she was {b}.',
+ lev:'He drove a cab for {a} years. Says his last fare asked for {b}. He tells it like a joke.',
+ priya:'Her sister {a} is getting married in {b}. She’s been writing the speech for months.',
+ otto:'He winds the big clock at {a} station every Sunday. Has done for {b} years.',
+ jules:'They grew up over their mum’s flower shop in {a}. It was called {b}.'
+};
+function aboutAns(p,tid){
+  const T=P(tid),r=info(tid),s=p.inf,n=first(tid),dr=[0,.3,.5,.6][s];
+  const ai=s&&rnd()<dr?1:0,bi=s&&rnd()<dr?1:0;
+  let story=TOLD[tid].replace('{a}',r.a[ai]).replace('{b}',r.b[bi]);
+  if(!s&&rnd()<.12)story+=` …I think. Or was it ${r.b[1]}? No. ${cap(r.b[0])}. I’m sure.`;
+  addEv({t:'told',about:tid,src:p.id,a:ai,b:bi});
+  let op;
+  if(s>=1&&T.inf)op=pick([`${n} is lovely. Leave ${n} be.`,`${n}? Fine. Same as always. Calmer, if anything. It suits them.`]);
+  else if(s>=2||(s===1&&rnd()<.4)){op=rnd()<.65?pick([`${n} worries me. Up all night. If I were you, I’d call ${n} in.`,`Between us? ${n} isn’t right. Hasn’t been for days.`]):`${n}’s alright, I suppose.`;
+    if(/call|isn’t right/.test(op))addEv({t:'heard',about:tid,src:p.id,text:'aren’t right, and should be called in',lie:true,said:true})}
+  else if(T.inf>=2&&rnd()<.55)op=pick([`I passed ${n} by the bins yesterday. They looked straight through me and didn’t blink.`,`${n}’s voice has gone strange. Too calm. Like a recording of ${n}.`]);
+  else if(T.inf===1&&wallN(info(p.id).room).includes(T)&&rnd()<.5)op=`I can hear ${n} through the wall. Up at all hours. Not moving. Just… up.`;
+  else if(T.sec&&!T.conf&&rnd()<.5)op=`${n}’s hiding something. But I don’t think it’s that. ${n} looks scared, not strange.`;
+  else op=pick([`${n}’s alright. Frightened, like the rest of us.`,`Haven’t seen much of ${n}. That’s normal for ${n}, though.`]);
+  const say=`${story} ${op}`;
+  return {q:`"What do you know about ${n} in ${r.room}? What’s ${n}’s story?"`,say,obs:s>=2&&rnd()<.5?'They answer quickly, as if they’d been waiting for you to ask.':'',note:`${story} ${op}`,noteTo:tid};
+}
+/* ---------- pressure: how far you can push someone before they shut the door ---------- */
+const PR={story:6,night:8,hands:18,eyes:20,obj:10,press:32,confront:24,about:6};
+const prMul=p=>p.inf?[1,.6,.15,.1][p.inf]:p.sec&&!p.conf?1.3:1;
+function pressure(p,k,x,a){
+  const was=p.pr||0,gain=(PR[k]+(x&&x.m==='wrong'?12:0))*prMul(p);
+  if(a.slam){p.pr=100;return}
+  p.pr=Math.min(p.inf===1?70:100,was+gain);
+  const say=l=>st.talk.push({w:'them',t:l});
+  if(p.inf>=2){A.asks=(A.asks||0)+1;if(A.asks===4&&!A.calm){A.calm=1;say(pick(['Ask me anything. I have all the time in the world.','Go on. I like talking to you. Nobody else knocks any more.']));st.talk.push({w:'obs',t:'Four questions in, and they haven’t shifted their weight once.'})}return}
+  if(p.pr>=100&&!p.inf){a.slam=true;a.slamMsg=`${first(p.id)} has had enough. "I’ve answered everything. I’m frightened and I’m tired and you’re treating me like one of them." The door slams. They won’t open again today.`;
+    say('That’s it. That’s enough.');(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'pr',t:'Lost patience with me and shut the door for the day.'});return}
+  if(was<75&&p.pr>=75)say(pick(['Last question. I mean it.','One more and I’m shutting this door.']));
+  else if(was<50&&p.pr>=50)say(pick(['…Is this going to take much longer?','You’re starting to scare me more than they do.']));
+}
+function ask(k,x){
+  const p=P(st.here);if(!p||st.busy||st.hour>=HOURS||asked(p.id,k))return;
+  const E=k==='confront'&&x&&st.evid[x.i];if(k==='confront'&&!E)return;
+  if(k==='about'&&!(x&&x.id&&P(x.id)&&!P(x.id).out&&x.id!==p.id))return;
+  st.hour++;st.asked[p.id+k]=1;G.pick=false;
+  const a=E?confrontAns(p,E,x.m):k==='about'?aboutAns(p,x.id):answer(p,k),t=now();
+  st.me+=[0,1,3,6][p.inf];
+  st.talk.push({w:'you',t:a.q||Q[k].q},{w:'them',t:a.say});
+  if(a.obs)st.talk.push({w:'obs',t:a.obs});
+  if(a.noteTo){(st.notes[a.noteTo]=st.notes[a.noteTo]||[]).push({d:st.day,k,t:a.note,src:p.id});(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'asked',t:`Asked them about ${first(a.noteTo)}. Their answer is on ${first(a.noteTo)}’s card.`})}
+  else (st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k,t:a.note});
+  pressure(p,k,x,a);
+  A.tu=t+Math.min(4,Math.max(.9,a.say.length*.035));A.ln=0;
+  if(k==='eyes'||k==='hands')sfx.click();
+  if(k==='eyes'){A.fl=t;A.fe=t+4;A.fp=a.tell?7.2:p.inf?2.6:1.4}
+  if(k==='hands'&&a.tell)A.hand=true;
+  A.view=(k==='hands'||k==='eyes'||(k==='obj'&&a.kind))?k:null;A.vt=t;A.kind=a.kind||'normal';A.ep=[16,16];A.el=[[0,0],[0,0]];
+  if(a.slam){
+    (st.shut=st.shut||{})[p.id]=st.day;st.busy=true;
+    setTimeout(()=>{st.busy=false;if(st.here===p.id){sfx.slam();st.here=null;G.shake={id:p.id,t:now()};st.flash=a.slamMsg||`${first(p.id)} slammed the door on you. Whatever they’re hiding, they’re not ready to say. They won’t open again today.`;render()}},1400);
+  }
+  else if(rnd()<[0,0,.08,.3][p.inf]){
+    const again=st.bite;st.me+=40;st.bite=true;A.lunge=t;st.busy=true;A.view=null;stinger();
+    st.talk.push({w:'obs bad',t:`${first(p.id)} lunges through the gap.`});
+    setTimeout(()=>{st.busy=false;
+      if(st.me>=100)return finish('exposed',null,'gap');
+      st.here=null;st.flash=again?`${first(p.id)} got you too. Another bite, right beside the first. You can’t stop shaking, and then, very suddenly, you can.`:`${first(p.id)} lunged. Something warm and soft closed over your forearm before you tore free and slammed the door. There’s a bite. Your skin is tingling.`;render()},900);
+  }
+  render();
+}
+/* ================= the night: alone in 707 ================= */
+const WALK={
+ marta:{walk:'Glass clinks out in the hall. Something small rolls across the floor and stops against your door.',seen:'Marta, in a coat over her nightdress, crouched at the stairwell cabinet, filling her pockets with little brown bottles.'},
+ theo:{walk:'A thin crying, somewhere inside the walls, and someone out in the hall whispering "shh, shh, shh" to it.',seen:'Theo, kneeling at the vent grille at the end of the hall with a saucer, whispering into the dark.'},
+ ruth:{walk:'Coughing out in the hall, wet and heavy. Then the bathroom tap runs for a long time.',seen:'Ruth, wrapped in a blanket, filling a glass at the bathroom sink. She coughs into her elbow, glances at your door, and hurries back.'},
+ danny:{walk:'A door opens down the hall. Careful footsteps go past yours, toward the stairwell. The stairwell door creaks.',seen:'Danny, in socks, phone already glowing in his hand, slipping through the stairwell door.'},
+ gus:{walk:'Keys. Slow and soft, jingling door to door, getting closer.',seen:'Gus, in his undershirt, sorting through a heavy ring of keys outside the boiler room. He looks straight at your peephole.'},
+ noor:{walk:'You get the feeling someone is watching your door. Down the hall, a peephole goes dark, then light, then dark.',seen:'Down the hall, the peephole of Noor’s door is dark. Someone is behind it, looking straight back at you.',hide:true},
+ lev:{walk:'Something heavy is dragged along the hall carpet, slowly. A door clicks shut. Then it starts again.',seen:'Lev, in a cardigan, dragging a ration crate along the hall toward his door, stopping every few steps to listen.'},
+ priya:{walk:'A door opens down the hall. Two sets of footsteps, whispering, go to the bathroom and back.',seen:'Priya, holding the bathroom door open for a tall man you have never seen before. He isn’t on the list.'},
+ otto:{walk:'Tapping in the hall. Short, long, short, on the radiator pipe. Then silence, waiting.',seen:'Otto, kneeling at the hall radiator in his dressing gown, tapping it with a spoon, then pressing his ear to the pipe.'},
+ jules:{walk:'Careful footsteps go past your door to the stairwell. The handle rattles once, twice, three times. Then they come back.',seen:'Jules, in a coat with a bag on one shoulder, trying the stairwell door, then folding a letter back into a pocket.'}
+};
+const TIMES=['11:40 pm','12:55 am','1:30 am','3:10 am','3:45 am','4:50 am'];
+function startNight(rep){
+  const ev=[],ok=x=>x.id!==rep;
+  const inf=present().filter(x=>x.inf&&ok(x)),walk=present().filter(x=>x.sec&&!x.conf&&!x.inf&&ok(x)),calm=present().filter(x=>!x.inf&&ok(x));
+  if(inf.length&&rnd()<.75){const w=pick(inf),fake=calm.filter(x=>x.id!==w.id);ev.push({k:'knock',who:w.id,claim:w.inf>=2&&fake.length&&rnd()<.5?pick(fake).id:w.id,line:Math.floor(rnd()*3)})}
+  if(walk.length&&rnd()<.7)ev.push({k:'walk',who:pick(walk).id});
+  const vis=calm.filter(x=>!ev.some(e=>e.who===x.id));if(vis.length&&rnd()<(ev.length?.4:.6)){const v=pick(vis);ev.push({k:'knock',who:v.id,claim:v.id,line:Math.floor(rnd()*3)})}
+  if(meS()>=2&&rnd()<.6)ev.push({k:'ghost'});
+  ev.sort(()=>rnd()-.5).splice(st.day>=3?3:2);
+  if(!ev.length)ev.push({k:'quiet'});
+  const ts=TIMES.slice().sort(()=>rnd()-.5).slice(0,ev.length).sort((a,b)=>TIMES.indexOf(a)-TIMES.indexOf(b));
+  ev.forEach((e,i)=>e.time=ts[i]);
+  if(rep){const at=ev.findIndex(e=>TIMES.indexOf(e.time)>2);ev.splice(at<0?ev.length:at,0,{k:'van',who:rep,time:'2:00 am'})}
+  st.night={rep,ev,i:0,ph:'wait',out:'',morn:[],t0:now()};nightSfx(ev[0]);G.self=0;resetA();render();
+}
+function nightIntro(e){
+  const n=e.who&&first(e.who);
+  const c=e.claim&&first(e.claim);
+  return {knock:[`Three soft knocks. "It’s ${c}," someone whispers through the door. "Please. It’s so cold out here. Let me in." There’s a shadow in the strip of red light under your door.`,`A tap at the door. "It’s ${c}. I’m sorry, I know it’s after curfew. I heard something and I can’t stop shaking. Please let me in."`,`Someone tries your handle, very gently, then knocks. "707? It’s ${c}. I need to tell you something, and not through the door. Let me in."`][e.line||0],
+    walk:e.who&&WALK[e.who].walk,
+    visit:`A tap at the door. "It’s ${n}. I’m sorry, I know it’s after curfew. I heard something through the wall and I can’t stop shaking."`,
+    ghost:'Someone knocks. Then your own voice, very close to the wood: "It’s me. Let me in."',
+    van:`Boots in the hall. The hazmat team is at ${e.who&&info(e.who).room}. You hear ${n} say something you can’t make out, and then the stairwell door bangs shut.`,
+    quiet:'The building ticks and settles. Pipes knock somewhere below. Nobody comes to your door tonight.'}[e.k];
+}
+/* A clean neighbour you let in tells you the one thing you most need to know. Always true. */
+function pivotal(p,rep,e){
+  const n=first(p.id),sick=present().filter(x=>x.inf&&x.id!==rep&&x.id!==p.id).sort((a,b)=>b.inf-a.inf);
+  let own='';if(p.sec&&!p.conf)own=` "First, the thing I’ve been lying about. ${confess(p)}"`;
+  st.named=st.named||{};
+  if(sick.length){const x=sick[0],fx=first(x.id),door=pick(present().filter(y=>y.id!==x.id&&y.id!==p.id).map(y=>info(y.id).room).concat([707]));
+    st.named[x.id]={by:p.id,d:st.day};
+    addEv({t:'heard',about:x.id,src:p.id,text:`standing at ${door} for an hour in the dark, then smiling at ${info(p.id).room}’s peephole`});
+    noteDark(x.id,`${n} came inside at ${e.time} and swore it: ${fx} is sick. Watched them stand at ${door}’s door for an hour, not moving, then smile at the peephole.${sick.length>1?' Says there’s at least one more.':' Thinks they’re the only one, for now.'}`);
+    noteDark(p.id,`Let them in at ${e.time}. They were themselves: shaking, honest. They named ${fx}.`);
+    return `You slide the chain off. ${n} comes in fast and shuts the door behind them, and sits on your floor with their back against it.${own} "It’s ${fx}. ${info(x.id).room}. I watched them through my peephole tonight. They stood at ${door===707?'your':door+'’s'} door with their forehead on the wood for an hour, and didn’t move once. When they finally turned round, they looked straight at my peephole and smiled." ${sick.length>1?`They grab your wrist. "And ${fx} isn’t the only one. I’ve heard two of them whispering to each other through the walls. I don’t know who the other is."`:`They grab your wrist. "I think ${fx} is the only one. Right now, anyway. Call ${fx}, and this stops."`}`}
+  st.named[p.id]={by:p.id,d:st.day,clear:true};
+  const hid=present().filter(y=>y.sec&&!y.conf&&y.id!==p.id),h=hid.length&&hid[0];
+  noteDark(p.id,`Let them in at ${e.time}. They swore nobody on the floor is sick${h?`, and that what I’ve been hearing is ${first(h.id)}: ${first(h.id)} ${SEC[h.id].what}`:''}.`);
+  if(h){addEv({t:'heard',about:h.id,src:p.id,text:SEC[h.id].heard.replace(/\.$/,''),sec:true});noteDark(h.id,`Per ${n}, after curfew: ${first(h.id)} ${SEC[h.id].what}. Not sick, just hiding it.`)}
+  return `You slide the chain off. ${n} comes in fast and shuts the door behind them.${own} "Nobody’s sick. I mean it. I’ve had my eye to my peephole every night, and nobody on this floor is sick. Everything you’ve been hearing is people’s secrets.${h?` The noises from ${info(h.id).room}? That’s ${first(h.id)}. ${first(h.id)} ${SEC[h.id].what}. That’s all it is.`:''} Don’t call anyone. Please."`;
+}
+let AC=null;function stinger(){if(!SND.on)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
+  const c=AC,t0=c.currentTime+.28,g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.32,t0+.012);g.gain.exponentialRampToValueAtTime(.001,t0+1.3);g.connect(c.destination);
+  [[311,'sawtooth'],[330,'sawtooth'],[466,'square'],[660,'sawtooth'],[98,'square']].forEach(([fq,ty])=>{const o=c.createOscillator();o.type=ty;o.frequency.setValueAtTime(fq,t0);o.frequency.exponentialRampToValueAtTime(fq*.45,t0+1.2);o.connect(g);o.start(t0);o.stop(t0+1.3)});
+  const b=c.createBuffer(1,c.sampleRate*.6|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+  const ns=c.createBufferSource(),ng=c.createGain();ns.buffer=b;ng.gain.value=.7;ns.connect(ng);ng.connect(g);ns.start(t0)}catch(err){}}
+/* ---------- sound: all of it generated here, nothing is loaded ---------- */
+const SND={on:(()=>{try{return localStorage.getItem('floor7.mute')!=='1'}catch(e){return true}})(),amb:null,beat:0,lv:0,cur:false};
+function ac(){if(!SND.on)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+const dest=c=>SND.out||c.destination;
+function noiseBuf(c,sec){const b=c.createBuffer(1,c.sampleRate*sec|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+/* A short filtered-noise hit: knocks, clicks, paper, static. */
+function burst({f=200,q=1,type='lowpass',dur=.12,vol=.4,at=0}){const c=ac();if(!c)return;const t0=c.currentTime+at,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=SND.nb||(SND.nb=noiseBuf(c,1));fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  s.connect(fl);fl.connect(g);g.connect(dest(c));s.start(t0,Math.random()*.5);s.stop(t0+dur+.02)}
+/* A short pitched hit, optionally sliding to f2. */
+function tone({f=100,f2,type='sine',dur=.2,vol=.3,at=0}){const c=ac();if(!c)return;const t0=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  o.connect(g);g.connect(dest(c));o.start(t0);o.stop(t0+dur+.02)}
+const sfx={
+ knock:(n=3,at=0,gap=.35,soft=1)=>{for(let i=0;i<n;i++){burst({f:170,q:2.5,dur:.16,vol:.9*soft,at:at+i*gap});tone({f:95,f2:58,dur:.13,vol:.35*soft,at:at+i*gap})}},
+ chain:(at=0)=>{for(let i=0;i<6;i++){const a=at+i*.045+Math.random()*.03;tone({f:2300+Math.random()*1900,type:'triangle',dur:.08,vol:.05,at:a});burst({f:4200,type:'bandpass',q:5,dur:.05,vol:.14,at:a})}},
+ rattle:()=>{for(let i=0;i<5;i++)burst({f:850,type:'bandpass',q:3,dur:.06,vol:.3,at:i*.07})},
+ slam:()=>{burst({f:140,dur:.55,vol:1.3});tone({f:72,f2:34,dur:.5,vol:.7});sfx.chain(.08)},
+ click:()=>{burst({f:3200,type:'highpass',dur:.03,vol:.35});burst({f:1500,type:'bandpass',q:5,dur:.04,vol:.22,at:.05})},
+ page:()=>{burst({f:2600,type:'bandpass',q:.7,dur:.22,vol:.16});burst({f:1800,type:'bandpass',q:.7,dur:.15,vol:.1,at:.12})},
+ lens:()=>{burst({f:1200,type:'bandpass',q:6,dur:.1,vol:.25});tone({f:640,f2:520,type:'triangle',dur:.12,vol:.05})},
+ steps:(n=6,at=0,gap=.42)=>{for(let i=0;i<n;i++)burst({f:260,q:1.5,dur:.09,vol:.35*(1-Math.abs(i-n/2)/n),at:at+i*gap})},
+ crackle:sec=>{for(let i=0;i<sec*12;i++)burst({f:1900,type:'bandpass',q:1.4,dur:.03+Math.random()*.06,vol:.03+Math.random()*.07,at:i/12+Math.random()*.06})},
+ buzz:()=>{tone({f:110,type:'square',dur:1.1,vol:.05});tone({f:111.5,type:'sawtooth',dur:1.1,vol:.04})},
+ beat:s=>{tone({f:58,f2:40,dur:.17,vol:.16+.08*s});tone({f:52,f2:38,dur:.15,vol:.1+.06*s,at:.19})},
+ end:good=>{const c=ac();if(!c)return;(good?[220,277,330]:[110,131,156]).forEach((f,i)=>tone({f,type:'triangle',dur:2.6,vol:.07,at:i*.12}))}
+};
+/* The room tone: bulb hum, air, and a low drone that creeps in as the week goes on. Starts on the first tap. */
+function ambStart(){const c=ac();if(!c||SND.amb)return;const out=c.createGain();out.connect(c.destination);SND.out=out;
+  const hum=c.createGain();hum.gain.value=0;hum.connect(out);
+  [[60,.5],[120,.28],[180,.08]].forEach(([f,v])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(hum);o.start()});
+  const n=c.createBufferSource();n.buffer=noiseBuf(c,2);n.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=280;const ng=c.createGain();ng.gain.value=0;n.connect(lp);lp.connect(ng);ng.connect(out);n.start();
+  const dr=c.createOscillator();dr.type='sawtooth';dr.frequency.value=41;const dl=c.createBiquadFilter();dl.type='lowpass';dl.frequency.value=110;const dg=c.createGain();dg.gain.value=0;dr.connect(dl);dl.connect(dg);dg.connect(out);dr.start();
+  SND.amb={hum,ng,dg,dr}}
+function ambTick(t){
+  const a=SND.amb;if(!a||!st)return;const c=AC;
+  const s=meS(),fl=t<fk.until?.15:1,night=!!st.night||st.hour>=HOURS,D=Math.min(st.day,DAYS);
+  if(t-SND.lv>.08){SND.lv=t;const k=.12,set=(g,v)=>g.gain.setTargetAtTime(SND.on?v:0,c.currentTime,k);
+    set(a.hum,(st.here?.025:st.morn?.015:night?.012:.045)*fl);
+    set(a.ng,night?.045:.022);
+    set(a.dg,night?.03+.008*D:D>=3?.006*(D-2):0);
+    a.dr.frequency.setTargetAtTime(41-2.5*s,c.currentTime,.5)}
+  if(s&&SND.on&&!reduced){const n=Math.floor(t*[0,1.1,1.45,1.9][s]);if(n!==SND.beat){SND.beat=n;sfx.beat(s)}}
+}
+function setSound(on){SND.on=on;try{localStorage.setItem('floor7.mute',on?'0':'1')}catch(e){}$('sbtn').setAttribute('aria-pressed',on);$('sbtn').setAttribute('aria-label',on?'Sound on':'Sound off');if(on)ambStart()}
+
+const noteDark=(id,t)=>(st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'dark',t});
+function nightChoice(c){
+  const N8=st.night,e=N8.ev[N8.i],p=e.who&&P(e.who),n=p&&first(p.id),t=now();
+  if(!e||N8.ph!=='wait'||st.busy)return;
+  resetA();A.tu=t+2.5;
+  if(c==='quiet'){N8.ph='done';
+    N8.out={knock:'You hold your breath. The shadow under the door stays for a long time. Then it’s gone, and you never hear footsteps leave.',walk:'You stay in bed and listen until it stops.',visit:`They knock twice more, then give up. You hear ${n} crying all the way back to their door.`,ghost:'The knocking stops the moment you stop thinking about it.'}[e.k];
+    if(e.k==='knock'){addEv({t:'claim',about:e.claim,time:e.time});if(e.claim===e.who)st.evid[st.evid.length-1].self=true}
+    if(e.k==='knock')noteDark(e.claim,`Someone came to my door at ${e.time} saying they were ${first(e.claim)}. I didn’t look.`);
+    if(e.k==='visit')noteDark(p.id,`Came to my door upset at ${e.time}. I didn’t answer.`);
+    if(e.k==='walk')N8.morn.push(`In the night you heard it again: ${WALK[e.who].walk.charAt(0).toLowerCase()+WALK[e.who].walk.slice(1)}`);
+    return render();
+  }
+  if(c==='peep'){N8.ph='peep';
+    if(e.k==='knock'){const lie=e.claim!==e.who;
+      N8.out=lie?`It isn’t ${first(e.claim)}. It’s ${n}, pressed right up to the glass. ${p.inf===3?'Smiling.':'Not blinking.'}`:p.inf>=2?`It’s ${n}. They’re standing too close to the door, very still, and they don’t blink once the whole time you watch.`:`It’s ${n}, hugging themself in the red light. They look cold and ordinary. You almost open the door.`;
+      addEv({t:'seen',about:p.id,text:`at my door at ${e.time}${lie?`, calling yourself ${first(e.claim)}`:''}`});
+      noteDark(p.id,`At my door at ${e.time}${lie?`, claiming to be ${first(e.claim)}`:''}. Through the peephole: ${p.inf>=2?'stood too still, didn’t blink.':'looked cold, nothing else.'}`)}
+    if(e.k==='walk'){N8.out=WALK[e.who].seen;if(!WALK[e.who].hide)addEv({t:'seen',about:p.id,text:`in the hall at ${e.time}`,sec:true});noteDark(p.id,`Seen at ${e.time}: ${WALK[e.who].seen}`)}
+    if(e.k==='visit'){N8.out=`It’s really ${n}, in a dressing gown, eyes red from crying. They keep looking back down the hall.`;noteDark(p.id,`Came to my door at ${e.time}, frightened. Through the peephole they looked like themselves.`)}
+    if(e.k==='ghost')N8.out='The hall is empty. Red light, six doors. Then it isn’t empty.';
+    return render();
+  }
+  if(c==='in'){N8.ph='in';A.open=true;sfx.chain();st.named=st.named||{};
+    if(e.k==='ghost'){N8.out='You slide the chain off and open the door. The hall is empty. Red light, six doors, and wet footprints that stop at your mat.';return render()}
+    if(p.inf){A.scare=t;st.busy=true;stinger();const again=st.bite;st.me+=45;st.bite=true;N8.out='';
+      st.named[p.id]={d:st.day,bad:true};noteDark(p.id,`I let them in at ${e.time}${e.claim!==e.who?`. They’d said they were ${first(e.claim)}`:''}. They went for my throat. Sick. No doubt at all.`);
+      setTimeout(()=>{st.busy=false;if(st.me>=100)return finish('exposed',null,'door');N8.ph='done';A.open=false;
+        N8.out=`${e.claim!==e.who?`It was never ${first(e.claim)}. `:''}${n} was on you before the door was fully open. ${again?'Another bite, beside the first. You get them out and the door shut, and the shaking stops far too quickly.':'You got them back into the hall and the door shut, but there’s a bite on your forearm, and it’s already warm.'} Whatever else you don’t know, you know ${n} is sick.`;render()},1700);
+      return render()}
+    N8.out=pivotal(p,N8.rep,e);return render()}
+  /* open it on the chain */
+  N8.ph='chain';sfx.chain();
+  if(e.k==='ghost'){N8.out='You open the door on the chain. Nobody is there. The chain is warm, as if someone has been holding it.';return render()}
+  if(e.k==='knock'){st.me+=6;
+    if(rnd()<[0,.2,.4,.65][p.inf]){A.lunge=t;st.busy=true;stinger();const again=st.bite;st.me+=40;st.bite=true;
+      N8.out=`${n} lunges through the gap.`;noteDark(p.id,`Lunged at me through the chain at ${e.time}.`);
+      setTimeout(()=>{st.busy=false;A.lunge=0;if(st.me>=100)return finish('exposed',null,'door');N8.ph='done';
+        N8.out=again?`${n} got you again. Another bite beside the first. You get the door shut and sit against it, and the shaking stops far too quickly.`:`${n} got your forearm before you slammed the door. There’s a bite. Your skin is tingling.`;render()},900);
+      return render()}
+    N8.out=`${e.claim!==e.who?`It isn’t ${first(e.claim)}. `:''}${n} leans into the gap. Their breath smells sweet, like fruit going over. "You’ll let me in tomorrow," they say. "Won’t you?" Then they walk away without a sound.`;
+    addEv({t:'seen',about:p.id,text:`at my door at ${e.time}, asking to be let in`});
+    noteDark(p.id,`At my door at ${e.time}${e.claim!==e.who?`, pretending to be ${first(e.claim)}`:''}. Breath smelled sweet. Asked to be let in tomorrow.`);
+  }
+  if(e.k==='walk'){p.conf=true;const tip=tipFor(p);
+    N8.out=`"Go back inside," ${n} hisses. When you don’t: "${SEC[p.id].conf}${tip?' '+tip:''}"`;noteDark(p.id,`Caught in the hall at ${e.time}. Confessed: ${SEC[p.id].conf}${tip?' '+tip:''}`)}
+  if(e.k==='visit'){const say=answer(p,'night').say;N8.out=`${n} talks fast, keeping their voice down: "${say}" Then they hurry home before anyone sees.`;noteDark(p.id,`Came to my door at ${e.time}, scared. Said: ${say}`)}
+  render();
+}
+/* What you hear from your bed, timed to match the door shaking on screen. */
+function nightSfx(e){if(!e)return;if(['knock','visit','ghost'].includes(e.k))sfx.knock(3,.5,.35,e.k==='ghost'?.6:1);
+  if(e.k==='walk')sfx.steps(7,.3);if(e.k==='van'){sfx.steps(10,.2,.25);setTimeout(()=>sfx.slam(),3000)}}
+function nightNext(){
+  const N8=st.night;if(!N8||st.busy)return;
+  if(N8.i<N8.ev.length-1){N8.i++;N8.ph='wait';N8.out='';N8.t0=now();nightSfx(N8.ev[N8.i]);resetA();return render()}
+  st.night=null;nightFall(N8.rep,N8.morn);
+}
+function nightFall(id,pre){
+  const m=pre?pre.slice():[];st.prints=null;st.calls=(st.calls||[]).concat([id||null]);
+  if(id){const p=P(id);p.out=true;p.outDay=st.day;p.pos=p.inf>0;
+    m.push(`The hazmat van came for ${esc(info(id).name)} at 2 a.m.`);
+    if(p.pos)m.push(`Lab result: <b>positive</b>, stage ${p.inf}. You heard what the van sounded like when they got the doors shut.`);
+    else{m.push(`Lab result: <b>negative</b>. ${first(id)} was clean. They won’t be back before the order lifts.`);st.wrong++}
+  }else m.push('You called no one. The phone sat beside you all night.');
+  const inf=present().filter(x=>x.inf),nw=new Set();
+  inf.forEach(x=>{const n=info(x.id).room;
+    wallN(n).forEach(y=>{if(!y.inf&&rnd()<(.2+.1*x.inf)*dk().spread)nw.add(y)});
+    const a=across(n);if(a&&!a.inf&&rnd()<.12*dk().spread)nw.add(a);
+  });
+  inf.forEach(x=>{if(rnd()<dk().grow)x.inf=Math.min(3,x.inf+1)});
+  nw.forEach(y=>y.inf=1);
+  const live=present().filter(x=>x.inf),s3=live.filter(x=>x.inf===3),s2=live.filter(x=>x.inf>=2);
+  if(s3.length)m.push(`Something dark has seeped out from under door ${info(pick(s3).id).room}. It hasn’t dried.`);
+  if(s2.length&&rnd()<.4){const t=rnd()<.8?pick(s2):pick(present());st.prints=t.id;m.push(`Wet footprints in the hall, bare and too long, lead to ${info(t.id).room}.`)}
+  const liars=present().filter(x=>x.sec&&!x.conf&&!x.inf);
+  if(liars.length&&rnd()<.5)m.push(SEC[pick(liars).id].morning);
+  m.push(pick(['The ration crates were left by the stairwell door. Someone took two.','One of the hall bulbs didn’t come back on this morning.','Someone has written NOT ME on the mirror in the shared bathroom.','The building smells faintly sweet this morning, like fruit going over.']));
+  if(st.me>0){st.me+=7;const s=meS();
+    if(st.me>=100)return finish('exposed',m,'slow');
+    if(s)m.push(['','You wake up scratching your wrist. You don’t remember starting.','You slept wonderfully. Deep and warm. That should worry you more than it does.','You woke up standing at your door with your hand on the chain. You don’t know how long you were there.'][s]);}
+  st.res.forEach(x=>x.pr=(x.pr||0)*.4);
+  st.day++;st.hour=0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
+  const ni=present().filter(x=>x.inf).length,nh=present().length-ni;
+  if(ni&&ni>=nh)return finish('overrun',m);
+  if(st.day>DAYS)return finish('final',m);
+  st.morning=m;st.morn=morningCall(id);sfx.crackle(st.morn.ann.length*1.4);G.door=G.peep=null;render();
+}
+/* ---------- the intercom, and paper under the door ---------- */
+const ANN={
+ 2:['This is the Calloway Residents’ Office. Good morning, seventh floor.','Order 7-C remains in effect. This is a precaution. Testing is going well.','Rations will be left at the stairwell door at noon. One crate per unit, please.','Thank you for your patience. Stay in your units.'],
+ 3:['Good morning, seventh floor.','Order 7-C remains in effect. We have been asked to remind you that it is a precaution.','Please do not open your door after curfew. To anyone. Even if you know them.','The lab is experiencing a short delay.','Thank you for your patience.'],
+ 4:['Seventh floor.','Order 7-C is extended until further notice.','If a neighbour seems calm, unusually calm, do not engage. Report them.','Sixth-floor residents are asked to ignore any sounds from the ceiling.','There will be no rations today. There will be no rations today.','Thank you for your—'],
+ 5:['Hello? Is this on?','Seventh floor, the office is closing. We’ve been told to go home. I don’t know who’ll be reading this tomorrow.','Lock your doors. After this, don’t trust the intercom. It won’t be us.','Make your last call count.','…','(Someone breathes close to the microphone. Then a different voice, very calm.) Good morning, seventh floor. Everything is wonderful.']
+};
+const PAPER={lev:['the back of an old street map','MAP'],priya:['a sheet of green ledger paper','LEDGER'],otto:['a watch-repair ticket','No. 0447'],jules:['a florist’s gift card with a lily printed on it',''],marta:['a page torn from a prescription pad','Rx'],theo:['a curl of till receipt, dusty with flour','CALLOWAY BAKERY'],ruth:['a strip of music manuscript paper',''],danny:['a page ripped out of a spiral notebook',''],gus:['a square of blue graph paper, in pencil',''],noor:['a corner of sketch paper with a tiny eye doodled on it','']};
+const TELL=['hasn’t blinked in two days. I counted.','smiles at the wall when they think nobody’s looking.','shook my hand yesterday. It was cold as a fish.','stopped coughing, and started humming.','asked me what day it was. Twice.'];
+function morningCall(rep){
+  const d=st.day,ann=ANN[clamp(d,2,5)].slice(),rp=rep&&P(rep);
+  if(rp)ann.splice(1,0,rp.pos?'The office thanks the resident who made last night’s report.':'The office has been told of a negative result. False reports delay everyone’s release.');
+  if(meS()>=2)ann.push('(And then, so quietly you might have imagined it: “707. We can hear you.”)');
+  // a slip of paper: no name, but the paper gives the writer away
+  let slip=null;const pr=present();
+  if(pr.length>1&&rnd()<.75){
+    const by=pick(pr),others=pr.filter(o=>o.id!==by.id),R=o=>info(o.id).room;let text,about;
+    if(by.inf===3&&rnd()<.5){text='LET US IN LET US IN LET US IN it is so warm in here';about=null}
+    else if(!by.inf&&meS()>=2&&rnd()<.45){text='707. We hear you at your door at night, fiddling with the chain. Please stop.';about=null}
+    else if(by.inf){const healthy=others.filter(o=>!o.inf);const tgt=healthy.length?pick(healthy):pick(others);about=tgt.id;text=`${R(tgt)} ${pick(TELL)} Call them in. Please.`}
+    else{const sick=others.filter(o=>o.inf),hid=others.filter(o=>o.sec&&!o.conf&&!o.inf);
+      if(sick.length&&rnd()<.7){const tgt=pick(sick);about=tgt.id;text=`${R(tgt)} ${pick(TELL)} Call them in. Please.`}
+      else if(hid.length){const tgt=pick(hid);about=tgt.id;text=`${R(tgt)} is hiding something. It isn’t the virus. Don’t waste your call on them.`}
+      else{text='I don’t think there’s anyone sick left on this side of the hall. Be careful who you call.';about=null}}
+    slip={by:by.id,about,text};
+    const line=`Slip under my door, on ${PAPER[by.id][0]}: “${text}”`;
+    if(about)(st.notes[about]=st.notes[about]||[]).push({d,k:'slip',t:line});
+    (st.slips=st.slips||[]).push({d,by:by.id,about,text});
+  }
+  return {ann,slip,step:'ann',t:now()};
+}
+function wrapTxt(s,x,y,w,lh,font,col,rot){
+  cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.font=font;cx.fillStyle=col;cx.textAlign='left';cx.textBaseline='top';
+  let line='',yy=0;s.split(' ').forEach(wd=>{const tst=line?line+' '+wd:wd;if(cx.measureText(tst).width>w&&line){cx.fillText(line,0,yy);line=wd;yy+=lh}else line=tst});cx.fillText(line,0,yy);cx.restore()}
+function drawMorning(t){
+  const M=st.morn,el=t-M.t,talking=M.step==='ann'&&el<M.ann.length*1.4;
+  if(M.step==='slip'&&M.slip)return drawSlip(M.slip,t);
+  fit(false);
+  cx.fillStyle='#0a0806';cx.fillRect(-800,-800,2400,2100);
+  shape([[-600,-200],[1400,-200],[1400,470],[-600,470]],{fill:'#2a2418',stroke:null,sub:60,seed:800});
+  cx.globalAlpha=.25;for(let x=-400;x<1200;x+=34)shape([[x,-200],[x,470]],{closed:false,lw:2,stroke:'#3a3020',sub:50,seed:801+x});cx.globalAlpha=1;
+  shape([[-600,470],[1400,470],[1400,900],[-600,900]],{fill:'#1a140c',stroke:null,seed:802});
+  shape([[262,40],[538,40],[538,470],[262,470]],{fill:'#2a1b0f',lw:4,seed:805});
+  shape([[278,54],[522,54],[522,468],[278,468]],{fill:'#4a3020',lw:3.5,sub:30,seed:806});
+  shape([[302,82],[498,82],[498,250],[302,250]],{fill:'#553822',lw:2,seed:807});shape([[302,280],[498,280],[498,444],[302,444]],{fill:'#553822',lw:2,seed:808});
+  shape(ell(400,150,8,8,10),{fill:INK,lw:2,smooth:true,seed:809});
+  shape(ell(486,268,10,10,10),{fill:'#8a7440',lw:2.5,smooth:true,seed:810});
+  shape([[282,470],[518,470]],{closed:false,lw:4,stroke:'rgba(255,214,130,.8)',seed:830,amp:.4});
+  cx.globalCompositeOperation='lighter';glow(400,478,170,'rgba(255,200,120,A)',.25);cx.globalCompositeOperation='source-over';
+  // the slip, half under the door
+  if(M.slip){const pc={marta:'#eef0f4',theo:'#f4efe2',ruth:'#efe9d8',danny:'#f2f2ea',gus:'#dfe6ee',noor:'#ece4cc',lev:'#e8dca8',priya:'#e4efe2',otto:'#e0cfa4',jules:'#f8f6f0'}[M.slip.by];
+    shape([[360,462],[440,458],[446,492],[352,496]],{fill:pc,lw:2.5,seed:840});cx.globalAlpha=.5;shape([[368,476],[430,473]],{closed:false,lw:1.5,stroke:'#3a3a5a',seed:841});cx.globalAlpha=1;
+    if(!reduced&&Math.sin(t*2)>.3){cx.globalCompositeOperation='lighter';glow(400,478,40,'rgba(255,240,200,A)',.15);cx.globalCompositeOperation='source-over'}}
+  // the intercom on the wall
+  shape([[600,150],[700,146],[704,300],[604,304]],{fill:'#cfc4a4',lw:3.5,seed:850});
+  for(let k=0;k<7;k++)shape([[620,170+k*12],[684,168+k*12]],{closed:false,lw:4,stroke:'#2a2418',seed:851+k});
+  const on=talking&&(reduced||Math.sin(t*14)>-.2);cx.fillStyle=on?'#ff4a30':'#4a1a10';cx.beginPath();cx.arc(620,262,6,0,6.29);cx.fill();
+  if(on){cx.globalCompositeOperation='lighter';glow(620,262,40,'rgba(255,70,40,A)',.5);cx.globalCompositeOperation='source-over'}
+  shape([[640,252],[690,250],[690,276],[640,278]],{fill:'#9a8e6e',lw:2.5,seed:860});txt('TALK',665,264,11,INK);
+  shape([[650,300],[652,470]],{closed:false,lw:3,stroke:'#151008',seed:861});
+  if(talking&&!reduced){cx.strokeStyle='rgba(230,220,190,.35)';cx.lineWidth=2;for(let k=1;k<4;k++){const r=k*18+(t*40)%18;cx.beginPath();cx.arc(652,222,r,-.9,.9);cx.stroke()}}
+  if(st.day>=5){cx.strokeStyle='rgba(120,22,20,.6)';cx.lineWidth=3;cx.beginPath();cx.moveTo(606,152);cx.lineTo(560,120);cx.moveTo(704,152);cx.lineTo(740,110);cx.stroke()}
+  darkness(400,300,120,560,.75);
+}
+function drawSlip(s,t){
+  fit(true);cx.fillStyle='#1a140c';cx.fillRect(-800,-800,2400,2100);
+  cx.globalAlpha=.3;for(let k=-2;k<20;k++)shape([[-200,k*36],[1000,k*36+20]],{closed:false,lw:2,stroke:'#2e2416',sub:60,seed:900+k});cx.globalAlpha=1;
+  const by=s.by;cx.save();cx.translate(400,250);cx.rotate(-.03);cx.scale(.66,.66);
+  if(by==='theo'){shape([[-110,-200],[110,-200],[110,200],[-110,200]],{fill:'#f4efe2',lw:3,seed:870});txt('CALLOWAY BAKERY',0,-176,15,'#555');txt('- - - - - - - - - - - -',0,-156,12,'#777');
+    cx.fillStyle='rgba(255,255,255,.5)';cx.beginPath();cx.ellipse(60,150,40,20,.3,0,6.29);cx.fill();wrapTxt(s.text,-90,-130,180,24,'17px "Special Elite", monospace','#2a2a2a')}
+  else{const W=270,H=170,pc={marta:'#eef0f4',ruth:'#efe9d8',danny:'#f2f2ea',gus:'#dfe6ee',noor:'#ece4cc',lev:'#e8dca8',priya:'#e4efe2',otto:'#e0cfa4',jules:'#f8f6f0'}[by];
+    shape([[-W,-H],[W,-H],[W,H],[-W,H]],{fill:pc,lw:3,seed:871,amp:by==='danny'?3:1});
+    if(by==='marta'){txt('Rx',-W+36,-H+34,30,'#2a3a6a');shape([[-W+20,-H+62],[W-20,-H+62]],{closed:false,lw:1.5,stroke:'#2a3a6a',seed:872});wrapTxt(s.text,-W+40,-H+82,2*W-80,34,'italic 26px "Segoe Script","Brush Script MT",cursive','#1e2a6a')}
+    if(by==='ruth'){cx.globalAlpha=.55;for(let g=0;g<3;g++)for(let k=0;k<5;k++)shape([[-W+16,-H+30+g*104+k*9],[W-16,-H+30+g*104+k*9]],{closed:false,lw:1,seed:873+g*5+k});cx.globalAlpha=1;wrapTxt(s.text,-W+30,-H+40,2*W-60,52,'italic 26px "Segoe Script","Brush Script MT",cursive','#2a1a1a')}
+    if(by==='danny'){cx.globalAlpha=.4;for(let k=0;k<9;k++)shape([[-W,-H+30+k*34],[W,-H+30+k*34]],{closed:false,lw:1,stroke:'#4a6aa8',seed:890+k});shape([[-W+44,-H],[-W+44,H]],{closed:false,lw:1.5,stroke:'#c04040',seed:899});cx.globalAlpha=1;
+      for(let k=0;k<8;k++){cx.fillStyle='#1a140c';cx.beginPath();cx.arc(-W+16,-H+20+k*42,6,0,6.29);cx.fill()}wrapTxt(s.text.toUpperCase(),-W+60,-H+38,2*W-90,34,'bold 24px "Archivo Narrow", sans-serif','#1a1a2a')}
+    if(by==='gus'){cx.globalAlpha=.35;for(let k=-W;k<W;k+=20)shape([[k,-H],[k,H]],{closed:false,lw:1,stroke:'#4a6aa8',seed:1000+k});for(let k=-H;k<H;k+=20)shape([[-W,k],[W,k]],{closed:false,lw:1,stroke:'#4a6aa8',seed:1400+k});cx.globalAlpha=1;wrapTxt(s.text,-W+30,-H+30,2*W-60,34,'22px "Special Elite", monospace','#4a4a50')}
+    if(by==='lev'){cx.globalAlpha=.3;for(let k=0;k<9;k++){shape([[-W,-H+k*44],[W,-H+k*44+90]],{closed:false,lw:k%3?2:6,stroke:'#b8903a',seed:1700+k});shape([[-W+k*66,-H],[-W+k*66-60,H]],{closed:false,lw:k%4?2:5,stroke:'#b8903a',seed:1710+k})}cx.globalAlpha=1;txt('ELM ST',W-80,H-24,13,'rgba(90,70,30,.6)',.3);wrapTxt(s.text,-W+30,-H+30,2*W-60,34,'22px "Special Elite", monospace','#3a2a2a')}
+    if(by==='priya'){cx.globalAlpha=.45;for(let k=-W+70;k<W;k+=90)shape([[k,-H],[k,H]],{closed:false,lw:1.5,stroke:'#3a8a5a',seed:1720+k});for(let k=-H+30;k<H;k+=28)shape([[-W,k],[W,k]],{closed:false,lw:1,stroke:'#3a8a5a',seed:1800+k});cx.globalAlpha=1;wrapTxt(s.text,-W+20,-H+36,2*W-40,28,'22px "Archivo Narrow", sans-serif','#1a2a3a')}
+    if(by==='otto'){txt('BRANDT · WATCH REPAIR',0,-H+26,16,'#5a3a1a');txt('No. 0447',W-60,-H+26,14,'#a02a20');shape([[-W+14,-H+46],[W-14,-H+46]],{closed:false,lw:1.5,stroke:'#5a3a1a',seed:1830});for(let k=-H+8;k<H;k+=16){cx.fillStyle='#1a140c';cx.beginPath();cx.arc(-W,k,3,0,6.29);cx.fill()}wrapTxt(s.text,-W+30,-H+64,2*W-60,32,'italic 21px Georgia, serif','#2a2a3a')}
+    if(by==='jules'){shape([[W-90,-H+20],[W-60,-H+70],[W-30,-H+20],[W-60,-H+40]],{fill:'#e8a0b8',lw:2,seed:1840});shape([[W-60,-H+70],[W-62,-H+130]],{closed:false,lw:2.5,stroke:'#4a7a3a',seed:1841});wrapTxt(s.text,-W+30,-H+30,2*W-140,34,'italic 23px "Segoe Script","Brush Script MT",cursive','#2a3a2a')}
+    if(by==='noor'){shape(ell(W-50,H-40,22,12,14),{lw:2,stroke:'#2a2a2a',smooth:true,seed:1500});cx.fillStyle='#2a2a2a';cx.beginPath();cx.arc(W-50,H-40,5,0,6.29);cx.fill();wrapTxt(s.text,-W+30,-H+30,2*W-60,34,'italic 24px "Archivo Narrow", sans-serif','#2a2a2a')}}
+  cx.restore();
+  txt('No name. Just the paper.',400,66,16,'#b8ac88');
+}
+/* ---------- endings: decided by how the week went, not just whether you survived ---------- */
+const ENDINGS=[
+ {id:'clean',t:'Not one innocent',tone:'good',hint:'Win without reporting a single innocent.',x:()=>'Every call you made was right. The sick went in the van, the frightened went home, and you walk out clean. The intercom says nothing as you go. It doesn’t need to.'},
+ {id:'confessor',t:'Nothing left hidden',tone:'good',hint:'Win cleanly after every secret on the floor has been confessed.',x:()=>'No innocents called, no sick left behind, and every lie on the floor talked out into the open. On the way down, your neighbours nod to you like you’re one of them. You are.'},
+ {id:'quiet',t:'Everyone walks out',tone:'good',hint:'A quiet week: nobody sick, and nobody called.',x:()=>'Five days of knocking, listening and doubting, and in the end it was nothing. A rumour, a cough, a scare. All seven of you walk out into the daylight together, squinting, and somebody holds the stairwell door for everyone.'},
+ {id:'hollow',t:'Hollow victory',tone:'bitter',hint:'Win cleanly, while you’re still itching.',x:()=>'You held the floor: every sick neighbour called in, no innocents. On the way down the stairs you scratch your wrist, and keep scratching, and don’t mention it to anyone.'},
+ {id:'collateral',t:'Collateral',tone:'bitter',hint:'Win with exactly one wrong call.',x:w=>`The floor is clean. Out on the pavement you look for ${w?first(w.id):'them'} in the crowd, but they won’t be released for weeks. They were clean. You were so sure.`},
+ {id:'scorched',t:'Scorched floor',tone:'bitter',hint:'Win, but report two or more innocents.',x:()=>'The floor is clean. You made sure of it. Too sure. The hallway is very quiet when the door opens, because so many of the doors are taped.'},
+ {id:'witch',t:'Witch hunt',tone:'bad',hint:'Report someone in a week when nobody was ever sick.',x:()=>'There was never anything on this floor. Every name you called came back clean, and they won’t be home before the order lifts. Nobody on seven looks at you on the way out.'},
+ {id:'ward7',t:'Ward 7',tone:'bad',hint:'Clear the floor, but catch it yourself.',x:()=>'Everyone left on floor seven walks out as themselves. Except you. At the checkpoint, a hazmat tech holds your wrist under the light for a long time, then waves the others on without you.'},
+ {id:'carriers',t:'Carriers',tone:'bad',hint:'Reach the end with someone sick still on the floor.',x:()=>'The hazmat team opens the stairwell door. Not everyone who walks out with you is still who they were. Somewhere in the city tonight, someone will open their door to a neighbour.'},
+ {id:'idle',t:'Nobody called',tone:'bad',hint:'Reach the end without reporting anyone, with someone sick.',x:()=>'The stairwell door opens on the last morning and you all walk out together, blinking. Some of your neighbours are smiling a little too widely. You never said a word.'},
+ {id:'overrun',t:'The floor is theirs',tone:'bad',hint:'Let the infected outnumber the healthy.',x:()=>'You made your calls, but too few, or the wrong ones. By morning nobody answers your knocks. Then all of them do, at once, very politely.'},
+ {id:'bystander',t:'Bystander',tone:'bad',hint:'Let the floor fall without making a single call.',x:()=>'You never picked up the phone. By morning nobody answers your knocks. Then all of them do, at once, very politely, and one of them says your name.'},
+ {id:'gap',t:'Too close to the gap',tone:'bad',hint:'Get bitten through a door chain, in daylight.',x:()=>'It was only a second: a hand through the gap. Back in 707 you wash the bite for a long time. When you dry your hands, one knuckle bends the wrong way, and you find you don’t mind at all.'},
+ {id:'door',t:'You opened the door',tone:'bad',hint:'Let the wrong neighbour in after curfew.',x:()=>'You knew the voice. That was the point. By morning you are standing in the hall with the others, smiling at the doors, waiting for someone to knock.'},
+ {id:'slow',t:'Slow fever',tone:'bad',hint:'Spend too long at sick doors.',x:()=>'There was no bite. No moment. Just every hour you spent leaning toward the gap, breathing what they breathed. You wake up warm, and wonderful, and you never want to leave.'}
+];
+const TONE={good:'A good ending',bitter:'A bittersweet ending',bad:'A bad ending'};
+function whichEnding(why,how){
+  const ps=present(),ni=ps.filter(x=>x.inf).length,calls=st.calls||[],none=!calls.some(Boolean);
+  if(why==='exposed')return how||'slow';
+  if(why==='overrun')return none?'bystander':'overrun';
+  if(meS()>=2)return 'ward7';
+  if(ni)return none?'idle':'carriers';
+  const ever=st.res.some(x=>x.inf>0||x.out&&x.pos);
+  if(!ever)return st.wrong?'witch':'quiet';
+  if(st.wrong>=2)return 'scorched';
+  if(st.wrong===1)return 'collateral';
+  if(meS()===1)return 'hollow';
+  const secs=st.res.filter(x=>x.sec);
+  if(secs.length&&secs.every(x=>x.conf))return 'confessor';
+  return 'clean';
+}
+function foundEndings(){let a=[];try{a=JSON.parse(localStorage.getItem('floor7.endings')||'[]')}catch(e){}return [...new Set([...a,...(st.found||[])])]}
+function finish(why,m,how){
+  const id=whichEnding(why,how);st.end={why,m:m||[],id};
+  st.found=[...new Set([...foundEndings(),id])];try{localStorage.setItem('floor7.endings',JSON.stringify(st.found))}catch(e){}
+  sfx.end((ENDINGS.find(x=>x.id===id)||{}).tone!=='bad');
+  st.modal='end';st.here=null;st.busy=false;st.night=null;G.door=G.peep=null;render()}
+
+/* ================= canvas engine ================= */
+const $=id=>document.getElementById(id);
+const fig=$('scene'),cv=document.createElement('canvas'),cx=cv.getContext('2d');
+cv.setAttribute('role','img');fig.appendChild(cv);
+let CW=0,CH=0,DPR=1,bf=0,BARH=0,view={s:1,ox:0,oy:0};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sizeObs=new ResizeObserver(()=>{const b=fig.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);CW=b.width;CH=b.height;cv.width=Math.max(1,Math.round(CW*DPR));cv.height=Math.max(1,Math.round(CH*DPR))});
+sizeObs.observe(fig);
+const INK='#16110a';
+const N=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return (x-Math.floor(x))*2-1};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mix=(h,k,c='#000000')=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const a=p(h),b=p(c);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const ell=(x,y,rx,ry,n=26)=>{const o=[];for(let i=0;i<n;i++){const a=Math.PI*2*i/n;o.push([x+Math.cos(a)*rx,y+Math.sin(a)*ry])}return o};
+function subdiv(pts,closed,step){const o=[],n=pts.length;for(let i=0;i<(closed?n:n-1);i++){const [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%n];const k=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/step));for(let j=0;j<k;j++)o.push([x1+(x2-x1)*j/k,y1+(y2-y1)*j/k])}if(!closed)o.push(pts[n-1]);return o}
+function trace(pts,closed,smooth,amp,seed){
+  const p=pts.map(([x,y],i)=>[x+N(seed+i*1.73+bf*9.1)*amp,y+N(seed+i*2.31+bf*7.3+50)*amp]),n=p.length;
+  cx.beginPath();
+  if(!smooth){p.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));if(closed)cx.closePath();return}
+  const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  if(closed){const s=m(p[n-1],p[0]);cx.moveTo(s[0],s[1]);for(let i=0;i<n;i++){const q=m(p[i],p[(i+1)%n]);cx.quadraticCurveTo(p[i][0],p[i][1],q[0],q[1])}cx.closePath()}
+  else{cx.moveTo(p[0][0],p[0][1]);for(let i=1;i<n-1;i++){const q=m(p[i],p[i+1]);cx.quadraticCurveTo(p[i][0],p[i][1],q[0],q[1])}cx.lineTo(p[n-1][0],p[n-1][1])}
+}
+function shape(pts,o){
+  const closed=o.closed!==false,P=o.sub?subdiv(pts,closed,o.sub):pts;
+  trace(P,closed,o.smooth,o.amp??1.3,o.seed||0);
+  if(o.fill){cx.fillStyle=o.fill;cx.fill()}
+  if(o.stroke!==null){cx.strokeStyle=o.stroke||INK;cx.lineWidth=o.lw||3;cx.lineJoin='round';cx.lineCap='round';cx.stroke()}
+}
+const clipTo=(pts,o)=>{trace(o.sub?subdiv(pts,true,o.sub):pts,true,o.smooth,o.amp??1.3,o.seed||0);cx.clip()};
+const grain=document.createElement('canvas');grain.width=grain.height=180;
+{const g=grain.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=30}g.putImageData(d,0,0)}
+let gpat=null;
+function fit(cover){const H2=Math.max(CH*.55,CH-BARH*.7),sx=CW/800,s=cover?Math.max(sx,CH/500):Math.min(sx*1.12,H2/500);view={s,ox:(CW-800*s)/2,oy:(H2-500*s)/2};cx.setTransform(s*DPR,0,0,s*DPR,view.ox*DPR,view.oy*DPR)}
+let fk={next:2,until:0};
+function flick(t){if(reduced)return 1;if(t>fk.next){fk.until=t+.04+rnd()*.3;fk.next=t+1.2+rnd()*5}if(t<fk.until)return rnd()<.5?.2:.65;return .94+Math.sin(t*47)*.03}
+function glow(x,y,r,col,a){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)}
+function darkness(x,y,r0,r1,a){const g=cx.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(6,4,2,0)');g.addColorStop(1,`rgba(6,4,2,${a})`);cx.fillStyle=g;cx.fillRect(-800,-800,2400,2100)}
+
+/* ---------- hallway ---------- */
+const BL=345,BR=455,BT=165,BB=265;
+const top=x=>20+145*(x/345),bot=x=>500-235*(x/345),rail=x=>top(x)+(bot(x)-top(x))*.58;
+const bl=(q,u,v)=>{const a=[q[0][0]+(q[1][0]-q[0][0])*u,q[0][1]+(q[1][1]-q[0][1])*u],b=[q[3][0]+(q[2][0]-q[3][0])*u,q[3][1]+(q[2][1]-q[3][1])*u];return [a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v]};
+const DOORS=[];
+[[701,703,705],[702,704,706]].forEach((rooms,si)=>rooms.forEach((n,i)=>{
+  const [x1,x2]=[[22,118],[172,232],[266,302]][i],f=x=>si?800-x:x;
+  const tt=x=>top(x)+(bot(x)-top(x))*.24,bb=x=>bot(x)-(bot(x)-top(x))*.012;
+  const q=[[f(x1),tt(x1)],[f(x2),tt(x2)],[f(x2),bb(x2)],[f(x1),bb(x1)]];
+  const fr=[[f(x1-7),tt(x1-7)-7],[f(x2+5),tt(x2+5)-6],[f(x2+5),bb(x2+5)],[f(x1-7),bb(x1-7)]];
+  DOORS.push({n,q,fr,h:bb(x1)-tt(x1),seed:n*3});
+}));
+for(let i=0;i<36;i++)G.motes.push({x:300+rnd()*200,y:40+rnd()*300,s:.6+rnd()*1.4,p:rnd()*6});
+function drawHall(t){
+  fit(false);
+  const L0=flick(t),cur=st.hour>=HOURS,L=st.day>=4&&!reduced&&Math.sin(t*1.7)+Math.sin(t*4.3)>1.55?L0*.3:L0;
+  cx.fillStyle='#0b0906';cx.fillRect(-800,-800,2400,2100);
+  shape([[-600,top(-600)],[1400,top(-600)],[BR,BT],[BL,BT]],{fill:'#29230f',sub:60,seed:1});
+  [0,1].forEach(si=>{const f=x=>si?800-x:x;
+    shape([[f(-600),top(-600)],[f(BL),BT],[f(BL),rail(BL)],[f(-600),rail(-600)]],{fill:si?'#8c7130':'#9c7f36',sub:50,seed:3+si});
+    shape([[f(-600),rail(-600)],[f(BL),rail(BL)],[f(BL),BB],[f(-600),bot(-600)]],{fill:si?'#4b4a24':'#55532a',sub:50,seed:5+si});
+    shape([[f(-600),rail(-600)],[f(BL),rail(BL)]],{closed:false,lw:4,sub:40,seed:7+si});
+  });
+  shape([[-600,bot(-600)],[1400,bot(-600)],[BR,BB],[BL,BB]],{fill:'#3b2c1a',sub:60,seed:9});
+  cx.globalAlpha=.55;
+  for(let i=-14;i<=14;i++){const bx=400+i*(110/16),dx=bx-400,k=(900-215)/(BB-215);shape([[bx,BB],[400+dx*k,900]],{closed:false,lw:2,sub:60,seed:20+i})}
+  cx.globalAlpha=1;
+  [[70,110,46,30],[700,330,34,22],[230,380,30,14],[560,150,30,40],[120,300,22,40]].forEach(([x,y,rx,ry],i)=>shape(ell(x,y,rx,ry,14),{fill:'rgba(40,28,8,.35)',stroke:null,smooth:true,amp:3,seed:70+i}));
+  shape([[BL,BT],[BR,BT],[BR,BB],[BL,BB]],{fill:'#1b160b',seed:11});
+  shape([[383,200],[417,200],[417,265],[383,265]],{fill:'#3a2817',lw:2.5,seed:12});
+  const ex=.6+.4*Math.abs(Math.sin(t*1.3));shape([[390,178],[410,178],[410,188],[390,188]],{fill:`rgb(${150+90*ex},30,30)`,lw:2,seed:13});
+  glow(400,183,40,'rgba(255,40,40,A)',.25*ex);
+  hallDecay(t);
+  const nq=[[135,bl([[132,top(132)],[160,top(160)],[160,bot(160)],[132,bot(132)]],0,.38)[1]]];
+  {const q=[[130,top(130)+(bot(130)-top(130))*.3],[160,top(160)+(bot(160)-top(160))*.31],[160,top(160)+(bot(160)-top(160))*.48],[130,top(130)+(bot(130)-top(130))*.5]];
+   shape(q,{fill:'#d6cba0',lw:2,seed:14});shape([bl(q,0,0),bl(q,1,0),bl(q,1,.18),bl(q,0,.18)],{fill:'#a8302c',stroke:null,seed:15});
+   for(let i=0;i<4;i++)shape([bl(q,.15,.35+i*.15),bl(q,.85,.35+i*.15)],{closed:false,lw:1.4,seed:16+i});}
+  if(!G.sh&&t>G.shNext){const occ=DOORS.filter(d=>{const p=st.res.find(r=>info(r.id).room===d.n);return !p.out});if(occ.length)G.sh={n:pick(occ).n,t,dir:rnd()<.5?1:-1};G.shNext=t+4+rnd()*6}
+  if(G.sh&&t-G.sh.t>2.4)G.sh=null;
+  DOORS.forEach(d=>{
+    const p=st.res.find(r=>info(r.id).room===d.n),q=d.q,h=d.h;
+    cx.save();
+    if(G.shake&&G.shake.id===p.id&&t-G.shake.t<.6)cx.translate(Math.sin(t*70)*3*(1-(t-G.shake.t)/.6),0);
+    shape(d.fr,{fill:'#2c1d10',lw:3,seed:d.seed});
+    shape(q,{fill:p.out?'#3a3226':'#5a3a22',lw:3,sub:30,seed:d.seed+1});
+    const pin=[bl(q,.18,.12),bl(q,.82,.12),bl(q,.82,.46),bl(q,.18,.46)],pin2=[bl(q,.18,.56),bl(q,.82,.56),bl(q,.82,.9),bl(q,.18,.9)];
+    shape(pin,{fill:p.out?'#41382b':'#64432a',lw:2,seed:d.seed+2});shape(pin2,{fill:p.out?'#41382b':'#64432a',lw:2,seed:d.seed+3});
+    const pc=bl(q,.5,.06),pw=h*.17,ph=h*.07;
+    shape([[pc[0]-pw,pc[1]-ph],[pc[0]+pw,pc[1]-ph],[pc[0]+pw,pc[1]+ph],[pc[0]-pw,pc[1]+ph]],{fill:'#cdbf90',lw:2,seed:d.seed+4,amp:.8});
+    cx.fillStyle=INK;cx.font=`${Math.round(h*.1)}px "Special Elite", monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(d.n,pc[0],pc[1]+1);
+    const kn=bl(q,.86,.55);shape(ell(kn[0],kn[1],h*.025,h*.025,8),{fill:'#b39a55',lw:1.5,seed:d.seed+5});
+    if(!p.out){
+      const a=bl(q,.04,1),b=bl(q,.96,1);
+      cx.globalAlpha=.75*L;shape([[a[0],a[1]+1],[b[0],b[1]+1]],{closed:false,lw:Math.max(2,h*.018),stroke:'#f2c86a',seed:d.seed+6,amp:.4});cx.globalAlpha=1;
+      if(G.sh&&G.sh.n===d.n){let u=(t-G.sh.t)/2.4;if(G.sh.dir<0)u=1-u;const s0=bl(q,clamp(u-.18,0,1),1),s1=bl(q,clamp(u+.18,0,1),1);shape([[s0[0],s0[1]+1],[s1[0],s1[1]+1]],{closed:false,lw:Math.max(3,h*.024),stroke:'#0a0704',seed:d.seed+7,amp:.4})}
+      if(p.id==='ruth'){const c=bl(q,.5,1);shape(ell(c[0],c[1]+h*.015,h*.2,h*.025,12),{fill:'#b8b29a',lw:2,smooth:true,seed:d.seed+8})}
+      if(p.inf===3){const c=bl(q,.5,1),pl=1+.06*Math.sin(t*1.7),L2=h*(.25+.05*st.day);shape(ell(c[0],c[1]+h*.05,h*.34*pl,h*.06*pl,16),{fill:'#2a080c',lw:2,smooth:true,amp:2.5,seed:d.seed+9});
+        cx.globalAlpha=.7;for(let k=0;k<4;k++){const dx=(400-c[0])*(.3+k*.1)*(.5+.1*st.day),dy=h*(.12+k*.07);shape([[c[0]+(k-1.5)*h*.08,c[1]+h*.05],[c[0]+dx*.5+(k-1.5)*h*.1,c[1]+dy],[c[0]+dx*L2/h,c[1]+dy+h*.05]],{closed:false,lw:Math.max(2,h*.02),stroke:'#5a1418',smooth:true,seed:d.seed+30+k})}cx.globalAlpha=1;
+        if(st.day>=2){shape([bl(q,.93,.02),bl(q,1,.02),bl(q,1,.99),bl(q,.93,.99)],{fill:'#050302',lw:1.5,seed:d.seed+40});
+          if(Math.sin(t*.9+d.n)>.55){const e=bl(q,.965,.34);cx.fillStyle='rgba(255,236,200,.85)';cx.fillRect(e[0]-1,e[1],2,2);cx.fillRect(e[0]-1,e[1]+h*.03,2,2)}}}
+      else if(p.inf===2){const c=bl(q,.5,1);shape(ell(c[0],c[1]+h*.04,h*.18,h*.035,14),{fill:'rgba(42,8,12,.55)',stroke:null,smooth:true,amp:2,seed:d.seed+9})}
+    }else{
+      shape([bl(q,.78,.01),bl(q,1,.01),bl(q,1,.995),bl(q,.78,.995)],{fill:'#050302',lw:2,seed:d.seed+41});
+      [[.22,.5],[.6,.36]].forEach(([v0,v1],i)=>{const a=bl(q,-.05,v0),b=bl(q,1.05,v1);
+        shape([a,b],{closed:false,lw:h*.06,stroke:'#e2b93b',seed:d.seed+10+i,amp:.6});
+        cx.setLineDash([h*.05,h*.06]);shape([a,b],{closed:false,lw:h*.06,stroke:'#17120a',seed:d.seed+10+i,amp:.6});cx.setLineDash([])});
+    }
+    if((G.hover===p.id||G.door===p.id)&&!p.out)shape(q,{lw:4,stroke:'#f3d06b',sub:30,seed:d.seed+1});
+    cx.restore();
+  });
+  const bulbs=[[400,-40,105,0],[400,118,30,1]];
+  const bp=bulbs.map(([x,y,len,i])=>{const a=reduced?0:Math.sin(t*.8+i*2.1)*.05,bx=x+Math.sin(a)*len,by=y+Math.cos(a)*len;
+    shape([[x,y],[bx,by]],{closed:false,lw:2,seed:90+i,amp:.5});
+    const dead=i===1&&st.day>=3;
+    shape(ell(bx,by+(i?4:9),i?4:9,i?5:11,12),{fill:dead?'#3a3226':cur?'#ff5a4a':'#fff1b8',lw:2,smooth:true,seed:92+i,amp:.5});
+    return [bx,by+(i?4:9)]});
+  cx.globalCompositeOperation='lighter';
+  glow(bp[0][0],bp[0][1],160,cur?'rgba(255,60,40,A)':'rgba(255,214,130,A)',.42*L);
+  if(st.day<3)glow(bp[1][0],bp[1][1],70,cur?'rgba(255,60,40,A)':'rgba(255,214,130,A)',.3*L);
+  cx.fillStyle=`rgba(255,215,140,${.06*L})`;cx.beginPath();cx.ellipse(400,440,230,46,0,0,6.29);cx.fill();
+  G.motes.forEach(m=>{const y=(m.y+t*6*m.s)%340+30,x=m.x+Math.sin(t*.6+m.p)*12;cx.fillStyle=`rgba(255,230,170,${.25*L*(1-Math.abs(x-400)/120)})`;cx.fillRect(x,y,m.s*1.4,m.s*1.4)});
+  cx.globalCompositeOperation='source-over';
+  darkness(bp[0][0],bp[0][1]+60,60,520,.86);
+  if(L<.9){cx.fillStyle=`rgba(4,3,1,${(1-L)*.65})`;cx.fillRect(-800,-800,2400,2100)}
+  if(cur){cx.fillStyle='rgba(120,8,14,.22)';cx.fillRect(-800,-800,2400,2100)}
+  if(st.modal==='end'&&st.end)endScene(t);else ghost(t);
+}
+/* The last picture of the week, behind the end sheet. */
+function endScene(t){
+  const E=ENDINGS.find(x=>x.id===st.end.id);if(!E)return;const tone=E.tone,R=reduced?0:1;
+  const out=tone!=='bad'||['carriers','idle','ward7','witch'].includes(E.id);
+  if(out){
+    shape([[383,200],[417,200],[417,265],[383,265]],{fill:'#fff4d2',lw:2,seed:2100});
+    cx.globalCompositeOperation='lighter';glow(400,232,tone==='good'?260:170,'rgba(255,240,200,A)',tone==='good'?.55:.32);
+    cx.fillStyle='rgba(255,240,200,.08)';cx.beginPath();cx.moveTo(383,265);cx.lineTo(417,265);cx.lineTo(560,560);cx.lineTo(240,560);cx.fill();cx.globalCompositeOperation='source-over';
+    const n=E.id==='quiet'?6:present().length;
+    for(let i=0;i<Math.min(6,n);i++){const u=((R?t*.04:0)+i/6)%1,y=268+(1-u)*120,x=400+(i%2?1:-1)*(10+i*6)*(1-u),k=.35+.9*(1-u);
+      figure(x,y,k,.85*Math.min(1,u*4))}
+    if(E.id==='ward7'){cx.save();cx.translate(400,560);cx.scale(2.8,2.8);shape([[-14,-70],[14,-70],[18,-30],[12,0],[-12,0],[-18,-30]],{fill:'#e8e8e0',lw:2,seed:2101});shape(ell(0,-84,11,13,12),{fill:'#e8e8e0',lw:2,smooth:true,seed:2102});shape([[-8,-88],[8,-88],[8,-80],[-8,-80]],{fill:'#2a3a40',lw:1.5,seed:2103});cx.restore()}
+  }
+  if(tone==='bad'&&!out||E.id==='carriers'||E.id==='idle'){
+    cx.fillStyle='rgba(110,6,12,.28)';cx.fillRect(-800,-800,2400,2100);
+    const ps=out?[[440,300,1.2],[352,330,1.5]]:[[400,268,.9],[360,300,1.3],[448,318,1.5],[300,380,2.1],[510,400,2.3]];
+    ps.forEach(([x,y,k],j)=>{const sw=R?Math.sin(t*.8+j)*2:0;figure(x+sw,y,k,.95)});
+  }
+}
+/* ---------- the floor gets worse each day ---------- */
+function wallTxt(s,x0,x1,v,side,px,col){
+  const n=s.length;for(let i=0;i<n;i++){const x=x0+(x1-x0)*(i+.5)/n,y=top(x)+(bot(x)-top(x))*v,hh=bot(x)-top(x),sl=.42+(-.68-.42)*v;
+    cx.save();cx.translate(side?800-x:x,y);cx.transform(1,side?-sl:sl,0,1,0,0);cx.font=`${Math.round(hh*px)}px "Special Elite", monospace`;cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='middle';
+    cx.rotate((N(i*7.3+x0)-.5)*.25);cx.fillText(s[i],0,0);cx.restore()}
+}
+function hallDecay(t){
+  const D=st.day,R=reduced?0:1;
+  // stains creep out from the corners
+  if(D>=2)[[40,60,1],[760,80,0],[150,450,0],[690,470,1]].forEach(([x,y,c],i)=>{const g=(D-1)*.3;shape(ell(x,y,60*g+20,34*g+12,16),{fill:c?'rgba(46,34,10,.4)':'rgba(30,36,14,.38)',stroke:null,smooth:true,amp:6,seed:700+i+D})});
+  // the ceiling leak: a brown ring over the far bulb, then a drip, then a puddle
+  if(D>=2){const r=10+D*7;shape(ell(462,96,r*1.6,r*.5,16),{fill:'rgba(70,44,12,.55)',lw:1.5,stroke:'rgba(40,24,8,.6)',smooth:true,amp:2,seed:720});shape(ell(462,96,r*.9,r*.28,14),{fill:'rgba(52,30,8,.6)',stroke:null,smooth:true,seed:721})}
+  if(D>=3){const pr=10+D*6;shape(ell(462,360,pr*1.4,pr*.32,16),{fill:'rgba(14,20,18,.6)',lw:1.5,stroke:'rgba(120,130,110,.35)',smooth:true,amp:2,seed:722});
+    const u=R?(t*.55)%1:.4,dy=96+(356-96)*u*u;cx.fillStyle='rgba(170,180,150,.8)';cx.beginPath();cx.ellipse(462,dy,2.2,4,0,0,6.29);cx.fill();
+    if(R&&u>.92){cx.strokeStyle='rgba(170,180,150,.5)';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(462,360,pr*.6*(u-.9)*10,pr*.14*(u-.9)*10,0,0,6.29);cx.stroke()}}
+  // a ceiling tile gives up
+  if(D>=4){shape([[262,48],[330,56],[322,82],[256,72]],{fill:'#050403',lw:2,seed:730});shape([[270,84],[300,88],[294,96]],{closed:false,lw:1.5,stroke:'#3a2a16',seed:731});
+    shape([[214,436],[296,424],[310,448],[226,462]],{fill:'#2e2516',lw:2.5,seed:732});for(let k=0;k<6;k++){cx.fillStyle='#4a3c22';cx.fillRect(196+N(k*2.3)*130,452+N(k*5.1)*22,4,3)}}
+  // writing on the walls, above the doors
+  if(D>=3){cx.strokeStyle='rgba(30,20,10,.75)';cx.lineWidth=2;const n=D+3;for(let k=0;k<n;k++){const x=470+k*5,y=top(800-x)+(bot(800-x)-top(800-x))*.1;
+    cx.beginPath();if(k%5===4){cx.moveTo(x-38,y+6);cx.lineTo(x+4,y-8)}else{cx.moveTo(x,y-8);cx.lineTo(x+1,y+12)}cx.stroke()}}
+  if(D>=4)wallTxt('THEY SMILE',150,332,.1,0,.08,'rgba(120,22,20,.8)');
+  if(D>=5&&meS()>=2)wallTxt('707 707',150,290,.1,1,.08,'rgba(120,22,20,.75)');
+  // wet footprints from last night, drying as the day goes on
+  if(st.prints){const d=DOORS.find(d=>d.n===info(st.prints).room);if(d){
+    const c=bl(d.q,.5,1),e=[c[0]+(400-c[0])*.12,c[1]+d.h*.05],s=[400+(c[0]<400?60:-60),560],dry=.85*(1-.6*Math.min(1,st.hour/HOURS)),n=14;
+    for(let i=0;i<n;i++){const u=(i+.5)/n,w=u*u*.6+u*.4,x=s[0]+(e[0]-s[0])*w,y=s[1]+(e[1]-s[1])*w,sc=.35+1.4*(y-265)/235,
+      ang=Math.atan2((e[1]-s[1])/.45,e[0]-s[0]),side=(i%2?1:-1)*7*sc;
+      cx.save();cx.translate(x+Math.sin(ang)*side,y-Math.cos(ang)*side*.45);cx.scale(1,.45);cx.rotate(ang);cx.globalAlpha=dry;
+      cx.fillStyle='rgba(16,22,22,.9)';cx.strokeStyle='rgba(150,170,160,.45)';cx.lineWidth=1.2/sc;cx.beginPath();cx.ellipse(0,0,15*sc,5.5*sc,0,0,6.29);cx.fill();cx.stroke();
+      for(let k=0;k<4;k++){cx.beginPath();cx.ellipse(19*sc+k*1.5*sc,(k-1.5)*3.4*sc,2.6*sc,1.4*sc,0,0,6.29);cx.fill()}
+      cx.fillStyle='rgba(200,215,200,.4)';cx.beginPath();cx.ellipse(-4*sc,-1.5*sc,7*sc,1.6*sc,0,0,6.29);cx.fill();cx.restore()}
+    cx.globalAlpha=1}}
+}
+/* Hallucination: someone standing at the end of the hall. Only you can see it. */
+function ghost(t){
+  const s=meS();if(s<2||reduced){G.gh=null;return}
+  if(!G.gh&&t>G.ghNext){G.gh={t,x:385+rnd()*30};G.ghNext=t+(s===3?5:9)+rnd()*8}
+  if(!G.gh)return;const u=(t-G.gh.t)/1.8;if(u>1){G.gh=null;return}
+  figure(G.gh.x,s===3?330:262,s===3?1.7:1,Math.sin(Math.PI*u)*(.6+.4*(Math.sin(t*31)>-.6)));
+}
+function figure(fx,fy,k,a){
+  cx.save();cx.globalAlpha=a;cx.translate(fx,fy);cx.scale(k,k);
+  shape([[-8,-62],[8,-62],[11,-30],[6,0],[-6,0],[-11,-30]],{fill:'#040302',lw:2,seed:700});
+  shape([[-9,-58],[-15,-14]],{closed:false,lw:4,stroke:'#040302',seed:701});shape([[9,-58],[15,-14]],{closed:false,lw:4,stroke:'#040302',seed:702});
+  shape(ell(0,-72,7,9.5,12),{fill:'#040302',lw:2,smooth:true,seed:703});
+  cx.fillStyle='rgba(255,236,200,.85)';cx.fillRect(-3.4,-74,1.8,1.4);cx.fillRect(1.8,-74,1.8,1.4);
+  cx.restore();
+}
+/* Hallucination: for a blink, a healthy face looks like the late stage. */
+function falseFace(p,t){
+  const s=meS();if(s<2||reduced||p.inf===3)return p;
+  if(t>G.ffNext&&t>G.ff){G.ff=t+.16+rnd()*.12;G.ffNext=t+(s===3?3:7)+rnd()*7}
+  return t<G.ff?Object.assign({},p,{inf:3}):p;
+}
+
+/* ---------- door-gap room view ---------- */
+function hairFront(v,rx,ry){
+  const o={fill:v.hair,lw:4,smooth:true,seed:60};
+  const arc=(sx,sy,a0,a1,n,f)=>{const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,k=f?f(a):1;p.push([Math.cos(a)*rx*sx*k,-ry*.08+Math.sin(a)*ry*sy*k])}return p};
+  const PI=Math.PI;
+  if(v.hs==='short')shape([...arc(1.08,1.02,PI*.97,PI*2.03,14),[rx*.95,-ry*.3],[rx*.55,-ry*.52],[rx*.2,-ry*.42],[-rx*.2,-ry*.56],[-rx*.6,-ry*.46],[-rx*.95,-ry*.26]],o);
+  if(v.hs==='curly')shape([...arc(1.12,1.06,PI*.95,PI*2.05,30,a=>1+.07*Math.sin(a*12)),[rx*.9,-ry*.36],[0,-ry*.5],[-rx*.9,-ry*.36]],o);
+  if(v.hs==='bun'){shape(ell(0,-ry*1.05,24,19,14),{...o,seed:61});shape([...arc(1.05,1,PI*.97,PI*2.03,14),[rx*.8,-ry*.42],[0,-ry*.64],[-rx*.8,-ry*.42]],o)}
+  if(v.hs==='long')shape([[-rx*1.04,ry*.6],...arc(1.08,1.04,PI*.98,PI*2.02,14),[rx*1.04,ry*.6],[rx*.84,ry*.12],[rx*.62,-ry*.44],[0,-ry*.68],[-rx*.62,-ry*.44],[-rx*.84,ry*.12]],o);
+  if(v.hs==='fringe')shape([[-rx*1.04,ry*.5],...arc(1.08,1.04,PI*.98,PI*2.02,14),[rx*1.04,ry*.5],[rx*.86,-ry*.02],[rx*.7,-ry*.3],[rx*.2,-ry*.24],[-rx*.3,-ry*.3],[-rx*.7,-ry*.3],[-rx*.86,-ry*.02]],o);
+  if(v.hs==='bald'){[-1,1].forEach(d=>shape([[d*rx*.97,-ry*.34],[d*rx*1.08,-ry*.08],[d*rx*1.02,ry*.16],[d*rx*.86,-ry*.02],[d*rx*.82,-ry*.3]],{...o,seed:62+d}));
+    shape([[-rx*.3,-ry*.9],[0,-ry*1.04],[rx*.25,-ry*.92]],{closed:false,lw:2,stroke:v.hair,smooth:true,seed:65})}
+}
+function puppet(p,t,dt){
+  const s=p.inf,v={...info(p.id).v,skin:skinOf(p)};
+  /* --- update --- */
+  if(s<3&&t>A.bn){A.bt=t;A.bn=t+[2,5,8,99][s]+rnd()*[3,4,6,0][s]}
+  const bk=Math.max(0,1-Math.abs(t-A.bt-.07)/.07);
+  if(t>A.ln){const talking=t<A.tu;let x,y;
+    if(s>=2&&rnd()<.6){x=0;y=.05;A.ln=t+2.5+rnd()*3}
+    else if(!s&&((p.sec&&!p.conf)||(p.pr||0)>=60)&&rnd()<.6){x=(rnd()<.5?-1:1)*(.7+rnd()*.3);y=.25+rnd()*.45;A.ln=t+.7+rnd()*1.4}
+    else if(A.mouse&&t-A.mouse.at<2&&rnd()<.45){x=clamp((A.mouse.x-405)/200,-1,1);y=clamp((A.mouse.y-200)/160,-1,1);A.ln=t+.5+rnd()}
+    else if(talking){x=(rnd()-.5)*.4;y=(rnd()-.5)*.3;A.ln=t+.6+rnd()*1.2}
+    else{x=(rnd()*2-1)*.9;y=(rnd()*2-1)*.6;A.ln=t+(s?1.4:.35)+rnd()*(s?2.4:1.6)}
+    A.lt=[x,y]}
+  const k=Math.min(1,dt*16),k2=Math.min(1,dt*(s>=2?1.5:16));
+  A.l[0]+=(A.lt[0]-A.l[0])*k;A.l[1]+=(A.lt[1]-A.l[1])*k;A.l2[0]+=(A.lt[0]-A.l2[0])*k2;A.l2[1]+=(A.lt[1]-A.l2[1])*k2;
+  A.pr+=((t<A.fe?A.fp:3.6)-A.pr)*Math.min(1,dt*(A.fp>4?2:7));
+  if(s===3&&t>A.tn){A.tw=t;A.tn=t+1.4+rnd()*3;A.td=rnd()<.5?-1:1}
+  /* --- draw --- */
+  const br=reduced?0:Math.sin(t*1.8),hx=405,hy=214+br*2.2,rx=v.hw,ry=v.hh,ty=214+ry+16+br*1.5,sw=rx*1.95;
+  const tilt=(reduced?0:Math.sin(t*.55)*.035)+(s===3&&t-A.tw<.14?A.td*.17:0);
+  const headT=()=>{cx.translate(hx,hy+ry*.8);cx.rotate(tilt);cx.translate(0,-ry*.8)};
+  if(v.hs==='long'||v.hs==='fringe'){cx.save();headT();shape([[-rx*1.1,-ry*.3],[-rx*1.28,ry*.6],[-rx*1.32,ry*1.55],[rx*1.32,ry*1.55],[rx*1.28,ry*.6],[rx*1.1,-ry*.3],[0,-ry*1.08]],{fill:mix(v.hair,.15),lw:4,smooth:true,seed:58});cx.restore()}
+  const torso=[[hx-sw,560],[hx-sw+4,ty+44],[hx-sw*.55,ty+6],[hx-18,ty-2],[hx+18,ty-2],[hx+sw*.55,ty+6],[hx+sw-4,ty+44],[hx+sw,560]];
+  shape(torso,{fill:v.shirt,stroke:null,smooth:true,sub:30,seed:21});
+  shape([[hx+24,ty],[hx+sw*.55,ty+6],[hx+sw-4,ty+44],[hx+sw,560],[hx+40,560]],{fill:mix(v.shirt,.32),stroke:null,smooth:true,seed:22});
+  cx.globalAlpha=.28;for(let i=0;i<12;i++){const x=hx+34+i*9;shape([[x,ty+10],[x+30,560]],{closed:false,lw:1.4,sub:40,amp:1.5,seed:330+i})}cx.globalAlpha=1;
+  shape(torso,{lw:4,smooth:true,sub:30,seed:21});
+  shape([[hx-24,ty+2],[hx,ty+34],[hx+24,ty+2]],{closed:false,lw:3,smooth:true,seed:23});
+  shape([[hx-13,hy+ry*.55],[hx+13,hy+ry*.55],[hx+15,ty+8],[hx-15,ty+8]],{fill:v.skin,lw:3.5,seed:24});
+  shape([[hx+3,hy+ry*.6],[hx+13,hy+ry*.6],[hx+15,ty+8],[hx+5,ty+8]],{fill:mix(v.skin,.3),stroke:null,seed:25});
+  if(s===3)[[-7,-2,4],[5,9,-3],[-1,-10,6]].forEach((a,i)=>shape([[hx+a[0],hy+ry*.62],[hx+a[0]+a[2],(hy+ry*.62+ty)/2],[hx+a[1],ty+6]],{closed:false,lw:1.8,stroke:'#4a1834',smooth:true,seed:26+i}));
+  cx.save();headT();
+  const hp=ell(0,0,rx,ry,32).map(([x,y])=>[y>0?x*(1-(1-v.jaw)*Math.pow(y/ry,1.6)):x,y]);
+  [-1,1].forEach(d=>shape(ell(d*rx*.97,4,9,15,12),{fill:d>0?mix(v.skin,.22):v.skin,lw:3,smooth:true,seed:30+d}));
+  shape(hp,{fill:v.skin,stroke:null,smooth:true,seed:33});
+  cx.save();clipTo(hp,{smooth:true,seed:33});
+  shape([[rx*.2,-ry*1.3],[rx*1.4,-ry*1.3],[rx*1.4,ry*1.4],[rx*.06,ry*1.4]],{fill:mix(v.skin,.28),stroke:null,sub:24,amp:2.5,seed:34});
+  cx.globalAlpha=.3;for(let i=0;i<14;i++){const x=rx*.28+i*7;shape([[x,-ry*.9],[x+16,ry*1.1]],{closed:false,lw:1.3,sub:30,amp:1.5,seed:300+i})}cx.globalAlpha=1;
+  [-1,1].forEach((d,i)=>shape([[d*rx*.37-11,-ry*.06+11],[d*rx*.37,-ry*.06+16],[d*rx*.37+11,-ry*.06+11]],{closed:false,lw:2.5,stroke:mix(v.skin,.45),smooth:true,seed:320+i}));
+  if(s>=2){cx.globalAlpha=.75;[[rx*.5,-ry*.5,rx*.8,-ry*.7,rx*.75,-ry*.35],[rx*.5,-ry*.5,rx*.3,-ry*.8,rx*.15,-ry*.6]].forEach((a,i)=>shape([[a[0],a[1]],[a[2],a[3]],[a[4],a[5]]],{closed:false,lw:1.8,stroke:'#5a2442',smooth:true,seed:35+i}));cx.globalAlpha=1}
+  if(s===3){const pl=1+.06*Math.sin(t*3);shape(ell(rx*.45,ry*.32,rx*.36*pl,ry*.22*pl,16),{fill:'rgba(112,38,70,.6)',stroke:null,smooth:true,amp:2,seed:37});
+    for(let i=0;i<5;i++){const a=i*1.25;shape([[rx*.45,ry*.32],[rx*.45+Math.cos(a)*rx*.32,ry*.32+Math.sin(a)*ry*.2],[rx*.45+Math.cos(a+.3)*rx*.55,ry*.32+Math.sin(a+.3)*ry*.36]],{closed:false,lw:1.8,stroke:'#4a1834',smooth:true,seed:38+i})}}
+  if(v.stubble){cx.fillStyle='rgba(30,20,10,.45)';for(let i=0;i<40;i++){const x=N(i*3.3)*rx*.75,y=ry*(.3+Math.abs(N(i*5.1))*.55);if(Math.abs(x)<rx*(1-(1-v.jaw)*Math.pow(y/ry,1.6))*.9)cx.fillRect(x,y,1.6,1.6)}}
+  cx.restore();
+  shape(hp,{lw:4,smooth:true,seed:33});
+  if(v.beard){shape([[-rx*.92,ry*.05],[-rx*.85,ry*.6],[-rx*.4,ry*1.02],[0,ry*1.1],[rx*.4,ry*1.02],[rx*.85,ry*.6],[rx*.92,ry*.05],[rx*.55,ry*.42],[0,ry*.72],[-rx*.55,ry*.42]],{fill:v.hair,lw:3.5,smooth:true,seed:40})}
+  [-1,1].forEach((d,idx)=>{
+    let ex=d*rx*.37,ey=-ry*.06,erx=12.5*v.eye,ery=9.5*v.eye;
+    if(s===3&&idx){erx*=1.28;ery*=1.25;ey+=7}
+    if(s>=2)shape(ell(ex,ey+1,erx+8,ery+9,16),{fill:mix(v.skin,s===3?.45:.2),stroke:null,smooth:true,amp:1,seed:70+idx});
+    const Lk=idx&&s>=2?A.l2:A.l,ep=ell(ex,ey,erx,ery,18);
+    shape(ep,{fill:'#ebe2c4',stroke:null,smooth:true,seed:41+idx,amp:.6});
+    cx.save();clipTo(ep,{smooth:true,seed:41+idx,amp:.6});
+    const px=ex+Lk[0]*(erx-5),py=ey+Lk[1]*(ery-4.5),pr=s===3?Math.max(A.pr,6):A.pr;
+    cx.fillStyle=v.iris;cx.beginPath();cx.arc(px,py,Math.max(pr+2.6,5.6),0,6.29);cx.fill();
+    cx.fillStyle='#050403';cx.beginPath();cx.arc(px,py,pr,0,6.29);cx.fill();
+    cx.fillStyle='rgba(255,255,240,.85)';cx.beginPath();cx.arc(px-1.6,py-1.8,1.3,0,6.29);cx.fill();
+    const lid=Math.max(v.lid,bk),ly=ey-ery-3+(ery*2+6)*lid;
+    if(lid>0){cx.fillStyle=mix(v.skin,.14);cx.fillRect(ex-erx-4,ey-ery-4,erx*2+8,ly-(ey-ery-4));shape([[ex-erx-2,ly],[ex+erx+2,ly]],{closed:false,lw:2.5,seed:43+idx,amp:.4})}
+    cx.restore();
+    shape(ep,{lw:3,smooth:true,seed:41+idx,amp:.6});
+    const up=t<A.tu?-3:0,inner=s?0:-4;
+    shape([[ex-d*erx*1.1,ey-ery-9+up],[ex+d*erx*1.1,ey-ery-9+up+inner]],{closed:false,lw:5,stroke:mix(v.hair,.35),seed:45+idx});
+    if(v.glasses){shape(ell(ex,ey,erx+6,ery+7,16),{lw:2.5,smooth:true,seed:47+idx,amp:.5})}
+  });
+  if(v.glasses)shape([[-rx*.37+18.5,-ry*.06],[rx*.37-18.5,-ry*.06]],{closed:false,lw:2.5,seed:49});
+  shape([[-1,-ry*.02],[-8,ry*.28],[3,ry*.33]],{closed:false,lw:3,smooth:true,seed:50});
+  const my=ry*.56,mw=v.mouth*(s===3?1.7:1);
+  if(t<A.tu&&!A.lunge){const o=3+6*Math.abs(Math.sin(t*13))*(.6+.4*Math.sin(t*3.1));shape(ell(0,my,mw*.55,o,14),{fill:'#2a1210',lw:3,smooth:true,seed:52})}
+  else if(s===3||A.lunge){shape([[-mw,my-5],[-mw*.5,my+8],[0,my+12],[mw*.5,my+8],[mw,my-5],[mw*.5,my+2],[0,my+3],[-mw*.5,my+2]],{fill:'#24100e',lw:3,smooth:true,seed:53});for(let i=-6;i<=6;i++){const x=i*mw*.12,a=Math.abs(i);shape([[x,my-1+a*.5],[x,my+8-a*.6]],{closed:false,lw:2.4,stroke:'#d8cfb0',seed:80+i,amp:.3})}}
+  else{const c=s?2.5:-2;shape([[-mw,my+(s?-1:1)],[0,my+c],[mw,my+(s?-1:1)]],{closed:false,lw:3.5,smooth:true,seed:55})}
+  if(v.beard)shape([[-mw*1.1,my-6],[0,my-11],[mw*1.1,my-6],[mw*.6,my-2],[0,my-5],[-mw*.6,my-2]],{fill:v.hair,lw:3,smooth:true,seed:56});
+  hairFront(v,rx,ry);
+  cx.restore();
+  return br;
+}
+function drawRoom(p,t,dt){
+  fit(true);
+  if(A.view){A.view==='hands'?drawHands(p,t):A.view==='obj'?drawObj(p,t):drawEyes(p,t,dt);return}
+  const L=flick(t),v=info(p.id).v;
+  cx.fillStyle='#8c7030';cx.fillRect(-800,-800,2400,2100);
+  shape([[-400,330],[1200,330],[1200,900],[-400,900]],{fill:'#4f4c26',sub:60,seed:200});
+  shape([[-400,330],[1200,330]],{closed:false,lw:4,sub:50,seed:201});
+  [[120,140,40,60],[760,420,40,30],[160,430,30,20]].forEach(([x,y,a,b],i)=>shape(ell(x,y,a,b,14),{fill:'rgba(40,28,8,.35)',stroke:null,smooth:true,amp:3,seed:202+i}));
+  shape([[252,34],[556,34],[556,540],[252,540]],{fill:'#1e190f',stroke:null,seed:210});
+  cx.save();clipTo([[252,34],[556,34],[556,540],[252,540]],{seed:210});
+  cx.globalAlpha=.18;for(let x=262;x<556;x+=26)shape([[x,34],[x,540]],{closed:false,lw:2,stroke:'#6e5a2c',sub:50,seed:211+x});cx.globalAlpha=1;
+  const fq=[[278,112],[322,106],[326,160],[282,166]];shape(fq,{fill:'#3a2c18',lw:3,seed:220});shape([bl(fq,.15,.15),bl(fq,.85,.15),bl(fq,.85,.85),bl(fq,.15,.85)],{fill:'#6b6247',lw:2,seed:221});
+  const a=reduced?0:Math.sin(t*1.15)*.13,bx=330+Math.sin(a)*64,by=34+Math.cos(a)*64;
+  shape([[330,34],[bx,by]],{closed:false,lw:2,seed:222,amp:.5});
+  shape(ell(bx,by+9,8,11,12),{fill:st.hour>=HOURS?'#ff5a4a':'#fff1b8',lw:2,smooth:true,seed:223,amp:.5});
+  cx.save();
+  const sk=A.scare?t-A.scare-.28:-1;if(sk>=0&&!A.lunge)A.lunge=t-.35;
+  if(sk>=0){const e=clamp(sk/.1,0,1),sc=1+1.55*e,sh=(reduced?2:18)*Math.max(.2,1-sk/1.3);cx.translate(405+Math.sin(t*93)*sh,215+Math.cos(t*71)*sh);cx.scale(sc,sc);cx.translate(-405,-215)}
+  else if(A.lunge){const k=clamp((t-A.lunge)/.35,0,1),sc=1+k*1.1;cx.translate(405+Math.sin(t*80)*6*k,230);cx.scale(sc,sc);cx.translate(-405,-230)}
+  const br=puppet(sk>=0?Object.assign({},p,{inf:3}):falseFace(p,t),t,dt);
+  cx.restore();
+  cx.restore();
+  shape([[556,36],[730,0],[730,560],[556,528]],{fill:'#5a3a22',lw:4,sub:40,seed:230});
+  shape([[575,70],[712,46],[712,250],[575,262]],{fill:'#64432a',lw:2.5,seed:231});
+  shape([[575,300],[712,296],[712,500],[575,490]],{fill:'#64432a',lw:2.5,seed:232});
+  shape([[544,40],[556,36],[556,528],[544,524]],{fill:'#3a2616',lw:3,seed:233});
+  const hand=skinOf(p),liar=p.sec&&!p.conf,tap=(!p.inf&&!reduced)?Math.max(0,Math.sin(t*(liar?10:6)))*(liar||Math.sin(t*.7)>.3?1:0):0;
+  for(let i=0;i<4;i++){const y=256+i*15+br*1.5,len=A.hand?24:15,dx=i===1?-tap*5:0;
+    shape(ell(546+len*.45+dx,y,len,6.5,14),{fill:i%2?hand:mix(hand,.08),lw:2.8,smooth:true,seed:240+i});
+    if(A.hand){shape([[546+len*.3+dx,y-6],[546+len*.42+dx,y+6]],{closed:false,lw:1.6,seed:244+i});shape([[546+len*.8+dx,y-6],[546+len*.9+dx,y+6]],{closed:false,lw:1.6,seed:248+i})}}
+  const sag=26+(reduced?0:Math.sin(t*1.2)*2.5);
+  if(!A.open)for(let i=0;i<17;i++){const u=i/16,x=548+(262-548)*u,y=304+(298-304)*u+sag*4*u*(1-u),ang=Math.atan2((298-304)+sag*4*(1-2*u),262-548);
+    cx.save();cx.translate(x,y);cx.rotate(ang);shape(ell(0,0,10,i%2?2.2:5.5,12),{lw:3,stroke:'#8d8a74',smooth:true,seed:250+i,amp:.4});cx.restore()}
+  shape([[222,20],[252,26],[252,540],[222,540]],{fill:'#4a3220',lw:3.5,seed:260});
+  shape([[200,4],[760,4],[760,34],[200,34]],{fill:'#4a3220',lw:3.5,sub:60,seed:261});
+  cx.globalCompositeOperation='lighter';
+  glow(bx,by+9,170,st.hour>=HOURS?'rgba(255,60,40,A)':'rgba(255,214,130,A)',.38*L);
+  if(t-A.fl<.7)glow(405,200,260,'rgba(255,250,230,A)',.55*(1-(t-A.fl)/.7));
+  cx.globalCompositeOperation='source-over';
+  darkness(bx+40,by+120,90,470,.84);
+  if(L<.9){cx.fillStyle=`rgba(4,3,1,${(1-L)*.65})`;cx.fillRect(-800,-800,2400,2100)}
+  if(A.lunge){cx.fillStyle=`rgba(150,10,20,${.5*clamp((t-A.lunge)/.35,0,1)})`;cx.fillRect(-800,-800,2400,2100)}
+  if(A.scare){if(sk<0){cx.fillStyle='#030201';cx.fillRect(-800,-800,2400,2100);const o=clamp((t-A.scare)/.2,0,1);cx.fillStyle=`rgba(255,236,200,${o})`;cx.fillRect(394,176,4,2.5);cx.fillRect(414,176,4,2.5)}
+    else if(sk<.09){cx.fillStyle='rgba(255,248,236,.8)';cx.fillRect(-800,-800,2400,2100)}}
+}
+/* ---------- close-ups: hands and eyes under your flashlight ---------- */
+function beamPos(t){return A.mouse&&t-A.mouse.at<3?[A.mouse.x,A.mouse.y]:[400+Math.sin(t*.7)*180,240+Math.sin(t*1.2)*70]}
+function closeFx(t,bx,by){
+  cx.globalCompositeOperation='lighter';glow(bx,by,200,'rgba(255,245,215,A)',.2);cx.globalCompositeOperation='source-over';
+  darkness(bx,by,70,430,.9);
+  const L=flick(t);if(L<.9){cx.fillStyle=`rgba(4,3,1,${(1-L)*.4})`;cx.fillRect(-800,-800,2400,2100)}
+  const f=1-(t-A.vt)/.3;if(f>0){cx.fillStyle=`rgba(0,0,0,${f})`;cx.fillRect(-800,-800,2400,2100)}
+}
+/* The bite on your forearm, with lines creeping out from it as you get worse. */
+function biteMark(x,y,s,sc){
+  cx.globalAlpha=.85;
+  for(let k=0;k<6&&s;k++){const a=k*1.05+.3,L=(10+s*16)*sc;shape([[x,y],[x+Math.cos(a)*L*.5,y+Math.sin(a)*L*.4],[x+Math.cos(a+.25)*L,y+Math.sin(a+.25)*L*.75]],{closed:false,lw:1.6,stroke:s>=2?'#4a1834':'#b8323a',smooth:true,seed:720+k})}
+  cx.fillStyle=s>=2?'#3a1028':'#6a1a1e';
+  for(let k=0;k<10;k++){const a=k/10*6.283;cx.beginPath();cx.ellipse(x+Math.cos(a)*15*sc,y+Math.sin(a)*9*sc,2.4*sc,1.6*sc,a,0,6.29);cx.fill()}
+  cx.globalAlpha=1;
+}
+/* Your own hand holding the flashlight, at the edge of every close-up. */
+function drawMyHand(t,bx,by){
+  const s=meS(),sk=mix(skinOf({id:'me',inf:s}),.28),px=Math.min(735,(CW-view.ox)/view.s-70),py=Math.min(470,(CH-BARH-view.oy)/view.s-25);
+  const sh=s===1&&!reduced?[N(Math.floor(t*30))*2.2,N(Math.floor(t*30)+5)*2.2]:[0,0];
+  cx.save();cx.translate(px+sh[0],py+sh[1]);cx.rotate(clamp(Math.atan2(by-py,bx-px),-2.9,-1.6));
+  shape([[-60,-34],[-340,-50],[-340,50],[-60,34]],{fill:mix(ME.v.shirt,.3),lw:4,sub:40,seed:730});
+  shape([[-72,-26],[10,-24],[10,24],[-72,26]],{fill:sk,lw:3.5,seed:731});
+  if(st.bite)biteMark(-38,2,s,.8);
+  shape([[0,-13],[96,-13],[96,13],[0,13]],{fill:'#26241f',lw:3,seed:732});
+  shape([[96,-19],[120,-22],[120,22],[96,19]],{fill:'#3a3832',lw:3,seed:733});
+  shape([[121,-18],[121,18]],{closed:false,lw:3,stroke:'#fff1c0',seed:734});
+  shape(ell(32,4,32,25,16),{fill:sk,lw:3.5,smooth:true,seed:735});
+  for(let k=0;k<4;k++)shape([[14+k*11,-18],[19+k*11,-22],[24+k*11,-18]],{closed:false,lw:1.8,smooth:true,seed:736+k});
+  if(s===3)shape(ell(47,-25,6,8,10),{fill:mix(sk,.2),lw:2.5,smooth:true,seed:740});
+  shape(ell(42,-16,18,8,12),{fill:mix(sk,.06),lw:3,smooth:true,seed:741});
+  cx.restore();
+}
+function drawSelf(t){fit(true);drawHands({id:'me',inf:meS()},t)}
+/* ---------- object close-ups ---------- */
+function txt(s,x,y,px,col,rot,al){cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.font=`${px}px "Special Elite", monospace`;cx.fillStyle=col||INK;cx.textAlign=al||'center';cx.textBaseline='middle';cx.fillText(s,0,0);cx.restore()}
+function drawObj(p,t){
+  const [id,v]=A.kind.split(':'),[bx,by]=beamPos(t),R=reduced?0:1,I=info(id),TA=I.a[0],TB=I.b[0];
+  cx.fillStyle='#16110a';cx.fillRect(-800,-800,2400,2100);
+  cx.globalAlpha=.3;for(let k=-2;k<20;k++)shape([[-200,k*36],[1000,k*36+20]],{closed:false,lw:2,stroke:'#3a2a16',sub:60,seed:900+k});cx.globalAlpha=1;
+  if(id==='marta'){
+    cx.save();cx.translate(400,236);cx.rotate(-.05);
+    shape([[-160,-120],[160,-120],[160,120],[-160,120]],{fill:'#3e2c18',lw:4,seed:910});
+    if(v==='s3'){shape([[-136,-96],[136,-96],[136,96],[-136,96]],{fill:'#0f0b07',lw:2.5,seed:911})}
+    else{shape([[-136,-96],[136,-96],[136,96],[-136,96]],{fill:'#cfc5a2',lw:2.5,seed:911});
+      shape([[-124,-84],[124,-84],[124,6],[-124,6]],{fill:'#b2ad94',stroke:null,seed:912});shape([[-124,6],[124,6],[124,84],[-124,84]],{fill:'#6f7e7a',stroke:null,seed:913});
+      shape([[-100,16],[30,16],[18,42],[-88,42]],{fill:'#2e2c26',lw:2,seed:914});shape([[-70,-6],[-12,-6],[-12,16],[-70,16]],{fill:'#4a463c',lw:2,seed:915});shape([[-34,-26],[-22,-26],[-22,-6],[-34,-6]],{fill:'#2e2c26',lw:2,seed:916});
+      [[64,-16,'#4b3a2a'],[92,-12,'#5a3a40']].forEach(([x,y,c],i)=>{shape([[x-11,y+14],[x+11,y+14],[x+13,y+70],[x-13,y+70]],{fill:c,lw:2,seed:917+i});shape(ell(x,y,11,13,12),{fill:v==='odd'?'#cfc5a2':'#b98a68',lw:2,smooth:true,seed:919+i});
+        if(v==='ok'){cx.fillStyle=INK;cx.fillRect(x-5,y-3,2.5,2.5);cx.fillRect(x+3,y-3,2.5,2.5)}});}
+    shape([[-140,-70],[-60,10],[-80,60]],{closed:false,lw:1.6,stroke:'rgba(230,230,220,.55)',seed:921});
+    cx.restore();
+    txt(`On the back: ${TA[0]}. & M. — ${TB} ferry, 1971`,400,92,15,'#d8cfa8',-.02);
+  }
+  if(id==='theo'){
+    if(v==='ok'){const bl=(t%4.2)<.15?.1:1;
+      shape([[330,170],[300,70],[370,140]],{fill:'#6e6e68',lw:3.5,seed:930});shape([[470,170],[500,70],[430,140]],{fill:'#6e6e68',lw:3.5,seed:931});
+      shape(ell(400,230,110,92,24),{fill:'#7a7a72',lw:4,smooth:true,seed:932});
+      [-1,1].forEach((d,i)=>{shape(ell(400+d*42,210,22,17*bl,14),{fill:'#c9d36a',lw:2.5,smooth:true,seed:933+i});cx.fillStyle=INK;cx.beginPath();cx.ellipse(400+d*42+(bx-400)/60,210,4,14*bl,0,0,6.29);cx.fill()});
+      shape([[392,246],[408,246],[400,256]],{fill:'#d98a8a',lw:2,seed:936});
+      for(let k=0;k<3;k++){shape([[372,256+k*7],[300,248+k*12]],{closed:false,lw:1.4,seed:937+k});shape([[428,256+k*7],[500,248+k*12]],{closed:false,lw:1.4,seed:940+k})}
+      shape([[320,300],[480,300],[476,316],[324,316]],{fill:'#8a2a2a',lw:2.5,seed:943});shape(ell(400,336,22,20,14),{fill:'#c9a640',lw:2.5,smooth:true,seed:944});txt(TA.toUpperCase(),400,336,TA.length>6?7:9,INK);}
+    else if(v==='odd'){shape([[-200,40],[1000,40],[1000,130],[-200,130]],{fill:'#2a1c10',lw:4,seed:945});shape([[-200,130],[1000,130],[1000,600],[-200,600]],{fill:'#080604',stroke:null,seed:946});
+      const sx=Math.sin(t*.7)*6*R,on=(t%5)>.2;if(on)[-1,1].forEach(d=>{cx.fillStyle='rgba(210,220,110,.9)';cx.beginPath();cx.ellipse(560+d*16+sx,300,6,4,0,0,6.29);cx.fill()});}
+    else{shape(ell(400,280,120,40,20),{fill:'#5a5048',lw:4,smooth:true,seed:947});shape(ell(400,272,96,26,18),{fill:'#2a241c',lw:2.5,smooth:true,seed:948});shape(ell(400,272,70,16,16),{lw:2,stroke:'#6a5a3a',smooth:true,seed:949});
+      for(let k=0;k<5;k++){const a=t*(1.3+k*.2)+k;cx.fillStyle=INK;cx.fillRect(400+Math.cos(a)*(60+k*12),200+Math.sin(a*1.7)*30,3,2)}}
+  }
+  if(id==='ruth'){
+    shape([[220,70],[580,70],[580,170],[220,170]],{fill:'#e4dcc0',lw:3,seed:950});txt(TA,400,92,18,INK);
+    cx.globalAlpha=.6;for(let k=0;k<4;k++)shape([[240,114+k*13],[560,114+k*13]],{closed:false,lw:1.2,seed:951+k});cx.globalAlpha=1;
+    shape([[110,180],[690,180],[690,400],[110,400]],{fill:'#1a120a',lw:4,seed:956});
+    const seq=v==='odd'?[5,6,7]:[3,5,7,8,10,8,7,5,6,4],cur=v==='s3'?-1:seq[Math.floor(t*(v==='odd'?3.2:4.5))%seq.length];
+    for(let k=0;k<14;k++){const x=120+k*40,down=k===cur||(v==='s3'&&k>=3&&k<=10);shape([[x,196],[x+38,196],[x+38,down?396:388],[x,down?396:388]],{fill:down?'#cfc6aa':'#ece5cc',lw:2.5,seed:960+k})}
+    [0,1,3,4,5,7,8,10,11,12].forEach((k,i)=>shape([[146+k*40,196],[170+k*40,196],[170+k*40,310],[146+k*40,310]],{fill:'#120c08',lw:2,seed:975+i}));
+    const sk=skinOf(p);if(v==='s3'){shape(ell(290,300,90,34,18),{fill:sk,lw:3.5,smooth:true,seed:986});shape(ell(510,300,90,34,18),{fill:sk,lw:3.5,smooth:true,seed:987})}
+    else if(cur>=0){const hx=120+cur*40+19;
+      shape([[hx+12,420],[hx+12,560]],{closed:false,lw:50,stroke:INK,seed:995});shape([[hx+12,418],[hx+12,560]],{closed:false,lw:43,stroke:sk,seed:995});
+      [-1,0,1,2].forEach((f,i)=>digit([[hx+f*26,392],[hx+f*26,f?336:318]],16,sk,988+i));
+      digit([[hx-56,404],[hx-44,372]],17,sk,993);
+      shape(ell(hx+12,404,66,30,18),{fill:sk,lw:3.5,smooth:true,seed:994})}
+  }
+  if(id==='danny'){
+    shape([[230,160],[570,160],[590,400],[210,400]],{fill:'#a07c4a',lw:4,seed:1000});
+    if(v==='odd'){shape([[230,160],[570,160],[540,110],[260,110]],{fill:'#b08a56',lw:3.5,seed:1001});shape([[392,110],[408,110],[414,160],[386,160]],{fill:'rgba(220,210,170,.75)',lw:1.5,seed:1002})}
+    else{shape([[230,160],[180,90],[300,96],[330,160]],{fill:'#b08a56',lw:3.5,seed:1003});shape([[570,160],[620,90],[500,96],[470,160]],{fill:'#b08a56',lw:3.5,seed:1004});
+      if(v==='ok')[[330,170],[400,176],[468,168]].forEach(([x,y],i)=>shape(ell(x,y,54,14,16),{fill:'#e8d6a0',lw:2.5,smooth:true,seed:1005+i}));
+      else{[[330,172],[410,178],[470,170]].forEach(([x,y],i)=>shape(ell(x,y,46,18,14),{fill:'#7d7c6a',lw:2.5,smooth:true,amp:3,seed:1008+i}));cx.fillStyle='rgba(120,150,90,.8)';for(let k=0;k<16;k++){cx.beginPath();cx.arc(300+N(k*3.1)*150+150,172+N(k*1.7)*14,3,0,6.29);cx.fill()}}}
+    shape([[290,250],[510,250],[512,320],[288,320]],{fill:'#e9e2c8',lw:2.5,seed:1012});txt(`FROM MOM — ${TA.toUpperCase()}`,400,286,TA.length>6?17:20,'#1e2a6a',-.03);
+  }
+  if(id==='gus'){
+    shape([[150,70],[650,70],[660,410],[140,410]],{fill:'#d6c99c',lw:4,seed:1020});shape([[400,70],[400,410]],{closed:false,lw:3,seed:1021});
+    cx.globalAlpha=.35;for(let k=0;k<13;k++)shape([[160,112+k*22],[640,112+k*22]],{closed:false,lw:1,stroke:'#5a6a8a',seed:1022+k});cx.globalAlpha=1;
+    txt(`${TA.toUpperCase()} — SINCE ${TB}`,275,92,15,'#3a2a18');
+    for(let k=0;k<12;k++)txt(`Dec ${k+1} — ${11+((k*7)%4)} psi — ok`,170,124+k*22,13,'#2a2a44',0,'left');
+    if(v==='ok')for(let k=0;k<8;k++)txt(`Dec ${k+13} — ${12+(k%3)} psi — ok`,420,124+k*22,13,'#2a2a44',0,'left');
+    else if(v==='odd')for(let k=0;k<9;k++)txt('All fine.',430+k*6,124+k*30,13+k*2.4,'#2a2a44',.03*k,'left');
+    else{shape([[420,130],[470,200],[520,150],[560,260],[600,220],[640,380]],{closed:false,lw:3,stroke:'#2a2a44',seed:1040});shape([[600,300],[630,330],[612,370],[650,400]],{closed:false,lw:2,stroke:'#16110a',seed:1041})}
+  }
+  if(id==='noor'){
+    shape([[210,60],[590,60],[600,410],[200,410]],{fill:'#e8e0c6',lw:4,seed:1050});
+    cx.strokeStyle='rgba(30,30,40,.7)';
+    if(v==='ok'){[[220,80,380,240],[580,80,420,240],[220,300,380,240],[580,300,420,240]].forEach(([a,b,c,d],i)=>shape([[a,b],[c,d]],{closed:false,lw:1.4,stroke:'rgba(30,30,40,.7)',seed:1051+i}));
+      shape(ell(300,300,16,18,12),{lw:1.8,stroke:'rgba(30,30,40,.8)',smooth:true,seed:1056});shape([[300,318],[300,360],[284,392]],{closed:false,lw:1.8,stroke:'rgba(30,30,40,.8)',seed:1057});shape(ell(330,384,14,14,12),{lw:1.6,stroke:'rgba(30,30,40,.8)',smooth:true,seed:1058});
+      shape([[480,300],[540,300],[540,330],[480,330]],{lw:1.8,stroke:'rgba(30,30,40,.8)',seed:1059});shape([[488,312],[530,318]],{closed:false,lw:2.5,stroke:'rgba(150,40,50,.8)',seed:1060});txt(`${TA} wrist`,510,346,12,'rgba(30,30,40,.8)');txt(`me, ${TB}`,300,404-14,14,'rgba(30,30,40,.9)')}
+    else if(v==='odd'){for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=250+c*110,y=84+r*106;shape([[x,y],[x+70,y],[x+70,y+92],[x,y+92]],{lw:1.6,stroke:'rgba(30,30,40,.75)',seed:1061+r*3+c});txt('707',x+35,y+14,11,'rgba(30,30,40,.8)')}}
+    else{for(let k=0;k<6;k++){const x=280+(k%3)*120,y=150+Math.floor(k/3)*150;shape(ell(x,y,34,44,14),{lw:1.8,stroke:'rgba(30,30,40,.75)',smooth:true,seed:1071+k});cx.fillStyle='rgba(20,20,26,.75)';cx.beginPath();cx.ellipse(x,y-8,30,10,0,0,6.29);cx.fill()}}
+  }
+  if(id==='lev'){
+    if(v==='s3'){const sk=skinOf(p);shape(ell(400,300,70,56,18),{fill:sk,lw:4,smooth:true,seed:1500});[-36,-12,12,36].forEach((dx,i)=>digit([[400+dx,262],[400+dx*1.1,190]],18,sk,1501+i));digit([[340,300],[300,250]],19,sk,1505)}
+    else{cx.save();cx.translate(400,236);if(v==='odd')cx.rotate(Math.PI);
+      shape([[-210,-130],[210,-130],[210,130],[-210,130]],{fill:'#dfe4dc',lw:4,seed:1510});shape([[-210,-130],[210,-130],[210,-86],[-210,-86]],{fill:'#2a4a6a',stroke:null,seed:1511});
+      txt('HACKNEY LICENCE',0,-108,20,'#eef2ea');
+      shape([[-186,-66],[-60,-66],[-60,104],[-186,104]],{fill:'#a9b0a8',lw:2.5,seed:1512});shape(ell(-123,6,40,50,16),{fill:I.v.skin,lw:2.5,smooth:true,seed:1513});
+      shape([[-163,90],[-83,90],[-70,104],[-176,104]],{fill:'#5a4a3a',lw:2,seed:1514});cx.fillStyle=INK;cx.fillRect(-140,0,6,4);cx.fillRect(-112,0,6,4);
+      if(v==='odd'){cx.strokeStyle='rgba(250,250,250,.85)';cx.lineWidth=2;for(let k=0;k<7;k++){cx.beginPath();cx.moveTo(-178,-6+k*2);cx.lineTo(-70,-10+k*3);cx.stroke()}}
+      txt('L. MOROZOV',-30,-40,18,INK,0,'left');txt(`${TA.toUpperCase()} YEARS`,-30,0,17,'#2a4a6a',0,'left');txt('OF SERVICE',-30,30,14,INK,0,'left');
+      shape(ell(140,80,34,34,18),{lw:3,stroke:'rgba(120,30,30,.6)',smooth:true,seed:1515});cx.restore()}
+  }
+  if(id==='priya'){
+    if(v==='s3'){shape([[250,150],[550,150],[550,350],[250,350]],{fill:'#d8cfb6',lw:4,seed:1520});shape([[250,150],[400,250],[550,150]],{closed:false,lw:3,seed:1521});
+      for(let k=0;k<14;k++)shape(ell(300+N(k*2.1)*100+100,280+N(k*3.7)*40,16,8,10),{fill:'#7a7464',lw:1.5,smooth:true,amp:3,seed:1522+k})}
+    else{cx.save();cx.translate(400,236);if(v==='odd')cx.rotate(Math.PI);
+      shape([[-180,-150],[180,-150],[180,150],[-180,150]],{fill:'#f2ead4',lw:4,seed:1540});shape([[-164,-134],[164,-134],[164,134],[-164,134]],{lw:3,stroke:'#c9a640',seed:1541});
+      txt('together with their families',0,-92,13,'#7a6a40');
+      cx.font='italic 40px "Segoe Script","Brush Script MT",cursive';cx.fillStyle='#a8862a';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(TA,0,-40);cx.fillText('& Rohan',0,10);
+      txt(`${TB.toUpperCase()} \u00b7 SAVE THE DATE`,0,76,14,'#7a6a40');cx.restore()}
+  }
+  if(id==='otto'){
+    shape([[400,40],[400,96]],{closed:false,lw:5,stroke:'#b8963a',seed:1550});shape(ell(400,100,14,14,12),{lw:4,stroke:'#b8963a',smooth:true,seed:1551});
+    shape(ell(400,250,150,150,40),{fill:'#c9a648',lw:4,smooth:true,seed:1552});
+    if(v==='s3'){shape(ell(400,250,126,126,36),{fill:'#3a3a32',lw:3,smooth:true,seed:1553});for(let k=0;k<12;k++)shape(ell(400+N(k*1.3)*90,250+N(k*2.9)*90,22,16,10),{fill:'#7d7c6a',lw:1.5,smooth:true,amp:4,seed:1554+k})}
+    else{shape(ell(400,250,126,126,36),{fill:'#f2ecd8',lw:3,smooth:true,seed:1570});
+      for(let k=0;k<12;k++){const a=k/12*6.283-1.571;txt(String(k||12),400+Math.cos(a)*100,250+Math.sin(a)*100,18,INK)}
+      const tm=v==='odd'?3+5/60:(new Date()).getHours()%12+(new Date()).getMinutes()/60,mn=(tm%1)*60,sc=v==='odd'?12:(Date.now()/1000)%60;
+      const hand=(ang,len,w)=>{cx.strokeStyle=INK;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(400,250);cx.lineTo(400+Math.cos(ang)*len,250+Math.sin(ang)*len);cx.stroke()};
+      hand(tm/12*6.283-1.571,56,6);hand(mn/60*6.283-1.571,84,4);cx.strokeStyle='#a02a20';hand(Math.floor(sc)/60*6.283-1.571,96,1.5);
+      txt(`O.B. \u2014 ${TA}, ${TB} yrs`,400,212,11,'#5a4a2a')}
+  }
+  if(id==='jules'){
+    if(v==='s3'){const sk=skinOf(p);shape(ell(400,320,110,70,20),{fill:sk,lw:4,smooth:true,seed:1580});
+      for(let k=0;k<26;k++){const x=400+N(k*1.7)*120,y=290+N(k*3.1)*40;shape(ell(x,y,14,8,10),{fill:['#c8385a','#e07a9a','#9a2a4a','#d8a030'][k%4],lw:1.5,smooth:true,amp:3,seed:1581+k})}}
+    else{shape([[220,70],[580,70],[580,410],[220,410]],{fill:'#6a4a2c',lw:4,seed:1610});shape([[244,94],[556,94],[556,386],[244,386]],{fill:'#efe8d4',lw:2.5,seed:1611});
+      if(v==='ok'){[[320,200,'#c8385a'],[420,170,'#e0a030'],[480,260,'#8a5ac8'],[350,300,'#e07a9a']].forEach(([x,y,c],i)=>{for(let k=0;k<5;k++){const a=k/5*6.283;shape(ell(x+Math.cos(a)*16,y+Math.sin(a)*16,13,8,10),{fill:c,lw:1.5,smooth:true,seed:1612+i*5+k})}
+        cx.fillStyle='#e8c040';cx.beginPath();cx.arc(x,y,6,0,6.29);cx.fill();shape([[x,y+20],[x+(i%2?-20:16),y+90]],{closed:false,lw:2.5,stroke:'#4a7a3a',seed:1640+i})})}
+      else for(let k=0;k<4;k++)shape(ell(310+k*60,240+N(k)*40,40,22,14),{fill:'rgba(90,60,30,.7)',stroke:null,smooth:true,amp:6,seed:1650+k});
+      txt(`${TB} \u2014 ${TA}`,400,370,15,'#4a3a2a')}
+  }
+  closeFx(t,bx,by);drawMyHand(t,bx,by);
+}
+/* ---------- night views ---------- */
+function drawNight(t,dt){
+  const N8=st.night,e=N8.ev[N8.i],p=e.who&&P(e.who);
+  if(N8.ph==='in'&&p&&e.k!=='ghost'){drawRoom(p,t,dt);if(!A.scare){cx.globalCompositeOperation='multiply';cx.fillStyle='rgb(245,190,170)';cx.fillRect(-800,-800,2400,2100);cx.globalCompositeOperation='source-over'}return}
+  if(N8.ph==='chain'&&p&&e.k!=='ghost'){drawRoom(p,t,dt);cx.globalCompositeOperation='multiply';cx.fillStyle='rgb(235,120,105)';cx.fillRect(-800,-800,2400,2100);cx.globalCompositeOperation='source-over';return}
+  if(N8.ph==='peep')return drawPeep(e,p,t,dt);
+  drawMyDoor(e,p,t);
+}
+function drawMyDoor(e,p,t){
+  fit(false);const L=flick(t),N8=st.night,w=N8.ph==='wait',dt0=t-N8.t0;
+  cx.fillStyle='#0a0806';cx.fillRect(-800,-800,2400,2100);
+  shape([[-600,-200],[1400,-200],[1400,470],[-600,470]],{fill:'#1c1710',stroke:null,sub:60,seed:800});
+  cx.globalAlpha=.25;for(let x=-400;x<1200;x+=34)shape([[x,-200],[x,470]],{closed:false,lw:2,stroke:'#2e2618',sub:50,seed:801+x});cx.globalAlpha=1;
+  shape([[-600,470],[1400,470],[1400,900],[-600,900]],{fill:'#130f0a',stroke:null,seed:802});
+  shape([[90,300],[160,296],[166,470],[84,470]],{fill:'#241a10',lw:3,seed:803});shape([[96,250],[152,246],[160,300],[90,304]],{fill:'#3a2c18',lw:2.5,seed:804});
+  const kn=w&&['knock','visit','ghost'].includes(e.k)&&[.5,.85,1.2].some(k=>Math.abs(dt0-k)<.07);
+  cx.save();if(kn)cx.translate(Math.sin(t*90)*3,0);
+  shape([[262,40],[538,40],[538,470],[262,470]],{fill:'#2a1b0f',lw:4,seed:805});
+  shape([[278,54],[522,54],[522,468],[278,468]],{fill:'#3e2817',lw:3.5,sub:30,seed:806});
+  shape([[302,82],[498,82],[498,250],[302,250]],{fill:'#46301c',lw:2,seed:807});shape([[302,280],[498,280],[498,444],[302,444]],{fill:'#46301c',lw:2,seed:808});
+  shape(ell(400,150,8,8,10),{fill:INK,lw:2,smooth:true,seed:809});
+  const blocked=w&&e.k==='knock'&&P(e.who).inf>=2;
+  cx.fillStyle=`rgba(255,70,45,${blocked?.08:.7*L})`;cx.beginPath();cx.arc(400,150,3.2,0,6.29);cx.fill();
+  shape(ell(486,268,10,10,10),{fill:'#8a7440',lw:2.5,smooth:true,seed:810});shape([[470,232],[500,232],[500,244],[470,244]],{fill:'#6e5c30',lw:2,seed:811});
+  shape([[442,206],[492,206],[492,214],[442,214]],{fill:'#5e4e2a',lw:2,seed:812});
+  for(let i=0;i<13;i++){const u=i/12,x=532+(450-532)*u,y=210+30*4*u*(1-u),a=Math.atan2(30*4*(1-2*u)/1,450-532);
+    cx.save();cx.translate(x,y);cx.rotate(a);shape(ell(0,0,7,i%2?1.8:4.5,12),{lw:2.5,stroke:'#8d8a74',smooth:true,seed:813+i,amp:.4});cx.restore()}
+  cx.restore();
+  cx.globalCompositeOperation='lighter';glow(400,478,170,'rgba(255,50,30,A)',.32*L);cx.globalCompositeOperation='source-over';
+  shape([[282,470],[518,470]],{closed:false,lw:4,stroke:`rgba(255,80,55,${.85*L})`,seed:830,amp:.4});
+  const foot=(x,len)=>{shape([[x-14,470],[x+14,470]],{closed:false,lw:6,stroke:'#040302',seed:831,amp:.3});if(len){cx.fillStyle='rgba(0,0,0,.55)';cx.beginPath();cx.moveTo(x-14,472);cx.lineTo(x+14,472);cx.lineTo(x+26+len*.3,472+len);cx.lineTo(x-26-len*.3,472+len);cx.fill()}};
+  if(w&&(e.k==='knock'||e.k==='visit')){const s=e.k==='knock'?P(e.who).inf:0,sw=s>=2||reduced?0:Math.sin(t*1.4)*4,len=s===3?120:s===2?40:0;foot(372+sw,len);foot(428+sw,len)}
+  if(w&&e.k==='walk'&&!WALK[e.who].hide){const u=(dt0*.22)%1.4;if(u<1)foot(270+260*u,0)}
+  if(w&&e.k==='ghost'&&Math.sin(t*5)>-.3)foot(400,200);
+  darkness(400,300,90,520,.82);
+  if(L<.9){cx.fillStyle=`rgba(4,3,1,${(1-L)*.6})`;cx.fillRect(-800,-800,2400,2100)}
+}
+function drawPeep(e,p,t,dt){
+  fit(true);const L=flick(t),R=200,X=400,Y=235;
+  cx.fillStyle='#000';cx.fillRect(-800,-800,2400,2100);
+  cx.save();cx.beginPath();cx.arc(X,Y,R,0,6.29);cx.clip();
+  cx.fillStyle='#3a120c';cx.fillRect(0,0,800,500);
+  shape([[372,180],[428,180],[428,236],[372,236]],{fill:'#1a0705',lw:2,seed:840});
+  [[372,180,150,0],[428,180,650,0],[372,236,150,500],[428,236,650,500]].forEach(([a,b,c,d],i)=>shape([[a,b],[c,d]],{closed:false,lw:2.5,stroke:'#120403',seed:841+i}));
+  shape([[150,0],[650,0],[428,180],[372,180]],{fill:'#2a0c08',stroke:null,seed:845});shape([[150,500],[650,500],[428,236],[372,236]],{fill:'#24100a',stroke:null,seed:846});
+  if(e.k==='ghost')figure(400,300,2.4,.95);
+  else if(e.k==='walk'&&WALK[e.who].hide){shape([[318,70],[482,70],[482,470],[318,470]],{fill:'#4a2414',lw:3,seed:847});shape(ell(400,150,7,7,10),{fill:'#000',lw:2,smooth:true,seed:848})}
+  else if(p){cx.save();cx.translate(X,Y);
+    if(e.k==='walk'){cx.translate(-90,10);cx.scale(.6,.6)}else cx.scale(1.3,1.3);
+    cx.translate(-405,-230);puppet(p,t,dt);cx.restore()}
+  cx.globalCompositeOperation='multiply';cx.fillStyle='rgb(255,105,90)';cx.fillRect(0,0,800,500);cx.globalCompositeOperation='source-over';
+  const g=cx.createRadialGradient(X,Y,R*.4,X,Y,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.96)');cx.fillStyle=g;cx.fillRect(0,0,800,500);
+  if(L<.9){cx.fillStyle=`rgba(0,0,0,${(1-L)*.7})`;cx.fillRect(0,0,800,500)}
+  cx.restore();
+  shape(ell(X,Y,R,R,48),{lw:7,stroke:'#16110c',smooth:true,seed:849,amp:.6});
+}
+/* A whole small person, for the peephole: feet at (x,y). Furniture in front hides what a puppet can't do. */
+function person(p,x,y,s,o){
+  const v=o.v||info(p.id).v,sk=o.v?o.v.skin:skinOf(p),sd=1200+RES.findIndex(r=>r.id===p.id)*20+(o.v?7:0),pants='#2b2723';
+  cx.save();cx.translate(x,y);cx.scale(s,s);if(o.sway)cx.rotate(o.sway);
+  const hip=o.pose==='kneel'?-38:o.pose==='sit'?0:-70;
+  if(o.pose==='stand'||o.pose==='bend'){shape([[-15,hip],[-2,hip],[-5,0],[-17,0]],{fill:pants,lw:2.5,seed:sd});shape([[2,hip],[15,hip],[17,0],[5,0]],{fill:pants,lw:2.5,seed:sd+1})}
+  if(o.pose==='kneel')shape(ell(0,-18,28,20,14),{fill:pants,lw:2.5,smooth:true,seed:sd+2});
+  cx.translate(0,hip);if(o.pose==='bend')cx.rotate(-.75);
+  shape([[-20,0],[20,0],[25,-55],[-25,-55]],{fill:v.shirt,lw:3,seed:sd+3});
+  const arm=o.arms||'down',A2={down:[[[-25,-50],[-30,-24],[-29,-2]],[[25,-50],[30,-24],[29,-2]]],front:[[[-25,-50],[-26,-24],[-8,-16]],[[25,-50],[26,-24],[8,-16]]],
+    mouth:[[[-25,-50],[-26,-24],[-8,-16]],[[25,-50],[22,-40],[6,-72]]],reach:[[[-25,-50],[-26,-24],[-8,-16]],[[25,-50],[50,-58],[74,-60]]]}[arm];
+  A2.forEach((a,i)=>{digit(a,9,v.shirt,sd+4+i);const e=a[2];shape(ell(e[0],e[1],5,5,8),{fill:sk,lw:2,smooth:true,seed:sd+6+i})});
+  const look=o.back?0:1;
+  if(look){shape(ell(0,-79,17,15,12),{fill:v.hair,lw:2.5,smooth:true,seed:sd+8});shape(ell(0,-72,13.5,16,12),{fill:sk,lw:2.5,smooth:true,seed:sd+9});
+    const ey=-74,bl=o.stare?1:(now()%3.4<.12?.15:1);
+    if(o.stare){[-5.5,5.5].forEach(dx=>{cx.fillStyle='#efe8d4';cx.beginPath();cx.ellipse(dx,ey,3.6,3.2,0,0,6.29);cx.fill();cx.fillStyle=INK;cx.beginPath();cx.arc(dx,ey,1.4,0,6.29);cx.fill()})}
+    else{cx.fillStyle=INK;[-5,5].forEach(dx=>cx.fillRect(dx-1.2,ey-1.6*bl,2.4,3.2*bl))}
+    if(v.glasses){cx.strokeStyle=INK;cx.lineWidth=1.2;[-5.5,5.5].forEach(dx=>{cx.beginPath();cx.arc(dx,ey,4.3,0,6.29);cx.stroke()})}
+    cx.strokeStyle=INK;cx.lineWidth=1.6;cx.beginPath();if(o.smile)cx.arc(0,-68,6.5,.15*Math.PI,.85*Math.PI);else{cx.moveTo(-3.5,-64);cx.lineTo(3.5,-64)}cx.stroke()}
+  else shape(ell(0,-76,16,18,12),{fill:v.hair,lw:2.5,smooth:true,seed:sd+10});
+  cx.restore();
+}
+function drawPeek(t,dt){
+  if(!A.l)resetA();const P0=G.peep,p=P(P0.id),id=P0.id,sc=P0.sc,X=400,Y=235,R=205,el=t-P0.t,turned=P0.seen&&el>1.6,sd=1300;
+  fit(true);cx.fillStyle='#000';cx.fillRect(-800,-800,2400,2100);
+  cx.save();cx.beginPath();cx.arc(X,Y,R,0,6.29);cx.clip();
+  const wall={marta:'#8a7a5c',theo:'#6f7f6a',ruth:'#7a6a7e',danny:'#5f6f86',gus:'#77705a',noor:'#8c8474',lev:'#7a6e60',priya:'#6a7a78',otto:'#5e6070',jules:'#6e7a5a'}[id];
+  if(sc==='door'){cx.fillStyle='#120d08';cx.fillRect(0,0,800,500);cx.save();cx.translate(X,Y+20);cx.scale(1.75,1.75);cx.translate(-405,-230);puppet(p,t,dt);cx.restore()}
+  else if(id==='noor'&&sc==='sec'){cx.fillStyle='#0d0a07';cx.fillRect(0,0,800,500);const bl=t%4.1<.14?.08:1,gx=clamp((A.mouse?A.mouse.x:400)-400,-40,40)*.4;
+    shape(ell(X,Y,170,95*bl,28),{fill:'#e6dcc4',lw:4,smooth:true,seed:sd});if(bl>.5){shape(ell(X+gx,Y,62,62,24),{fill:'#4a3020',lw:3,smooth:true,seed:sd+1});cx.fillStyle=INK;cx.beginPath();cx.arc(X+gx,Y,26,0,6.29);cx.fill();cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(X+gx+14,Y-16,7,0,6.29);cx.fill()}
+    cx.strokeStyle='rgba(120,40,30,.5)';cx.lineWidth=1.5;for(let k=0;k<5;k++){cx.beginPath();cx.moveTo(X-165+k*6,Y+(k-2)*8);cx.quadraticCurveTo(X-120,Y+(k-2)*12,X-90,Y+(k-2)*6);cx.stroke()}}
+  else{
+    // the room, bulged by the lens
+    cx.fillStyle=mix(wall,.35,'#000');cx.fillRect(0,0,800,500);
+    shape([[250,105],[550,105],[550,300],[250,300]],{fill:wall,lw:3,seed:sd+2});
+    shape([[250,300],[550,300],[700,470],[100,470]],{fill:'#4a3a28',lw:3,seed:sd+3});
+    shape([[250,105],[100,0],[100,470],[250,300]],{fill:mix(wall,.2,'#000'),lw:3,seed:sd+4});shape([[550,105],[700,0],[700,470],[550,300]],{fill:mix(wall,.25,'#000'),lw:3,seed:sd+5});
+    cx.globalAlpha=.35;for(let k=1;k<6;k++)shape([[250-k*30,300+k*34],[550+k*30,300+k*34]],{closed:false,lw:1.5,seed:sd+6+k});cx.globalAlpha=1;
+    shape([[420,135],[520,135],[520,225],[420,225]],{fill:'#c8cdc4',lw:3,seed:sd+12});for(let k=0;k<7;k++)shape([[422,145+k*12],[518,145+k*12]],{closed:false,lw:2,stroke:'rgba(60,60,60,.6)',seed:sd+13+k});
+    const F={pose:'sit',arms:'front',stare:turned},still=sc==='pause'||sc==='still'||sc==='wall';
+    const table=(x,y,w)=>{shape([[x-w,y-46],[x+w,y-46],[x+w+8,y-34],[x-w-8,y-34]],{fill:'#6a4a2c',lw:3,seed:sd+30});shape([[x-w-8,y-34],[x+w+8,y-34],[x+w+8,y-26],[x-w-8,y-26]],{fill:'#4a321c',lw:2.5,seed:sd+31});
+      [[x-w,y-26],[x+w,y-26]].forEach(([a,b],i)=>shape([[a-4,b],[a+4,b],[a+4,y+40],[a-4,y+40]],{fill:'#4a321c',lw:2,seed:sd+32+i}))};
+    const bottles=()=>{for(let k=0;k<6;k++){const bx=360+k*16;shape([[bx-5,328],[bx+5,328],[bx+5,346],[bx-5,346]],{fill:'#6a3a14',lw:1.6,seed:sd+40+k});cx.fillStyle='#efe6cc';cx.fillRect(330+k*14,352+(k%2)*4,3,3)}};
+    // ---- each room ----
+    if(id==='marta'){
+      if(sc==='sec'){person(p,400,330,1.15,F);table(400,380,110);shape([[440,316],[500,316],[500,340],[440,340]],{fill:'#e9e2d0',lw:2.5,seed:sd+50});shape([[466,320],[474,320],[474,336],[466,336]],{fill:'#b02a24',stroke:null,seed:sd+51});shape([[456,324],[484,324],[484,332],[456,332]],{fill:'#b02a24',stroke:null,seed:sd+52});bottles()}
+      else{shape([[300,250],[400,250],[410,380],[290,380]],{fill:'#6a3c30',lw:3,seed:sd+53});if(!still){person(p,350,350,1.1,F);shape([[350,336],[356,420]],{closed:false,lw:9,stroke:'#8a8a84',seed:sd+54});shape([[338,330],[362,346]],{closed:false,lw:2,seed:sd+55})}
+        shape([[285,300],[315,300],[315,385],[285,385]],{fill:'#5a3226',lw:3,seed:sd+56});shape([[385,300],[415,300],[415,385],[385,385]],{fill:'#5a3226',lw:3,seed:sd+57})}}
+    if(id==='theo'){
+      if(sc==='sec'){shape([[500,262],[548,262],[548,292],[500,292]],{fill:'#16120c',lw:2.5,seed:sd+60});for(let k=0;k<4;k++)shape([[503,268+k*7],[545,268+k*7]],{closed:false,lw:2,stroke:'#8a8a80',seed:sd+61+k});
+        person(p,470,372,1.2,{pose:'kneel',arms:'reach',back:!turned});shape(ell(540,300,12,4,10),{fill:'#f2ede0',lw:1.6,smooth:true,seed:sd+66})}
+      else if(!still){person(p,350,390,1.2,{pose:'kneel',arms:'reach',stare:turned});const cxp=470+Math.sin(t*2)*8;shape(ell(cxp,372,26,16,14),{fill:'#7a7a72',lw:2.5,smooth:true,seed:sd+67});shape(ell(cxp+22,358,12,11,10),{fill:'#7a7a72',lw:2.5,smooth:true,seed:sd+68});
+        shape([[cxp+16,350],[cxp+18,340],[cxp+23,349]],{fill:'#7a7a72',lw:2,seed:sd+69});shape([[cxp+26,349],[cxp+30,340],[cxp+32,352]],{fill:'#7a7a72',lw:2,seed:sd+70});shape([[cxp-24,370],[cxp-44,350+Math.sin(t*5)*8]],{closed:false,lw:3,stroke:'#7a7a72',seed:sd+71});
+        shape([[436,332],[cxp+10,356+Math.sin(t*3)*6]],{closed:false,lw:1.5,stroke:'#d8d0b8',seed:sd+72})}
+      else shape(ell(480,388,16,6,10),{fill:'#d8d0b8',lw:1.6,smooth:true,seed:sd+73})}
+    if(id==='ruth'){
+      shape([[262,200],[372,200],[372,330],[262,330]],{fill:'#1e140c',lw:3,seed:sd+80});shape([[262,262],[372,262],[372,272],[262,272]],{fill:'#ece5cc',lw:2,seed:sd+81});
+      if(sc==='sec'){person(p,450,380,1.2,{pose:turned?'stand':'bend',arms:turned?'down':'mouth',stare:turned});for(let k=0;k<7;k++)shape(ell(330+N(k*3.3)*200+100,400+N(k*1.9)*30,9,5,8),{fill:'#eeeae0',lw:1.4,smooth:true,amp:2,seed:sd+82+k})}
+      else if(!still){person(p,318,346,1.15,{pose:'sit',arms:'front',back:!turned});shape([[296,346],[340,346],[342,358],[294,358]],{fill:'#3a2414',lw:2.5,seed:sd+90})}}
+    if(id==='danny'){
+      if(sc==='sec'){shape([[440,320],[560,320],[566,372],[434,372]],{fill:'#6a5a7a',lw:3,seed:sd+100});person(p,370,380,1.2,{pose:'stand',arms:'reach',stare:turned});shape([[452,286],[500,282],[506,330],[448,334]],{fill:'#2a4a7a',lw:3,seed:sd+101});shape([[462,300],[490,298]],{closed:false,lw:5,stroke:'#c9c2a8',seed:sd+102});
+        cx.fillStyle='rgba(255,250,200,.9)';cx.fillRect(470,296,8,4)}
+      else{if(!still){person(p,390,330,1.15,F);cx.strokeStyle=INK;cx.lineWidth=4;cx.beginPath();cx.arc(390,330*1+(-79*1.15),20,Math.PI*1.05,Math.PI*1.95);cx.stroke()}table(400,380,100);
+        shape([[350,318],[420,318],[416,334],[354,334]],{fill:'#2a2a30',lw:2.5,seed:sd+103});cx.fillStyle='rgba(160,200,255,.18)';cx.beginPath();cx.ellipse(385,320,60,24,0,0,6.29);cx.fill();shape([[440,322],[464,322],[464,334],[440,334]],{fill:'#c8a040',lw:2,seed:sd+104})}}
+    if(id==='gus'){
+      if(!still)person(p,400,330,1.15,F);table(400,380,110);
+      if(sc==='sec'){shape(ell(400,328,24,10,14),{lw:3,stroke:'#b8a050',smooth:true,seed:sd+110});for(let k=0;k<12;k++){const kx=320+k*14,ky=322+(k%3)*6;shape([[kx,ky],[kx+4,ky-12]],{closed:false,lw:2.5,stroke:'#c9b060',seed:sd+111+k});cx.fillStyle='#d9c070';cx.beginPath();cx.arc(kx,ky,3,0,6.29);cx.fill()}}
+      else shape([[350,318],[440,318],[444,336],[346,336]],{fill:'#d6c99c',lw:2.5,seed:sd+125})}
+    if(id==='noor'){
+      if(!still)person(p,400,330,1.15,F);table(400,380,100);shape([[350,320],[430,316],[434,334],[352,338]],{fill:'#eee6d0',lw:2.5,seed:sd+130});
+      for(let k=0;k<3;k++)shape([[262+k*40,140],[292+k*40,140],[292+k*40,180],[262+k*40,180]],{fill:'#e8e0c6',lw:1.6,seed:sd+131+k})}
+    if(id==='lev'){
+      if(sc==='sec'){for(let c=0;c<6;c++)for(let r=0;r<4+(c%3);r++){const x=270+c*24,y=296-r*20;shape([[x-10,y-18],[x+10,y-18],[x+10,y],[x-10,y]],{fill:['#b84a30','#c8a040','#5a7a9a'][(c+r)%3],lw:1.5,seed:1900+c*8+r})}person(p,470,384,1.2,{pose:'stand',arms:'reach',stare:turned})}
+      else{shape([[300,250],[400,250],[410,380],[290,380]],{fill:'#4a5a3a',lw:3,seed:1950});if(!still){person(p,350,350,1.1,{...F,arms:'front'});shape([[330,330],[372,330],[370,346],[332,346]],{fill:'#eee6d0',lw:2,seed:1951})}shape([[285,300],[315,300],[315,385],[285,385]],{fill:'#3a4a2a',lw:3,seed:1952});shape([[385,300],[415,300],[415,385],[385,385]],{fill:'#3a4a2a',lw:3,seed:1953});
+        shape([[450,300],[510,300],[510,330],[450,330]],{fill:'#6a4a2c',lw:2.5,seed:1954});shape(ell(470,315,9,9,10),{fill:'#2a2a2a',lw:1.5,smooth:true,seed:1955})}}
+    if(id==='priya'){
+      if(!still)person(p,350,330,1.15,F);if(sc==='sec')person(p,450,330,1.25,{...F,stare:turned,v:{skin:'#c99a78',hair:'#3a2a1a',shirt:'#8a8a8a'}});table(400,380,120);
+      if(sc==='sec'){shape(ell(400,322,36,10,12),{fill:'#eee',lw:2,smooth:true,seed:1960});for(let k=0;k<5;k++){cx.fillStyle='#d8b070';cx.fillRect(380+k*8,318,6,5)}}
+      else{shape([[330,318],[400,318],[396,334],[334,334]],{fill:'#2a2a30',lw:2.5,seed:1961});shape([[420,320],[470,316],[472,334],[422,336]],{fill:'#f2eee0',lw:2,seed:1962})}}
+    if(id==='otto'){
+      if(sc==='sec'){shape([[480,250],[560,250],[560,300],[480,300]],{fill:'#a8a090',lw:3,seed:1970});for(let k=0;k<6;k++)shape([[486+k*12,252],[486+k*12,298]],{closed:false,lw:3,stroke:'#6a6458',seed:1971+k});person(p,450,380,1.2,{pose:'kneel',arms:'reach',back:!turned,stare:turned});
+        if(!reduced&&Math.sin(t*9)>.6){cx.strokeStyle='rgba(240,230,200,.6)';cx.lineWidth=2;cx.beginPath();cx.arc(520,284,14,-.6,.6);cx.stroke()}}
+      else{if(!still)person(p,400,330,1.15,F);table(400,380,110);shape([[392,250],[392,300]],{closed:false,lw:3,seed:1980});shape([[370,250],[420,240],[416,250]],{fill:'#3a3a3a',lw:2,seed:1981});cx.globalCompositeOperation='lighter';glow(395,300,60,'rgba(255,230,160,A)',.4);cx.globalCompositeOperation='source-over';
+        for(let k=0;k<5;k++){shape(ell(350+k*24,326,8,8,10),{fill:'#c9a648',lw:1.5,smooth:true,seed:1982+k})}}}
+    if(id==='jules'){
+      for(let k=0;k<4;k++){shape([[426+k*24,226],[442+k*24,226],[440,226+0],[428+k*24,226]],{fill:'#8a5a3a',lw:1.5,seed:1990+k});shape([[428+k*24,226],[440+k*24,226],[438+k*24,240],[430+k*24,240]],{fill:'#a8603a',lw:1.5,seed:1994+k});shape(ell(434+k*24,220,8,8,10),{fill:'#5a8a3a',lw:1.5,smooth:true,seed:1998+k})}
+      if(sc==='sec'){person(p,400,330,1.15,F);table(400,380,110);for(let k=0;k<4;k++)shape([[330+k*22,318-k*2],[362+k*22,316-k*2],[364+k*22,334-k*2],[332+k*22,336-k*2]],{fill:'#f2eee0',lw:1.6,seed:2010+k});cx.fillStyle='rgba(96,40,130,.8)';cx.beginPath();cx.arc(452,326,8,0,6.29);cx.fill()}
+      else if(!still){person(p,420,380,1.2,{pose:'stand',arms:'reach',back:!turned,stare:turned});if(!reduced){cx.fillStyle='rgba(160,200,230,.7)';for(let k=0;k<4;k++)cx.fillRect(500+k*3,238+((t*80+k*20)%30),2,4)}}}
+    // the infected, out of place in their own rooms
+    if(sc==='pause')person(p,400,400,1.3,{pose:'stand',arms:'down'});
+    if(sc==='wall')person(p,262,312,.95,{pose:'stand',arms:'down',back:true,sway:reduced?0:Math.sin(t*.9)*.05});
+    if(sc==='still')person(p,400,410,1.35+Math.min(.25,el*.012),{pose:'stand',arms:'down',smile:true,stare:true});
+    // daylight and the grime on the lens
+    cx.globalCompositeOperation='multiply';cx.fillStyle='rgb(255,232,196)';cx.fillRect(0,0,800,500);cx.globalCompositeOperation='source-over';
+    cx.fillStyle='rgba(220,228,210,.08)';cx.beginPath();cx.ellipse(470,180,90,60,0,0,6.29);cx.fill();
+  }
+  const g=cx.createRadialGradient(X,Y,R*.45,X,Y,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.95)');cx.fillStyle=g;cx.fillRect(0,0,800,500);
+  cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=10;cx.beginPath();cx.arc(X,Y,R*.82,3.6,4.4);cx.stroke();
+  cx.restore();
+  shape(ell(X,Y,R,R,48),{lw:8,stroke:'#16110c',smooth:true,seed:sd+140,amp:.6});
+}
+function checkSelf(){
+  if(st.hour>=HOURS||st.here||st.busy||st.modal)return;
+  st.hour++;sfx.click();resetA();A.vt=now();A.kind=['normal','normal','dough','hinge'][meS()];G.self=now();st.flash='';render();
+}
+function digit(pts,w,col,seed){cx.lineCap='round';cx.lineJoin='round';trace(pts,false,false,.7,seed);cx.strokeStyle=INK;cx.lineWidth=w+7;cx.stroke();trace(pts,false,false,.7,seed);cx.strokeStyle=col;cx.lineWidth=w;cx.stroke()}
+const joints=(x,y,a,lens,bends)=>{const o=[[x,y]];lens.forEach((L,i)=>{a+=bends[i];x+=Math.cos(a)*L;y+=Math.sin(a)*L;o.push([x,y])});return o};
+function drawHands(p,t){
+  const v=info(p.id).v,s=p.inf,sk=skinOf(p),kind=A.kind,[bx,by]=beamPos(t);
+  cx.fillStyle='#120e08';cx.fillRect(-800,-800,2400,2100);
+  shape([[-400,-100],[140,-100],[140,700],[-400,700]],{fill:'#4a3220',lw:4,sub:60,seed:400});
+  shape([[670,-100],[1200,-100],[1200,700],[670,700]],{fill:'#5a3a22',lw:4,sub:60,seed:401});
+  const br=reduced?0:Math.sin(t*1.8)*3,S=s===3?1.2:1;
+  [-1,1].forEach((d,hi)=>{
+    const f=Math.floor(t*24),tr=s||reduced?[0,0]:[N(f+hi*40)*1.8,N(f+hi*40+9)*1.8];
+    cx.save();cx.translate(400+d*135+tr[0],235+br+tr[1]);cx.scale(-d,1);
+    shape([[-44,110],[44,110],[56,700],[-56,700]],{fill:sk,lw:4,sub:40,seed:410+hi});
+    shape([[-60,250],[58,240],[74,700],[-74,700]],{fill:v.shirt,lw:4,sub:40,seed:412+hi});
+    if(p.id==='noor'&&hi===(info('noor').a[0]==='left'?1:0)){shape([[-30,175],[26,166]],{closed:false,lw:3.5,stroke:mix(sk,.45),seed:414});for(let k=0;k<4;k++)shape([[-20+k*14,166],[-18+k*14,178]],{closed:false,lw:1.5,stroke:mix(sk,.45),seed:415+k})}
+    const fx=[-42,-14,14,40],fa=[-.12,-.04,.04,.12],fl=[[30,24,20],[34,27,22],[33,26,21],[26,20,17]],flex=.5+.5*Math.sin(t*1.1+hi),tips=[];
+    fx.forEach((x,i)=>{let lens=fl[i].map(l=>l*S),bends=[0,.06,.06];
+      if(kind==='hinge'&&hi===0&&(i===1||i===2)){const g=i===1?-1:1;lens=[24*S,18*S,16*S,16*S];bends=[0,.85*flex*g,-1.5*flex*g,.55*flex*g]}
+      const pts=joints(x,-4,-Math.PI/2+fa[i],lens,bends);digit(pts,i===3?17:20,sk,420+i+hi*10);tips.push(pts)});
+    digit(joints(50,64,-Math.PI/2+.95,[28*S,24*S],[0,-.3]),22,sk,440+hi);
+    const back=[[-58,-8],[-20,-16],[20,-14],[54,-6],[64,56],[50,128],[-46,128],[-62,56]];
+    shape(back,{fill:sk,stroke:null,smooth:true,seed:450+hi});
+    cx.save();clipTo(back,{smooth:true,seed:450+hi});
+    shape([[-90,-40],[-22,-40],[-34,160],[-90,160]],{fill:mix(sk,.22),stroke:null,sub:30,amp:2,seed:452});
+    cx.globalAlpha=.3;for(let k=0;k<8;k++)shape([[-62+k*6,-20],[-52+k*6,140]],{closed:false,lw:1.3,sub:30,seed:453+k});cx.globalAlpha=1;
+    fx.forEach((x,k)=>shape([[x*.8,4],[x*.55,70],[x*.35,120]],{closed:false,lw:2,stroke:mix(sk,.3),smooth:true,seed:462+k}));
+    if(kind==='dough'&&hi===0){const ph=(t%3.2)/3.2;cx.globalAlpha=1-ph;shape(ell(6,58,20,15,16),{fill:mix(sk,.3),stroke:null,smooth:true,seed:470});
+      for(let k=1;k<4;k++)shape(ell(6,58,k*5,k*3.6,14),{lw:1.2,stroke:mix(sk,.5),smooth:true,seed:471+k});cx.globalAlpha=1;
+      cx.fillStyle='rgba(255,250,235,.16)';cx.beginPath();cx.ellipse(-12,30,30,14,-.3,0,6.29);cx.fill()}
+    if(kind==='scratch'){cx.globalAlpha=.85;for(let k=0;k<5;k++)shape([[-50+N(k+hi*7)*10,8+k*22],[42+N(k*2+hi)*12,28+k*20]],{closed:false,lw:2.2,stroke:'#b8323a',seed:600+k+hi*9});cx.globalAlpha=1}
+    if(kind==='grease'){cx.fillStyle='rgba(22,17,10,.55)';for(let k=0;k<6;k++){cx.beginPath();cx.ellipse(N(k*2.3+hi)*40,60+N(k*1.9+hi)*40,14+Math.abs(N(k))*10,8,N(k*3)*1.5,0,6.29);cx.fill()}if(hi===0)shape([[-42,92],[32,84]],{closed:false,lw:7,stroke:'rgba(150,40,40,.6)',seed:615})}
+    if(kind==='clammy'){cx.fillStyle='rgba(255,255,240,.55)';for(let k=0;k<34;k++){cx.beginPath();cx.arc(N(k*3.7+hi)*50,60+N(k*2.1+hi)*55,1.7,0,6.29);cx.fill()}}
+    if(kind==='rash'&&hi===1){cx.fillStyle='rgba(190,40,40,.45)';for(let k=0;k<26;k++){cx.beginPath();cx.arc(N(k*3.1)*34,60+N(k*1.7)*34,2+Math.abs(N(k*5.3))*3,0,6.29);cx.fill()}}
+    if(kind==='normal'&&!s){cx.globalAlpha=.6;for(let k=0;k<7;k++)shape([[-40+k*13,2],[-34+k*13,10]],{closed:false,lw:1.4,stroke:'#b2453f',seed:480+k});cx.globalAlpha=1}
+    if(s===3){cx.fillStyle='rgba(112,38,70,.5)';cx.beginPath();cx.ellipse(10,70,34,22,.4,0,6.29);cx.fill();
+      for(let k=0;k<6;k++){const a=k*1.05;shape([[10,70],[10+Math.cos(a)*34,70+Math.sin(a)*24],[10+Math.cos(a+.4)*62,70+Math.sin(a+.4)*44]],{closed:false,lw:2,stroke:'#4a1834',smooth:true,seed:485+k})}}
+    cx.restore();
+    if(p.id==='me'&&st.bite&&hi===0)biteMark(0,148,s,1.2);
+    else if(p.id==='me'&&s&&hi===0){cx.globalAlpha=.7;for(let k=0;k<4;k++)shape([[-6+k*4,140],[-14+k*9,170+k*6]],{closed:false,lw:1.6,stroke:s>=2?'#4a1834':'#b8323a',smooth:true,seed:750+k});cx.globalAlpha=1}
+    shape(back,{lw:4,smooth:true,seed:450+hi});
+    tips.forEach((pts,i)=>{
+      pts.slice(1,-1).forEach(([x,y],k)=>shape([[x-7,y+1],[x,y-2],[x+7,y+1]],{closed:false,lw:1.8,smooth:true,seed:490+i*5+k+hi*30}));
+      const [tx,ty]=pts[pts.length-1],[qx,qy]=pts[pts.length-2],a=Math.atan2(ty-qy,tx-qx);
+      cx.save();cx.translate(tx-Math.cos(a)*8,ty-Math.sin(a)*8);cx.rotate(a);
+      if(kind==='nail'&&hi===1&&i===1){cx.translate(2,0);cx.rotate(-.5-.35*flex);shape(ell(4,0,6,7,10),{fill:'#3a0d10',stroke:null,smooth:true,seed:498})}
+      const stain={iodine:'rgba(170,85,30,.8)',ink:'rgba(22,26,58,.8)',grease:'rgba(20,16,10,.75)',stamp:'rgba(96,40,130,.75)'}[kind];
+      if(stain){cx.fillStyle=stain;cx.beginPath();cx.arc(2,0,9.5,0,6.29);cx.fill()}
+      shape(ell(0,0,6.5,5.5,10),{fill:mix(sk,.45,'#f4ead8'),lw:1.6,smooth:true,seed:499+i+hi*9,amp:.4});
+      cx.restore()});
+    cx.restore();
+  });
+  closeFx(t,bx,by);if(p.id!=='me')drawMyHand(t,bx,by);
+}
+function drawEyes(p,t,dt){
+  const v=info(p.id).v,s=p.inf,sk=skinOf(p),kind=A.kind,[bx,by]=beamPos(t);
+  cx.fillStyle=sk;cx.fillRect(-800,-800,2400,2100);
+  shape([[360,-100],[440,-100],[470,600],[330,600]],{fill:mix(sk,.12),stroke:null,sub:60,seed:500});
+  shape([[372,150],[350,560]],{closed:false,lw:3,stroke:mix(sk,.4),sub:40,seed:501});
+  cx.fillStyle=mix(sk,.25);for(let i=0;i<170;i++)cx.fillRect(400+N(i*1.31)*430,250+N(i*2.7)*290,2,2);
+  cx.globalAlpha=.25;for(let k=0;k<12;k++)shape([[640+k*14,-40],[690+k*14,560]],{closed:false,lw:1.4,sub:40,seed:502+k});cx.globalAlpha=1;
+  if(s<3&&t>A.bn){A.bt=t;A.bn=t+[2,5,8,99][s]+rnd()*[3,4,6,0][s]}
+  const bk=s<3&&kind!=='still'?Math.max(0,1-Math.abs(t-A.bt-.08)/.08):0;
+  [-1,1].forEach((d,i)=>{
+    const big=s===3&&d>0,ex=400+d*195,ey=245+(big?22:0),rx=126*(big?1.12:1),ry=58*(big?1.18:1);
+    const Lt=clamp(1-Math.hypot(bx-ex,by-ey)/280,0,1);
+    shape(ell(ex,ey+4,rx+42,ry+46,24),{fill:mix(sk,s===3?.45:s===2?.24:kind==='tired'?.34:.14),stroke:null,smooth:true,amp:3,seed:510+i});
+    const al=[];for(let j=0;j<=16;j++){const u=j/16;al.push([ex-rx+2*rx*u,ey-ry*Math.pow(Math.sin(Math.PI*u),.75)])}
+    for(let j=15;j>0;j--){const u=j/16;al.push([ex-rx+2*rx*u,ey+ry*.8*Math.pow(Math.sin(Math.PI*u),.9)])}
+    shape(al,{fill:s===3?'#d9c79a':'#ece3c6',stroke:null,smooth:true,seed:520+i,amp:.8});
+    cx.save();clipTo(al,{smooth:true,seed:520+i,amp:.8});
+    if(s>=2||kind==='tired'||kind==='fever'){cx.globalAlpha=s===3?.85:.5;for(let k=0;k<8;k++){const a=k*.8+i,sx=ex+Math.cos(a)*rx,sy=ey+Math.sin(a)*ry;shape([[sx,sy],[sx+(ex-sx)*.3+N(k)*12,sy+(ey-sy)*.3],[sx+(ex-sx)*.55,sy+(ey-sy)*.5+N(k+3)*9]],{closed:false,lw:1.7,stroke:'#b0242c',smooth:true,seed:530+k+i*9})}cx.globalAlpha=1}
+    const dir=[clamp((bx-ex)/320,-1,1),clamp((by-ey)/200,-1,1)],dead=kind==='still'||s===3;
+    const tg=dead?[0,0]:kind==='swell'?dir:Lt>.5?[-dir[0]*.8,-dir[1]*.5+.2]:[dir[0]*.5,dir[1]*.4];
+    const lr=dead?0:Math.min(1,dt*(kind==='swell'?1.4:12));
+    A.el[i][0]+=(tg[0]-A.el[i][0])*lr;A.el[i][1]+=(tg[1]-A.el[i][1])*lr;
+    const ix=ex+A.el[i][0]*(rx-62)+(big?14:0),iy=ey+A.el[i][1]*(ry-34),ir=48;
+    const pt=dead?(s===3?36:31):kind==='swell'?20+16*Lt:16-11*Lt;
+    A.ep[i]+=(pt-A.ep[i])*Math.min(1,dt*(kind==='slow'&&i===0?.5:kind==='swell'?1.5:6));
+    const pr=A.ep[i];
+    cx.fillStyle=s===3?mix(v.iris,.45,'#8c8a78'):v.iris;cx.beginPath();cx.arc(ix,iy,ir,0,6.29);cx.fill();
+    cx.strokeStyle=mix(v.iris,.5);cx.lineWidth=1.5;for(let k=0;k<22;k++){const a=k/22*6.283;cx.beginPath();cx.moveTo(ix+Math.cos(a)*pr*1.05,iy+Math.sin(a)*pr*1.05);cx.lineTo(ix+Math.cos(a)*(ir-4),iy+Math.sin(a)*(ir-4));cx.stroke()}
+    cx.strokeStyle=INK;cx.lineWidth=4;cx.beginPath();cx.arc(ix,iy,ir,0,6.29);cx.stroke();
+    cx.fillStyle='#040302';cx.beginPath();if(s===3)cx.ellipse(ix,iy,pr*.55,pr,0,0,6.29);else cx.arc(ix,iy,pr,0,6.29);cx.fill();
+    cx.fillStyle=`rgba(255,255,245,${.45+.45*Lt})`;cx.beginPath();cx.ellipse(ix+clamp((bx-ix)/10,-18,18),iy+clamp((by-iy)/10,-14,14),7,5,0,0,6.29);cx.fill();
+    let lid=Math.max(v.lid*.8,bk);if(!s&&!dead)lid=Math.max(lid,Lt*.45);
+    if(lid>0){const ly=ey-ry+lid*ry*1.8;cx.fillStyle=mix(sk,.08);cx.fillRect(ex-rx-10,ey-ry-20,rx*2+20,ly-(ey-ry-20));shape([[ex-rx-4,ly],[ex,ly-6],[ex+rx+4,ly]],{closed:false,lw:5,smooth:true,seed:540+i})}
+    if(!s&&(Lt>.6||kind==='fever')){cx.fillStyle='rgba(225,238,255,.55)';cx.beginPath();cx.ellipse(ex-d*rx*.45,ey+ry*.62,24,4,0,0,6.29);cx.fill()}
+    cx.restore();
+    shape(al,{lw:5,smooth:true,seed:520+i,amp:.8});
+    for(let k=2;k<15;k+=2){const [x,y]=al[k];shape([[x,y-1],[x+(x-ex)*.07,y-13]],{closed:false,lw:2,seed:550+k+i*20,amp:.5})}
+    shape([[ex-rx*.8,ey+ry*.98],[ex,ey+ry*1.18],[ex+rx*.8,ey+ry*.98]],{closed:false,lw:3,stroke:mix(sk,.4),smooth:true,seed:560+i});
+    shape([[ex-rx*.7,ey+ry*1.4],[ex,ey+ry*1.65],[ex+rx*.7,ey+ry*1.4]],{closed:false,lw:2.5,stroke:mix(sk,.32),smooth:true,seed:562+i});
+    const raise=!s&&Lt>.4?-14:0,inner=s?0:-10;
+    shape([[ex-d*rx*1.05,ey-ry-30+raise+inner],[ex-d*rx*1.05,ey-ry-48+raise+inner],[ex,ey-ry-62+raise],[ex+d*rx*1.0,ey-ry-50+raise],[ex+d*rx*1.0,ey-ry-36+raise],[ex,ey-ry-42+raise]],{fill:mix(v.hair,.3),lw:3,smooth:true,seed:570+i});
+  });
+  if(s===3){const pl=1+.05*Math.sin(t*3);shape(ell(640,410,90*pl,60*pl,18),{fill:'rgba(112,38,70,.55)',stroke:null,smooth:true,amp:3,seed:580});
+    for(let k=0;k<7;k++){const a=-2.6+k*.5;shape([[640,410],[640+Math.cos(a)*90,410+Math.sin(a)*60],[640+Math.cos(a+.3)*170,410+Math.sin(a+.3)*110]],{closed:false,lw:2.2,stroke:'#4a1834',smooth:true,seed:581+k})}}
+  closeFx(t,bx,by);drawMyHand(t,bx,by);
+}
+function post(t){
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  if(!gpat)gpat=cx.createPattern(grain,'repeat');
+  cx.save();cx.translate(-Math.floor(rnd()*180),-Math.floor(rnd()*180));cx.fillStyle=gpat;cx.fillRect(0,0,CW+180,CH+180);cx.restore();
+  const g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.35,CW/2,CH/2,Math.max(CW,CH)*.75);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=g;cx.fillRect(0,0,CW,CH);
+  const fu=reduced?1:(t-(G.fadeT||0))/.35;if(fu<1){cx.fillStyle=`rgba(4,3,1,${.9*(1-fu)})`;cx.fillRect(0,0,CW,CH)}
+  const s=st&&meS();
+  if(s){/* heartbeat: a double thump at the edges of your vision, faster as you get worse */
+    const ph=(t*[0,1.1,1.45,1.9][s])%1,beat=reduced?.5:Math.exp(-ph*14)+.6*Math.exp(-Math.max(0,ph-.18)*14)*(ph>.18);
+    const h=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*(.42-.05*s),CW/2,CH/2,Math.max(CW,CH)*.72);
+    h.addColorStop(0,'rgba(120,10,20,0)');h.addColorStop(1,`rgba(120,10,20,${(.12+.1*s)*beat})`);cx.fillStyle=h;cx.fillRect(0,0,CW,CH);
+  }
+}
+let last=now();
+function frame(){
+  requestAnimationFrame(frame);
+  const t=now(),dt=Math.min(.05,t-last);last=t;
+  bf=reduced?0:Math.floor(t*7);
+  if(cv.width>1&&st){
+    if(cx.reset)cx.reset();else{cx.restore();cx.save()}cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+    const p=st.here&&P(st.here);
+    if(st.night)drawNight(t,dt);else if(st.morn)drawMorning(t);else if(p)drawRoom(p,t,dt);else if(G.self)drawSelf(t);else if(G.peep)drawPeek(t,dt);else drawHall(t);
+    const sk=st.night?'n'+st.night.i+st.night.ph:st.morn?'m'+st.morn.step:p?'r'+p.id:G.self?'s':G.peep?'p':'h';
+    if(sk!==G.scene){G.scene=sk;G.fadeT=t}
+    post(t);ambTick(t);
+  }
+}
+const toLocal=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left-view.ox)/view.s,(e.clientY-r.top-view.oy)/view.s]};
+const inPoly=(x,y,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const [xi,yi]=q[i],[xj,yj]=q[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+const doorAt=(x,y)=>{const d=DOORS.find(d=>inPoly(x,y,d.q));if(!d)return null;const p=st.res.find(r=>info(r.id).room===d.n);return p.out?null:p.id};
+cv.addEventListener('pointermove',e=>{const [x,y]=toLocal(e);
+  if(st.here||G.self||st.night||G.peep){A.mouse={x,y,at:now()};cv.style.cursor='default'}
+  else{const dh=doorAt(x,y);G.hover=dh&&canApproach(dh)?dh:null;cv.style.cursor=G.hover?'pointer':'default'}});
+cv.addEventListener('pointerleave',()=>{G.hover=null});
+cv.addEventListener('pointerdown',e=>{if(st.here||G.self){const [x,y]=toLocal(e);A.mouse={x,y,at:now()}}});
+cv.addEventListener('click',e=>{if(st.here||st.modal||G.self||st.night||G.peep||st.morn)return;const [x,y]=toLocal(e),id=doorAt(x,y);if(id&&canApproach(id)){G.door=id;render()}});
+
+/* ================= UI ================= */
+/* Your notes rot as you do: the same seed each render, so a note stays wrong the same way. */
+const ROT=['fine','warm','sleep','open the door','smiling','soft','let them in','nothing','wonderful','still'];
+function rot(text,seed){
+  const s=meS();if(s<2)return esc(text);
+  const u=k=>(N(seed+k)+1)/2;
+  if(u(.5)>(s===3?.65:.35))return esc(text);
+  if(s===3&&u(.9)<.3)return '<span class="rot">Everyone is fine. Everyone is fine. Everyone is fine.</span>';
+  return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
+}
+/* Autosave: a reload picks the week back up. Cleared when the week ends. */
+const SAVE='floor7.save';
+function save(){try{if(!st||st.modal==='intro')return;if(st.modal==='end')return localStorage.removeItem(SAVE);const o=Object.assign({},st);delete o.saved;localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.res&&d.cast&&d.modal!=='end'?d:null}catch(e){return null}}
+const touch=matchMedia('(pointer: coarse)').matches;
+function render(){
+  const h=st.hour>=HOURS;
+  if(h&&!SND.cur&&!st.night)sfx.buzz();SND.cur=h;
+  const ne=st.night&&st.night.ev[st.night.i];
+  $('stat').innerHTML=`<span>${ne?'Night':'Day'} <b>${Math.min(st.day,DAYS)} of ${DAYS}</b></span><span><b>${ne?ne.time:h?'8:00 pm, curfew':`${st.hour+2}:00 pm`}</b></span>${ne?'':`<span>${HOURS-st.hour} hours left</span>`}<span>You feel <span class="feel s${meS()}">${FEEL[meS()]}</span></span>`;
+  const p=st.here&&P(st.here);
+  cv.setAttribute('aria-label',p?`${info(p.id).name} watching you through the chained door gap`:'The seventh-floor hallway with six numbered doors');
+  if(ne){
+    const N8=st.night,e=ne,last=N8.i>=N8.ev.length-1,ask=['knock','walk','visit','ghost'].includes(e.k)&&N8.ph==='wait';
+    $('panel').innerHTML=`<div class="who"><b>${e.time}</b><span>Room 707 · night ${st.day} · ${N8.ph==='in'?'the chain is off':'the chain is on'}</span></div>
+    <div class="log say" id="log"><p>${esc(nightIntro(e))}</p>${N8.out?`<p class="obs${A.lunge?' bad':''}">${esc(N8.out)}</p>`:''}</div>
+    <div class="${ask?'choice':'row'}">${ask?`<button data-nc="peep">${e.k==='walk'?'Look out':'Peephole'}<small>see who</small></button>${e.k==='walk'?'<button data-nc="chain" class="risk">Open on the chain<small>risky</small></button>':'<button data-nc="in" class="risk">Let them in<small>a gamble</small></button>'}<button data-nc="quiet">Stay still<small>wait it out</small></button>`
+      :`<button class="go" data-nn="1" ${st.busy?'disabled':''}>${last?'Try to sleep':N8.ph==='peep'?'Step back from the door':N8.ph==='chain'?'Shut the door':N8.ph==='in'?(e.who&&!P(e.who).inf&&e.k!=='ghost'?'Walk them back to their door':'Shut the door'):'Keep listening'}</button>`}</div>`;
+    const lg=$('log');lg.scrollTop=lg.scrollHeight;
+  }else if(st.morn){const M=st.morn;
+    $('panel').innerHTML=M.step==='ann'?`<div class="who"><b>The intercom</b><span>Room 707 · morning, day ${st.day}</span></div>
+    <div class="log say" id="log">${M.ann.map((l,i)=>`<p class="ann" style="animation-delay:${reduced?0:i*1.4}s">${esc(l)}</p>`).join('')}</div>
+    <div class="row">${M.slip?'<span class="hint">There’s a slip of paper under your door.</span>':''}<button class="go" data-mnext="1">${M.slip?'Pick up the slip':'Look at the morning'}</button></div>`
+    :`<div class="who"><b>Under your door</b><span>Pushed through in the night</span></div>
+    <p class="say">${esc(M.slip.text)}</p>
+    <div class="row"><span class="hint">It’s written on ${esc(PAPER[M.slip.by][0])}.${M.slip.about?' It’s in your notebook.':''}</span><button class="go" data-mnext="1">Look at the morning</button></div>`;
+  }else if(p){
+    const r=info(p.id);
+    const pat=100-(p.pr||0);
+    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
+    <div class="log say" id="log"><p class="obs">${esc(st.entry)}</p>${st.talk.map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
+    ${G.pick==="who"?`<div class="evl"><p class="hint">Who do you want to ask ${esc(first(p.id))} about? It costs an hour.</p><div class="row">${present().filter(o=>o.id!==p.id).map(o=>`<button data-ab="${o.id}">${info(o.id).room} · ${esc(first(o.id))}</button>`).join("")}</div></div>
+    <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:G.pick?`<div class="evl"><p class="hint">Pick what to put to ${esc(first(p.id))}. It costs an hour.</p>${evFor(p.id).map(e=>`<div class="evr"><span>${esc(evLabel(e))}</span>${e.t==='story'?`<button data-ev="${e.i}" data-m="exact">Read it back</button><button data-ev="${e.i}" data-m="wrong" title="Change one detail and see if they correct you">Read it back wrong</button>`:`<button data-ev="${e.i}" data-m="${e.t==="told"?"exact":"x"}">Put it to them</button>`}</div>`).join('')}</div>
+    <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:`
+    <div class="qgrid">${QG.map(([g,sub,ks])=>`<div class="qcol ${g==='Push'?'push':''}"><h4>${g}${sub?` <em>· ${sub}</em>`:''}</h4>${ks.map(k=>{const none=k==='confront'&&!evFor(p.id).length;return `<button data-q="${k}" ${asked(p.id,k)||h||st.busy||none?'disabled':''} ${none?'title="You have nothing on them yet. Their story, or what others heard, counts."':''}>${Q[k].l}<small>${asked(p.id,k)?'asked':none?'no evidence':'1 hr'}</small></button>`}).join('')}</div>`).join('')}</div>`}`;
+    const lg=$('log');lg.scrollTop=lg.scrollHeight;
+  }else if(G.self){
+    $('panel').innerHTML=`<div class="who"><b>Your own hands</b><span>Room 707 · under your own flashlight</span></div>
+    <p class="say">${esc(SELF[meS()][st.bite?1:0])}</p>
+    <div class="row"><span class="hint">Move the light over your hands.</span><button class="go slim" data-unself="1">Put the light down</button></div>`;
+  }else if(G.peep){const k=G.peep.id,r=info(k);
+    $('panel').innerHTML=`<div class="who"><b>Room ${r.room}</b><span>${esc(r.name)} · through the peephole, the wrong way round</span><span class="acts"><button data-unpeek="1">Step away</button></span></div>
+    <p class="say">${esc(G.peep.text)}</p>
+    <div class="choice two">${h?`<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>${peeksLeft()>0?`<button data-unpeek="1">Look at another door<small>${peeksLeft()} look${peeksLeft()>1?'s':''} left</small></button>`:''}`:`<button class="go" data-knock="${k}">Knock now<small>talk at the chain</small></button>`}</div>`;
+  }else if(G.door){const k=G.door,r=info(k),pk=st.peek&&st.peek[k]===st.day,pl=peeksLeft();
+    $('panel').innerHTML=`<div class="who"><b>Room ${r.room}</b><span>${esc(r.name)} · ${esc(r.job)}</span><span class="acts"><button data-undoor="1">Back</button></span></div>
+    <p class="say">${h?`Curfew. You shouldn’t be out here at all, but nobody is going to open a door now. A tiny lens sits at eye height in ${esc(first(k))}’s door.`:`You stand at ${esc(first(k))}’s door. A tiny lens sits at eye height. Peepholes only work one way, but this building’s were put in backwards.`}</p>
+    <div class="choice two"><button class="${h?'':'go'}" data-knock="${k}" ${h?'disabled':''}>Knock<small>${h?'not after curfew':'talk at the chain'}</small></button><button class="${h&&!pk&&pl>0?'go':''}" data-peek="${k}" ${pk||pl<=0?'disabled':''}>Peephole<small>${pk?'already looked today':pl<=0?'no looks left today':`free · ${pl} of ${PEEKS} looks left today`}</small></button></div>`;
+  }else{
+    $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to red. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
+    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span><button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
+  }
+  const total=Object.values(st.notes).reduce((a,n)=>a+n.length,0);
+  if(!$('book').hidden)st.seen=total;
+  $('badge').textContent=total>(st.seen||0)?total-(st.seen||0):'';
+  BARH=$('panel').offsetHeight;
+  const lab={story:'Story',night:'Night',hands:'Hands',eyes:'Eyes',press:'Pressed',dark:'After curfew',confront:'Confronted',asked:'Asked',pr:'Pushed too far',obj:'Showed me',peep:'Peephole',slip:'Under my door'};
+  $('cards').innerHTML=st.res.map(x=>{const r=info(x.id),n=st.notes[x.id]||[],m=st.mark[x.id]||'';
+    return `<article class="card ${x.out?'out':''}"><h3>${esc(r.name)}<span>${r.room}</span></h3><p class="job">${esc(r.job)}</p>
+    ${x.out?`<span class="stamp ${x.pos?'':'neg'}">Removed day ${x.outDay} · ${x.pos?'positive':'negative'}</span>`:''}
+    ${x.conf?`<span class="stamp neg">Confessed: ${esc(SEC[x.id].what)}</span>`:''}
+    ${st.named&&st.named[x.id]?(N=>N.bad?`<span class="stamp">Attacked me · night ${N.d}</span>`:N.clear?`<span class="stamp neg">Swore nobody is sick · night ${N.d}</span>`:`<span class="stamp">Named sick by ${esc(first(N.by))} · night ${N.d}</span>`)(st.named[x.id]):''}
+    ${st.shut&&st.shut[x.id]===st.day&&!x.out?'<span class="stamp">Door shut on you today</span>':''}
+    <ul>${n.length?n.map((e,i)=>`<li><b>D${e.d} ${e.k==="about"&&e.src?"Per "+esc(first(e.src)):lab[e.k]}:</b> ${rot(e.t,x.id.length*31+i*7.3+e.d)}</li>`).join(''):'<li class="none">Not questioned yet.</li>'}</ul>
+    ${x.out?'':`<button class="mark ${m}" data-mark="${x.id}">${{'':'Tag: none',c:'Seems clean',u:'Unsure',s:'Suspect'}[m]}</button>`}</article>`}).join('');
+  drawModal();save();
+}
+function drawModal(){
+  const md=$('modal'),sh=$('sheet');
+  if(!st.modal){md.hidden=true;return}
+  md.hidden=false;md.classList.toggle('end',st.modal==='end');let h='';
+  if(st.modal==='intro'){const sv=st.saved;h=`<h2>Quarantine order 7-C</h2>
+    <p>Floor seven of the Calloway building is sealed for five days. Something is going round. It starts in the hands and the eyes, and then it starts in the memory. The infected stay polite. They keep telling their stories, but the stories drift.</p>
+    <p>You are the floor warden. Each afternoon you have six hours to knock, ask and watch faces. Each night you may call one name in to the hazmat team. Their lab is never wrong. You might be. Then you sit in 707 with the chain on, and decide which knocks to answer.</p>
+    <details class="found how"><summary>How to play</summary><ul>
+      <li>Every question costs an hour. Six hours, then curfew.</li>
+      <li>Some neighbours hide secrets that have nothing to do with the virus. A liar isn’t always one of them. Press them and they may confess, or shut the door.</li>
+      <li>Everything you hear is evidence. Read someone’s story back to them, or put what a neighbour heard to their face, and watch how they take it.</li>
+      <li>Ask one neighbour about another and compare the stories. Ask to see the things from their stories: a photo, a cat, a piano. Objects don’t misremember.</li>
+      <li>Frightened people run out of patience. The infected never seem to mind.</li>
+      <li>The peepholes were put in backwards. Two looks a day, and they still work after curfew.</li>
+      <li>Each morning, listen to the intercom and check under your door. Notes are unsigned, but the paper says who wrote them.</li>
+      <li>Let a clean neighbour in at night and they’ll tell you something you badly need. Let the wrong one in and you’ll know that too, for a moment.</li>
+      <li>Every hour at a sick door costs you something. If your notes stop making sense, check your hands.</li>
+      <li>Fifteen endings. Every week is different. Sound helps: use headphones, or press M to mute.</li></ul></details>
+    ${sv?`<button class="go" data-cont="1">Continue · ${esc(DIFF[sv.diff]?DIFF[sv.diff].t:'Standard')}, day ${Math.min(sv.day,DAYS)}</button><p class="etone">Or start a new week</p>`:'<p class="etone">Choose your week</p>'}
+    <div class="choice">${Object.entries(DIFF).map(([k,D])=>`<button class="${k===st.diff?'pick':''}" data-diff="${k}">${esc(D.t)}<small>${esc(D.d)}</small></button>`).join('')}</div>`}
+  if(st.modal==='curfew')h=`<h2>Curfew, day ${st.day}</h2><p>Who do you report to the hazmat team tonight? Then lock up. The night is long, and people knock.</p>
+    <div class="picks">${present().map(x=>`<button class="warn" data-report="${x.id}">${info(x.id).room} · ${esc(info(x.id).name)}</button>`).join('')}</div>
+    <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
+  if(st.modal==='morning')h=`<h2>Morning, day ${st.day}</h2>${st.morning.map(l=>`<p>${l}</p>`).join('')}<button class="go" data-close="1">Open your door</button>`;
+  if(st.modal==='end'){
+    const e=st.end,E=ENDINGS.find(x=>x.id===e.id)||ENDINGS[ENDINGS.length-1],ps=present(),nh=ps.filter(x=>!x.inf).length,wrongOne=st.res.find(x=>x.out&&!x.pos),fd=foundEndings();
+    const win=E.tone!=='bad';
+    h=`<p class="etone ${E.tone}">${TONE[E.tone]} · ending ${ENDINGS.indexOf(E)+1} of ${ENDINGS.length} · ${esc(dk().t)}</p><h2>${esc(E.t)}</h2>${e.m.map(l=>`<p>${l}</p>`).join('')}<p>${esc(E.x(wrongOne))}</p>
+    <p><b>${win?'You held the floor.':'You lost the floor.'}</b> Clean neighbours who walked out: ${win?nh:0} of 6. Wrong calls: ${st.wrong}.</p>
+    <div class="scroll"><table><thead><tr><th>Room</th><th>Neighbour</th><th>Truth</th><th>Secret</th></tr></thead><tbody>${st.res.map(x=>`<tr><td>${info(x.id).room}</td><td>${esc(info(x.id).name)}</td><td>${x.out?`Removed day ${x.outDay}, ${x.pos?'infected':'clean'}`:x.inf?`Infected, stage ${x.inf}`:'Clean'}</td><td>${x.sec?esc(SEC[x.id].what)+(x.conf?' (confessed)':''):'None'}</td></tr>`).join('')}<tr><td>707</td><td>You</td><td>${e.why==='exposed'?'Turned':meS()?`Infected, stage ${meS()}`:'Clean'}${st.bite?' (bitten)':''}</td><td>None</td></tr></tbody></table></div>
+    <details class="found"><summary>Endings found: ${fd.length} of ${ENDINGS.length}</summary><ul>${ENDINGS.map(x=>fd.includes(x.id)?`<li class="${x.tone}${x.id===E.id?' now':''}"><b>${esc(x.t)}</b><span>${esc(x.hint)}</span></li>`:`<li class="locked"><b>? ? ?</b><span>${esc(x.hint)}</span></li>`).join('')}</ul></details>
+    <button class="go" data-new="1">New quarantine</button>`;
+  }
+  sh.innerHTML=h;
+  const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont]');
+  if(!g)return;const d=g.dataset;
+  ambStart();
+  if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.peep=G.door=null;render()}
+  else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
+  else if(d.back){A.view=null;render()}
+  else if(d.knock)enter(d.knock);
+  else if(d.peek)peek(d.peek);
+  else if(d.unpeek){G.peep=null;render()}
+  else if(d.undoor){G.door=null;render()}
+  else if(d.mnext){const M=st.morn;if(M&&M.step==='ann'&&M.slip){M.step='slip';sfx.page();render()}else{st.morn=null;st.modal='morning';render()}}
+  else if(d.nc)nightChoice(d.nc);
+  else if(d.nn)nightNext();
+  else if(d.self)checkSelf();
+  else if(d.unself){G.self=0;render()}
+  else if(d.door)enter(d.door);
+  else if(d.q){if(d.q==='confront'){G.pick=true;render()}else if(d.q==='about'){G.pick='who';render()}else ask(d.q)}
+  else if(d.ab)ask('about',{id:d.ab});
+  else if(d.leave){if(!st.busy){st.here=null;st.flash='';G.pick=false;render()}}
+  else if(d.ev)ask('confront',{i:+d.ev,m:d.m});
+  else if(d.unpick){G.pick=false;render()}
+  else if(d.curfew){st.modal='curfew';render()}
+  else if('report' in d){st.modal='';startNight(d.report||null)}
+  else if(d.close){st.modal='';render()}
+  else if(d.mark){const o=['','c','u','s'];st.mark[d.mark]=o[(o.indexOf(st.mark[d.mark]||'')+1)%4];render()}
+  else if(d.new){const fd=foundEndings();st=fresh();st.found=fd;G.self=0;G.peep=G.door=null;render()}
+});
+function setBook(open){const b=$('book');b.hidden=!open;sfx.page();$('nbtn').setAttribute('aria-expanded',open);if(open){render();$('nclose').focus({preventScroll:true})}else{render();$('nbtn').focus({preventScroll:true})}}
+$('nbtn').addEventListener('click',()=>setBook($('book').hidden));
+$('sbtn').addEventListener('click',e=>{e.stopPropagation();setSound(!SND.on)});
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>ambStart(),{passive:true}));
+$('nclose').addEventListener('click',()=>setBook(false));
+document.addEventListener('keydown',e=>{
+  if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey)return setSound(!SND.on);
+  if(e.key==='Escape'){if(!$('book').hidden)return setBook(false);if(G.self&&!st.modal){G.self=0;return render()}if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
+  if(/^[1-6]$/.test(e.key)&&!st.here&&!st.modal&&!G.self&&!st.night&&$('book').hidden&&!e.target.closest?.('input,textarea')&&!G.peep&&!st.morn){const id=(st.res.find(r=>info(r.id).room===700+(+e.key))||{}).id;if(!id)return;if(G.door===id){if(st.hour<HOURS)enter(id)}else if(canApproach(id)){G.door=id;render()}}
+});
+const barObs=new ResizeObserver(()=>{BARH=$('panel').offsetHeight});barObs.observe($('panel'));
+
+function start(data){st=data&&data.res?Object.assign(fresh(data.diff),data,{busy:false}):fresh();if(!(data&&data.res)){const sv=loadSave();if(sv)st.saved=sv}setSound(SND.on);if(data&&data.res&&!data.cast)delete st.cast;if(data&&data.me==null&&data.exp){st.me=40*data.exp;st.bite=true}if(st.here||st.night)resetA();render();requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
