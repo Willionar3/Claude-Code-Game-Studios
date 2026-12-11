@@ -27,6 +27,7 @@ h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em;font-weight:700
 .dot.on{background:var(--flesh)}
 .rot{color:#8e2434;font-style:italic;text-decoration:underline wavy rgba(142,36,52,.5)}
 .feel{color:var(--ink);font-weight:600}.feel.s1{color:#e0a07a}.feel.s2{color:#e9b8a0}.feel.s3{color:#ff9a9e;letter-spacing:.06em}
+.cutb b{color:#ffd27a}.cutb.soon{color:#bba67a}
 .fig{position:absolute;inset:0;background:#0b0906;overflow:hidden}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 .bar{position:absolute;left:0;right:0;bottom:0;z-index:2;max-height:56%;display:flex;flex-direction:column;gap:10px;padding:46px max(3vw,16px) max(14px,env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(8,6,3,0),rgba(8,6,3,.86) 38px,rgba(8,6,3,.94));pointer-events:none}
@@ -261,6 +262,12 @@ const DIFF={
  quiet:{t:'Quiet week',d:'At most one of them, and it spreads slowly. A good first week.',n:()=>rnd()<.25?0:1,spread:.6,grow:.45},
  standard:{t:'Standard',d:'Usually one. Sometimes two. Sometimes none at all.',n:()=>rnd()<.1?0:rnd()<.78?1:2,spread:1,grow:.6},
  outbreak:{t:'Outbreak',d:'Two or three of them from day one, and it moves fast.',n:()=>rnd()<.6?2:3,spread:1.35,grow:.72}};
+/* Supplies and power cuts. food/dose/batt: what you start with. A ration is eaten each morning; without one the day starts an hour down.
+   From cutFrom, a day has a cutChance of a power cut lasting cutLen hours; every action in the dark drains the torch by drain. */
+const SUP={food:3,dose:1,batt:100,patience:40,findFood:.3,findBatt:.35,battFind:40,cutFrom:3,cutChance:.75,cutLen:2,drain:12,peekDrain:6,photoDrain:5};
+const cut=()=>!!(st&&st.cut&&st.cut.d===st.day&&st.hour>=st.cut.from&&st.hour<st.cut.to&&!st.night&&st.hour<HOURS);
+const torchDead=()=>cut()&&st.batt<=0;
+const drainTorch=n=>{if(cut())st.batt=Math.max(0,st.batt-n)};
 const lastDiff=()=>{try{const d=localStorage.getItem('floor7.diff');return DIFF[d]?d:'standard'}catch(e){return 'standard'}};
 const dk=()=>DIFF[st&&st.diff]||DIFF.standard;
 
@@ -274,7 +281,7 @@ function fresh(diff){
   const n=DIFF[diff].n();
   const ids=shuf(pool).slice(0,n),sids=shuf(pool).slice(0,2);
   return {diff,day:1,hour:0,me:0,bite:false,evid:[],here:null,wrong:0,modal:'intro',flash:'',talk:[],asked:{},hallLine:pick(HALL),entry:'',busy:false,shut:{},seen:0,cast,
-    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null};
+    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0};
 }
 function tipFor(p){
   const S=SEC[p.id];if(!S.tip)return '';
@@ -451,7 +458,7 @@ const canApproach=id=>{const p=P(id);return !!p&&!p.out&&(st.hour<HOURS||peeksLe
 function peek(id){
   const p=P(id);if(!p||p.out||st.busy||peeksLeft()<=0)return;
   st.peek=st.peek||{};if(st.peek[id]===st.day)return;st.peek[id]=st.day;
-  st.peeks={d:st.day,n:PEEKS-peeksLeft()+1};sfx.lens();
+  st.peeks={d:st.day,n:PEEKS-peeksLeft()+1};sfx.lens();drainTorch(SUP.peekDrain);
   const F=first(id),s=p.inf;let sc='norm',text,ev=null,sec=false;
   if(s===3){sc=rnd()<.5?'door':'still';const I=PEEK.inf[sc==='door'?4:3];text=I[0](F);ev=I[1]}
   else if(s===2){sc='wall';text=PEEK.inf[2][0](F);ev=PEEK.inf[2][1]}
@@ -572,7 +579,9 @@ function ask(k,x){
   const p=P(st.here);if(!p||st.busy||st.hour>=HOURS||asked(p.id,k))return;
   const E=k==='confront'&&x&&st.evid[x.i];if(k==='confront'&&!E)return;
   if(k==='about'&&!(x&&x.id&&P(x.id)&&!P(x.id).out&&x.id!==p.id))return;
-  st.hour++;st.asked[p.id+k]=1;G.pick=false;
+  if((k==='hands'||k==='eyes'||k==='obj')&&torchDead())return;
+  drainTorch(SUP.drain);
+  if(k==='about'&&st.freeQ===p.id)st.freeQ=0;else st.hour++;st.asked[p.id+k]=1;G.pick=false;
   const a=E?confrontAns(p,E,x.m):k==='about'?aboutAns(p,x.id):answer(p,k),t=now();
   st.me+=p.mim?3:[0,1,3,6][p.inf];
   st.talk.push({w:'you',t:a.q||Q[k].q},{w:'them',t:a.say});
@@ -795,8 +804,14 @@ function nightFall(id,pre){
     if(s)m.push(['','You wake up scratching your wrist. You don’t remember starting.','You slept wonderfully. Deep and warm. That should worry you more than it does.','You woke up standing at your door with your hand on the chain. You don’t know how long you were there.'][s]);}
   if(!st.mimic&&st.day+1===MIMIC_DAY){const c=present().filter(x=>!x.inf);if(c.length){const w=pick(c);w.mim=MIMIC_DAY;st.mimic=w.id;
     m.push('A note is taped to your door, in pencil, pressed so hard it tore: “Something came up the stairwell last night. It is wearing one of us. It got the face right. Check the photos.”')}}
+  if(st.food>0){st.food--;st.hungry=0}else{st.hungry=st.day+1;m.push('There’s nothing left to eat. Your hands shake on the chain. You lose the first hour of the day just getting up.')}
+  if(rnd()<SUP.findFood){st.food++;m.push('A ration pack was left outside your door in the night. No note.')}
+  if(st.batt<100&&rnd()<SUP.findBatt){st.batt=Math.min(100,st.batt+SUP.battFind);m.push('Someone left two torch batteries on your mat, standing upright, side by side.')}
+  st.cut=null;if(st.day+1>=SUP.cutFrom&&rnd()<SUP.cutChance){const f=1+Math.floor(rnd()*(HOURS-SUP.cutLen-1));st.cut={d:st.day+1,from:f,to:f+SUP.cutLen};
+    m.push(`A notice is taped to the stairwell door: <b>power to the seventh floor will be cut from ${f+2}:00 to ${f+2+SUP.cutLen}:00 pm today.</b> Keep a torch by you.`)}
+  st.freeQ=0;
   st.res.forEach(x=>x.pr=(x.pr||0)*.4);
-  st.day++;st.hour=0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
+  st.day++;st.hour=st.hungry===st.day?1:0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
   const ni=present().filter(x=>x.inf||x.mim).length,nh=present().length-ni;
   if(ni&&ni>=nh)return finish('overrun',m);
   if(st.day>DAYS)return finish('final',m);
@@ -1216,8 +1231,26 @@ function drawPhoto(p,t){
   darkness(400,226,180,480,.5);
   const f=1-(t-A.vt)/.3;if(f>0){cx.fillStyle=`rgba(0,0,0,${f})`;cx.fillRect(-800,-800,2400,2100)}
 }
+/** Free actions at the door: a ration (once a day each) or your one dose. */
+function give(kind){
+  const p=P(st.here);if(!p||st.busy||A.view)return;const n=first(p.id),obs=t=>st.talk.push({w:'obs',t}),say=t=>st.talk.push({w:'them',t}),note=t=>(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'gift',t});
+  const cold=p.inf>=2||p.mim;
+  if(kind==='food'){if(st.food<=0||st.asked[p.id+'food'])return;st.food--;st.asked[p.id+'food']=1;sfx.page();
+    st.talk.push({w:'you',t:'Here. I can spare one.'});
+    if(cold){obs(`${n} takes the ration without looking at it, and doesn’t say thank you. It goes into a pocket. You don’t think it will be eaten.`);note('Gave them a ration. They took it without looking at it. No thanks, no interest.')}
+    else{p.pr=Math.max(0,(p.pr||0)-SUP.patience);st.freeQ=p.id;say(pick([`Oh. Oh, thank you. I haven’t eaten since yesterday.`,`You’re kind. Nobody’s been kind all week.`,`…Thank you. Really. Ask me anything you like.`]));
+      obs(`${n} tears it open right there in the gap. They’ll tell you about anyone on the floor, no charge.`);note('Gave them a ration. Grateful, ate it on the spot.')}}
+  if(kind==='dose'){if(st.dose<=0||st.asked[p.id+'dose'])return;st.dose--;st.asked[p.id+'dose']=1;sfx.click();
+    st.talk.push({w:'you',t:'Take this. It’s the only dose I have.'});
+    if(p.mim){obs(`${n} swallows it and smiles at you. Nothing changes.`)}
+    else if(p.inf){p.inf--;obs(`${n} swallows it dry, and for a moment their eyes water.`)}
+    else{p.pr=Math.max(0,(p.pr||0)-SUP.patience);say('I’m not sick. But… thank you. I’ll remember this.')}
+    note('Gave them my dose.')}
+  render();
+}
+function takeDose(){if(st.dose<=0)return;st.dose--;st.me=Math.max(0,st.me-35);sfx.click();st.flash='You swallow the dose dry. Twenty minutes later the itch in your wrist goes quiet.';G.self=0;render()}
 function showPhoto(){
-  const p=P(st.here);if(!p||st.busy||A.view)return;A.view='photo';A.vt=now();sfx.page();
+  const p=P(st.here);if(!p||st.busy||A.view||torchDead())return;A.view='photo';A.vt=now();sfx.page();drainTorch(SUP.photoDrain);
   if(!st.asked[p.id+'photo']){st.asked[p.id+'photo']=1;const n=first(p.id);
     const t=p.mim?`You hold the day-one photo up beside the gap. The face is right. The rest isn’t, quite: the neck is longer, the eyes sit further apart, the arms hang lower. You can’t make the two of them line up.`
       :p.inf>=2?`Beside the photo, the change is plain. One eye has wandered off to the side, and the mouth sits crooked. ${n} doesn’t ask what you’re looking at.`
@@ -1858,6 +1891,13 @@ function post(t){
   const g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.35,CW/2,CH/2,Math.max(CW,CH)*.75);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,.88)');cx.fillStyle=g;cx.fillRect(0,0,CW,CH);
   const fu=reduced?1:(t-(G.fadeT||0))/.35;if(fu<1){cx.fillStyle=`rgba(4,3,1,${.9*(1-fu)})`;cx.fillRect(0,0,CW,CH)}
+  if(cut()&&!st.modal){/* power cut: only the torch, which follows the pointer and dims as the battery runs down */
+    const m=st.here||G.self||G.peep?A.mouse:G.mp,live=m&&now()-m.at<4;
+    const px=live?m.x*view.s+view.ox:CW/2+Math.sin(t*.7)*CW*.12,py=live?m.y*view.s+view.oy:CH*.38+Math.sin(t*1.1)*CH*.05;
+    const b=st.batt/100,fl=b<.25&&!reduced&&Math.sin(t*23)+Math.sin(t*7.3)>1.4?.3:1,R=Math.min(CW,CH)*(.16+.14*b)*fl;
+    const g2=cx.createRadialGradient(px,py,R*.2,px,py,R*1.6);g2.addColorStop(0,'rgba(2,2,1,0)');g2.addColorStop(.55,'rgba(2,2,1,.55)');g2.addColorStop(1,'rgba(2,2,1,.95)');
+    cx.fillStyle=st.batt<=0?'rgba(2,2,1,.94)':g2;cx.fillRect(0,0,CW,CH)}
+  if(cut()!==!!G.cutOn){G.cutOn=cut();if(G.cutOn)sfx.click()}
   const s=st&&meS();
   if(s){/* heartbeat: a double thump at the edges of your vision, faster as you get worse */
     const ph=(t*[0,1.1,1.45,1.9][s])%1,beat=reduced?.5:Math.exp(-ph*14)+.6*Math.exp(-Math.max(0,ph-.18)*14)*(ph>.18);
@@ -1900,10 +1940,10 @@ function rot(text,seed){
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
 /* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
-const NBC=[['talk','Talk',['story','confront','press','pr','asked']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
+const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
 const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole',night:'Nights and after curfew',heard:'What others say about them'};
 const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
-const NLAB={photo:'against the photo',dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+const NLAB={gift:'given something',photo:'against the photo',dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
 /* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
 function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
 function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
@@ -1941,7 +1981,7 @@ function render(){
   const h=st.hour>=HOURS;
   if(h&&!SND.cur&&!st.night)sfx.buzz();SND.cur=h;
   const ne=st.night&&st.night.ev[st.night.i];
-  $('stat').innerHTML=`<span>${ne?'Night':'Day'} <b>${Math.min(st.day,DAYS)} of ${DAYS}</b></span><span><b>${ne?ne.time:h?'8:00 pm, curfew':`${st.hour+2}:00 pm`}</b></span>${ne?'':`<span>${HOURS-st.hour} hours left</span>`}<span>You feel <span class="feel s${meS()}">${FEEL[meS()]}</span></span>`;
+  $('stat').innerHTML=`<span>${ne?'Night':'Day'} <b>${Math.min(st.day,DAYS)} of ${DAYS}</b></span><span><b>${ne?ne.time:h?'8:00 pm, curfew':`${st.hour+2}:00 pm`}</b></span>${ne?'':`<span>${HOURS-st.hour} hours left</span>`}<span>You feel <span class="feel s${meS()}">${FEEL[meS()]}</span></span>${ne?'':`<span title="Rations: you eat one each morning">Rations <b>${st.food}</b></span><span title="Doses of medicine">Dose <b>${st.dose}</b></span><span title="Torch battery">Torch <b>${st.batt}%</b></span>`}${cut()?'<span class="cutb"><b>Power out</b></span>':st.cut&&st.cut.d===st.day&&st.hour<st.cut.from&&!ne?`<span class="cutb soon">Power cut at ${st.cut.from+2}:00</span>`:''}`;
   const p=st.here&&P(st.here);
   cv.setAttribute('aria-label',p?`${info(p.id).name} watching you through the chained door gap`:'The seventh-floor hallway with six numbered doors');
   if(ne){
@@ -1961,17 +2001,17 @@ function render(){
   }else if(p){
     const r=info(p.id);
     const pat=100-(p.pr||0);
-    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${!A.view&&!G.pick?`<button data-photo="1" ${st.busy?'disabled':''} title="Free. Everyone’s photo from the residents’ board, taken on day one">Their photo</button>`:''}${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
+    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${!A.view&&!G.pick?`<button data-give="food" ${st.busy||st.food<=0||st.asked[p.id+'food']?'disabled':''} title="Free. You have ${st.food} left, and you eat one each morning">Ration · ${st.food}</button><button data-give="dose" ${st.busy||st.dose<=0||st.asked[p.id+'dose']?'disabled':''} title="Free. Pushes an infection back one stage. You only have ${st.dose}">Dose · ${st.dose}</button>`:''}${!A.view&&!G.pick?`<button data-photo="1" ${st.busy||torchDead()?'disabled':''} title="Free. Everyone’s photo from the residents’ board, taken on day one">Their photo</button>`:''}${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
     <div class="log say" id="log"><p class="obs">${esc(st.entry)}</p>${st.talk.map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
     ${G.pick==="who"?`<div class="evl"><p class="hint">Who do you want to ask ${esc(first(p.id))} about? It costs an hour.</p><div class="row">${present().filter(o=>o.id!==p.id).map(o=>`<button data-ab="${o.id}">${info(o.id).room} · ${esc(first(o.id))}</button>`).join("")}</div></div>
     <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:G.pick?`<div class="evl"><p class="hint">Pick what to put to ${esc(first(p.id))}. It costs an hour.</p>${evFor(p.id).map(e=>`<div class="evr"><span>${esc(evLabel(e))}</span>${e.t==='story'?`<button data-ev="${e.i}" data-m="exact">Read it back</button><button data-ev="${e.i}" data-m="wrong" title="Change one detail and see if they correct you">Read it back wrong</button>`:`<button data-ev="${e.i}" data-m="${e.t==="told"?"exact":"x"}">Put it to them</button>`}</div>`).join('')}</div>
     <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:`
-    <div class="qgrid">${QG.map(([g,sub,ks])=>`<div class="qcol ${g==='Push'?'push':''}"><h4>${g}${sub?` <em>· ${sub}</em>`:''}</h4>${ks.map(k=>{const none=k==='confront'&&!evFor(p.id).length;return `<button data-q="${k}" ${asked(p.id,k)||h||st.busy||none?'disabled':''} ${none?'title="You have nothing on them yet. Their story, or what others heard, counts."':''}>${Q[k].l}<small>${asked(p.id,k)?'asked':none?'no evidence':'1 hr'}</small></button>`}).join('')}</div>`).join('')}</div>`}`;
+    <div class="qgrid">${QG.map(([g,sub,ks])=>`<div class="qcol ${g==='Push'?'push':''}"><h4>${g}${sub?` <em>· ${sub}</em>`:''}</h4>${ks.map(k=>{const none=k==='confront'&&!evFor(p.id).length,dark=(k==='hands'||k==='eyes'||k==='obj')&&torchDead();return `<button data-q="${k}" ${asked(p.id,k)||h||st.busy||none||dark?'disabled':''} ${none?'title="You have nothing on them yet. Their story, or what others heard, counts."':''}>${Q[k].l}<small>${asked(p.id,k)?'asked':none?'no evidence':(k==='hands'||k==='eyes'||k==='obj')&&torchDead()?'torch is dead':k==='about'&&st.freeQ===p.id?'free':'1 hr'}</small></button>`}).join('')}</div>`).join('')}</div>`}`;
     const lg=$('log');lg.scrollTop=lg.scrollHeight;
   }else if(G.self){
     $('panel').innerHTML=`<div class="who"><b>Your own hands</b><span>Room 707 · under your own flashlight</span></div>
     <p class="say">${esc(SELF[meS()][st.bite?1:0])}</p>
-    <div class="row"><span class="hint">Move the light over your hands.</span><button class="go slim" data-unself="1">Put the light down</button></div>`;
+    <div class="row"><span class="hint">Move the light over your hands.</span>${st.dose>0?'<button class="slim" data-dose="1">Take your dose</button>':''}<button class="go slim" data-unself="1">Put the light down</button></div>`;
   }else if(G.peep){const k=G.peep.id,r=info(k);
     $('panel').innerHTML=`<div class="who"><b>Room ${r.room}</b><span>${esc(r.name)} · through the peephole, the wrong way round</span><span class="acts"><button data-unpeek="1">Step away</button></span></div>
     <p class="say">${esc(G.peep.text)}</p>
@@ -2008,6 +2048,8 @@ function drawModal(){
       <li>Ask one neighbour about another and compare the stories. Ask to see the things from their stories: a photo, a cat, a piano. Objects don’t misremember.</li>
       <li>Frightened people run out of patience. The infected never seem to mind.</li>
       <li>You have everyone’s photo from the residents’ board, taken on day one. Hold it up at the door: it costs nothing, and faces change.</li>
+      <li>You eat a ration every morning. Give one away and a frightened neighbour will tell you what they know. The sick don’t care about food. Your one dose pushes an infection back a stage, theirs or yours.</li>
+      <li>Later in the week the power gets cut. In the dark, every action drains your torch, and with a dead torch you can’t examine anyone.</li>
       <li>The peepholes were put in backwards. Two looks a day, and they still work after curfew.</li>
       <li>Each morning, listen to the intercom and check under your door. Notes are unsigned, but the paper says who wrote them.</li>
       <li>Let a clean neighbour in at night and they’ll tell you something you badly need. Let the wrong one in and you’ll know that too, for a moment.</li>
@@ -2032,7 +2074,7 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
@@ -2040,6 +2082,8 @@ document.addEventListener('click',e=>{
   else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
   else if(d.back){A.view=null;render()}
   else if(d.photo)showPhoto();
+  else if(d.give)give(d.give);
+  else if(d.dose)takeDose();
   else if(d.knock)enter(d.knock);
   else if(d.peek)peek(d.peek);
   else if(d.unpeek){G.peep=null;render()}
