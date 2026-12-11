@@ -92,6 +92,27 @@ button.go small{color:#4a3d1a}
 .book>p{margin:4px 0 14px;color:var(--dim)}
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media (prefers-reduced-motion:reduce){.book{transition:none}}
+.nbgrid{display:grid;grid-template-columns:minmax(78px,1.5fr) repeat(7,minmax(0,1fr));gap:3px;background:var(--paper);padding:10px;border-radius:2px;color:var(--pink)}
+.nbh{font:700 10px "Archivo Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#6b6248;text-align:center;align-self:end;padding-bottom:2px;overflow:hidden;text-overflow:ellipsis}
+.book .nbgrid button{min-height:36px;padding:2px 4px;border-radius:2px;font:600 14px "Archivo Narrow",sans-serif;text-align:center;background:transparent;border:1px solid #b5ab88;color:#7c7358}
+.book .nbgrid button:hover:not(:disabled){background:#cbc199;border-color:var(--pink)}
+.book .nbgrid .nbn{text-align:left;color:var(--pink);border-color:transparent;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.nbn i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;border:1.5px solid #8f866a}.nbn i.c{background:#4a5a32;border-color:#4a5a32}.nbn i.u{background:#9b7a2a;border-color:#9b7a2a}.nbn i.s{background:#8e2c35;border-color:#8e2c35}
+.book .nbgrid .nbn.out{opacity:.5;text-decoration:line-through}
+.book .nbgrid .nbc.has{background:#e9e1bd;color:var(--pink);border-color:#8f866a}
+.book .nbgrid .nbc.new{box-shadow:inset 0 0 0 2px #c9a640}
+.book .nbgrid .nbc.clash{background:#8e2c35;color:#fff;border-color:#8e2c35}
+.nbkey{margin:8px 2px 0;font-size:12px;color:var(--dim)}
+.nbclash{margin-top:12px;background:var(--paper);color:var(--pink);padding:12px 14px;border-radius:2px;border-left:4px solid #8e2c35;display:flex;flex-direction:column;gap:6px}
+.nbclash h4,.dsec h4{margin:0;font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a2e34}
+.book .nbclash button{background:transparent;color:var(--pink);border:0;padding:2px 0;min-height:0;font:400 14px/1.35 "Archivo Narrow",sans-serif;text-align:left}.book .nbclash button:hover{text-decoration:underline;background:transparent}
+.nbtabs{display:flex;gap:3px;margin:0 0 -2px;flex-wrap:wrap}
+.book .nbtabs button{min-height:32px;padding:4px 9px;font-size:14px;border-radius:4px 4px 0 0;background:#2b2414;border-color:#4d4430;border-bottom:0}
+.book .nbtabs button.on{background:var(--paper);color:var(--pink);border-color:var(--paper)}
+.book .nbtabs button.out{opacity:.5}
+.dsec{border-top:1px dashed #a89e7c;padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.vers{width:100%;font-size:13px;border-collapse:collapse}.vers td,.vers th{padding:3px 6px 3px 0;border-bottom:1px solid #c5bb96}.vers mark{background:#e6a3a3;color:inherit;padding:0 2px}
+.card .todo{font-size:13px;color:#7c7358;margin:0}
 .card{background:var(--paper);color:var(--pink);padding:14px 16px 12px;border-radius:2px;box-shadow:0 2px 0 #00000066;display:flex;flex-direction:column;gap:8px}
 .card.out{opacity:.62}
 .card h3{margin:0;font-size:20px;line-height:1.1;display:flex;justify-content:space-between;gap:8px}
@@ -137,7 +158,7 @@ td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid #b5ab88;vert
   <section class="bar" id="panel" aria-live="polite"></section>
   <aside class="book" id="book" hidden aria-label="Case notebook">
     <div class="bhead"><h2>Case notebook</h2><button class="slim" id="nclose">Close</button></div>
-    <p>Every answer is written down here. Watch their faces too: the eyes give things away.</p>
+    <p id="nbsub">Every answer is written down here. Watch their faces too: the eyes give things away.</p>
     <div class="cards" id="cards"></div>
   </aside>
 </main>
@@ -555,7 +576,7 @@ function ask(k,x){
   st.me+=[0,1,3,6][p.inf];
   st.talk.push({w:'you',t:a.q||Q[k].q},{w:'them',t:a.say});
   if(a.obs)st.talk.push({w:'obs',t:a.obs});
-  if(a.noteTo){(st.notes[a.noteTo]=st.notes[a.noteTo]||[]).push({d:st.day,k,t:a.note,src:p.id});(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'asked',t:`Asked them about ${first(a.noteTo)}. Their answer is on ${first(a.noteTo)}’s card.`})}
+  if(a.noteTo){(st.notes[a.noteTo]=st.notes[a.noteTo]||[]).push({d:st.day,k,t:a.note,src:p.id});(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'asked',t:`Asked them about ${first(a.noteTo)}. Their answer is in ${first(a.noteTo)}’s file.`})}
   else (st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k,t:a.note});
   pressure(p,k,x,a);
   A.tu=t+Math.min(4,Math.max(.9,a.say.length*.035));A.ln=0;
@@ -1691,6 +1712,39 @@ function rot(text,seed){
   if(s===3&&u(.9)<.3)return '<span class="rot">Everyone is fine. Everyone is fine. Everyone is fine.</span>';
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
+/* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
+const NBC=[['talk','Talk',['story','confront','press','pr','asked']],['hands','Hands',['hands']],['eyes','Eyes',['eyes']],['obj','Item',['obj']],['peep','Peep',['peep']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
+const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole',night:'Nights and after curfew',heard:'What others say about them'};
+const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
+const NLAB={dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+/* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
+function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
+function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
+function stamps(x){return `${x.out?`<span class="stamp ${x.pos?'':'neg'}">Removed day ${x.outDay} · ${x.pos?'positive':'negative'}</span>`:''}
+    ${x.conf?`<span class="stamp neg">Confessed: ${esc(SEC[x.id].what)}</span>`:''}
+    ${st.named&&st.named[x.id]?(N=>N.bad?`<span class="stamp">Attacked me · night ${N.d}</span>`:N.clear?`<span class="stamp neg">Swore nobody is sick · night ${N.d}</span>`:`<span class="stamp">Named sick by ${esc(first(N.by))} · night ${N.d}</span>`)(st.named[x.id]):''}
+    ${st.shut&&st.shut[x.id]===st.day&&!x.out?'<span class="stamp">Door shut on you today</span>':''}`}
+const tagBtn=x=>x.out?'':`<button class="mark ${st.mark[x.id]||''}" data-mark="${x.id}">${{'':'Tag: none',c:'Seems clean',u:'Unsure',s:'Suspect'}[st.mark[x.id]||'']}</button>`;
+function overview(){
+  const rows=st.res.map(x=>{const r=info(x.id),n=st.notes[x.id]||[],cl=clash(x.id);
+    return `<button class="nbn ${x.out?'out':''}" data-nbv="${x.id}" aria-label="Open ${esc(r.name)}’s file"><i class="${st.mark[x.id]||''}"></i><b>${r.room}</b><span>${esc(first(x.id))}</span></button>`+
+    NBC.map(([c,l])=>{const m=n.filter(e=>colOf(e.k)===c),k=m.length,nw=m.some(e=>e.d===st.day),cc=c==='talk'&&cl;
+      return `<button class="nbc ${k?'has':''} ${nw?'new':''} ${cc?'clash':''}" data-nbv="${x.id}" data-sec="${c}" aria-label="${esc(first(x.id))}, ${l}: ${k} note${k===1?'':'s'}${cc?', story doesn’t match':''}">${cc?'≠':k||'·'}</button>`}).join('')}).join('');
+  const cls=st.res.map(x=>[x,clash(x.id)]).filter(a=>a[1]);
+  return `<div class="nbgrid"><span class="nbh"></span>${NBC.map(c=>`<span class="nbh">${c[1]}</span>`).join('')}${rows}</div>
+  <p class="nbkey">Numbers count your notes. Gold edge: new today. <b style="color:#e6a3a3">≠</b>: their story doesn’t match itself. The dot is your tag.</p>
+  ${cls.length?`<div class="nbclash"><h4>Stories that don’t match</h4>${cls.map(([x,c])=>`<button data-nbv="${x.id}" data-sec="talk"><b>${info(x.id).room} ${esc(first(x.id))}:</b> ${[c.A.length>1?c.A.map(esc).join(' or '):'',c.B.length>1?c.B.map(esc).join(' or '):''].filter(Boolean).join('; ')}</button>`).join('')}</div>`:''}`;
+}
+function dossier(id){
+  const x=P(id),r=info(id),n=st.notes[id]||[],cl=clash(id),seed=id.length*31;
+  const tabs=`<nav class="nbtabs"><button data-nbv="">All</button>${st.res.map(y=>`<button class="${y.id===id?'on':''} ${y.out?'out':''}" data-nbv="${y.id}">${info(y.id).room}</button>`).join('')}</nav>`;
+  let vt='';if(cl){const f=cl.v[0];vt=`<section class="dsec"><h4>Versions of their story</h4><table class="vers"><tr><th>Who</th><th>Day</th><th colspan="2">Details</th></tr>${cl.v.map(v=>`<tr><td>${esc(v.src)}</td><td>${v.d}</td><td>${v.a!==f.a?`<mark>${esc(v.a)}</mark>`:esc(v.a)}</td><td>${v.b!==f.b?`<mark>${esc(v.b)}</mark>`:esc(v.b)}</td></tr>`).join('')}</table></section>`}
+  const secs=NBC.map(([c])=>{const m=n.map((e,i)=>[e,i]).filter(([e])=>colOf(e.k)===c);if(!m.length)return '';
+    return `<section class="dsec" id="nbs-${c}"><h4>${NBL[c]}</h4><ul>${m.map(([e,i])=>`<li><b>D${e.d}${e.src?' · per '+esc(first(e.src)):NLAB[e.k]?' · '+NLAB[e.k]:''}:</b> ${rot(e.t,seed+i*7.3+e.d)}</li>`).join('')}</ul></section>`}).join('');
+  const todo=NBC.filter(([c])=>!n.some(e=>colOf(e.k)===c)).map(c=>c[1]);
+  return `${tabs}<article class="card ${x.out?'out':''}"><h3>${esc(r.name)}<span>${r.room}</span></h3><p class="job">${esc(r.job)}</p>${stamps(x)}${tagBtn(x)}
+  ${vt}${secs||'<p class="none">Not questioned yet.</p>'}${todo.length&&!x.out?`<p class="todo">Nothing yet on: ${todo.join(', ')}.</p>`:''}</article>`;
+}
 /* Autosave: a reload picks the week back up. Cleared when the week ends. */
 const SAVE='floor7.save';
 function save(){try{if(!st||st.modal==='intro')return;if(st.modal==='end')return localStorage.removeItem(SAVE);const o=Object.assign({},st);delete o.saved;localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}}
@@ -1747,15 +1801,10 @@ function render(){
   if(!$('book').hidden)st.seen=total;
   $('badge').textContent=total>(st.seen||0)?total-(st.seen||0):'';
   BARH=$('panel').offsetHeight;
-  const lab={story:'Story',night:'Night',hands:'Hands',eyes:'Eyes',press:'Pressed',dark:'After curfew',confront:'Confronted',asked:'Asked',pr:'Pushed too far',obj:'Showed me',peep:'Peephole',slip:'Under my door'};
-  $('cards').innerHTML=st.res.map(x=>{const r=info(x.id),n=st.notes[x.id]||[],m=st.mark[x.id]||'';
-    return `<article class="card ${x.out?'out':''}"><h3>${esc(r.name)}<span>${r.room}</span></h3><p class="job">${esc(r.job)}</p>
-    ${x.out?`<span class="stamp ${x.pos?'':'neg'}">Removed day ${x.outDay} · ${x.pos?'positive':'negative'}</span>`:''}
-    ${x.conf?`<span class="stamp neg">Confessed: ${esc(SEC[x.id].what)}</span>`:''}
-    ${st.named&&st.named[x.id]?(N=>N.bad?`<span class="stamp">Attacked me · night ${N.d}</span>`:N.clear?`<span class="stamp neg">Swore nobody is sick · night ${N.d}</span>`:`<span class="stamp">Named sick by ${esc(first(N.by))} · night ${N.d}</span>`)(st.named[x.id]):''}
-    ${st.shut&&st.shut[x.id]===st.day&&!x.out?'<span class="stamp">Door shut on you today</span>':''}
-    <ul>${n.length?n.map((e,i)=>`<li><b>D${e.d} ${e.k==="about"&&e.src?"Per "+esc(first(e.src)):lab[e.k]}:</b> ${rot(e.t,x.id.length*31+i*7.3+e.d)}</li>`).join(''):'<li class="none">Not questioned yet.</li>'}</ul>
-    ${x.out?'':`<button class="mark ${m}" data-mark="${x.id}">${{'':'Tag: none',c:'Seems clean',u:'Unsure',s:'Suspect'}[m]}</button>`}</article>`}).join('');
+  if(G.nb&&!P(G.nb))G.nb=null;
+  $('cards').innerHTML=G.nb?dossier(G.nb):overview();
+  $('nbsub').textContent=G.nb?'One neighbour, everything you have on them. Tabs along the top.':'Each square is a kind of evidence. Tap a row or a square to open their file.';
+  if(G.nbSec){const el=document.getElementById('nbs-'+G.nbSec);G.nbSec=null;if(el)el.scrollIntoView({block:'start'})}
   drawModal();save();
 }
 function drawModal(){
@@ -1795,9 +1844,10 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv]');
   if(!g)return;const d=g.dataset;
   ambStart();
+  if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
   if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.peep=G.door=null;render()}
   else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
   else if(d.back){A.view=null;render()}
@@ -1829,7 +1879,7 @@ $('sbtn').addEventListener('click',e=>{e.stopPropagation();setSound(!SND.on)});
 $('nclose').addEventListener('click',()=>setBook(false));
 document.addEventListener('keydown',e=>{
   if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey)return setSound(!SND.on);
-  if(e.key==='Escape'){if(!$('book').hidden)return setBook(false);if(G.self&&!st.modal){G.self=0;return render()}if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
+  if(e.key==='Escape'){if(!$('book').hidden){if(G.nb){G.nb=null;return render()}return setBook(false)}if(G.self&&!st.modal){G.self=0;return render()}if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
   if(/^[1-6]$/.test(e.key)&&!st.here&&!st.modal&&!G.self&&!st.night&&$('book').hidden&&!e.target.closest?.('input,textarea')&&!G.peep&&!st.morn){const id=(st.res.find(r=>info(r.id).room===700+(+e.key))||{}).id;if(!id)return;if(G.door===id){if(st.hour<HOURS)enter(id)}else if(canApproach(id)){G.door=id;render()}}
 });
 const barObs=new ResizeObserver(()=>{BARH=$('panel').offsetHeight});barObs.observe($('panel'));
