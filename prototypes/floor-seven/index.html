@@ -685,8 +685,16 @@ function setSound(on){SND.on=on;try{localStorage.setItem('floor7.mute',on?'0':'1
 const noteDark=(id,t)=>(st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'dark',t});
 function nightChoice(c){
   const N8=st.night,e=N8.ev[N8.i],p=e.who&&P(e.who),n=p&&first(p.id),t=now();
-  if(!e||N8.ph!=='wait'||st.busy)return;
+  /* After a look through the peephole you still get to decide: answer, or leave it. */
+  const fromPeep=N8.ph==='peep';
+  if(!e||!(N8.ph==='wait'||fromPeep&&c!=='peep')||st.busy)return;
+  if(fromPeep)N8.seen=N8.out;
   resetA();A.tu=t+2.5;
+  if(c==='quiet'&&fromPeep){N8.ph='done';
+    N8.out={knock:`You step back from the lens and don’t make a sound. ${n} waits on the other side for a long time. Then the shadow under the door is gone.`,walk:'You let the chain be and go back to bed. It goes on for a while, then stops.',visit:`You step back from the lens and don’t answer. They knock twice more, then give up. You hear ${n} crying all the way back to their door.`,ghost:'You step back from the lens. The knocking stops the moment you stop thinking about it.'}[e.k];
+    if(e.k==='visit')noteDark(p.id,`Came to my door upset at ${e.time}. I looked, and didn’t answer.`);
+    return render();
+  }
   if(c==='quiet'){N8.ph='done';
     N8.out={knock:'You hold your breath. The shadow under the door stays for a long time. Then it’s gone, and you never hear footsteps leave.',walk:'You stay in bed and listen until it stops.',visit:`They knock twice more, then give up. You hear ${n} crying all the way back to their door.`,ghost:'The knocking stops the moment you stop thinking about it.'}[e.k];
     if(e.k==='knock'){addEv({t:'claim',about:e.claim,time:e.time});if(e.claim===e.who)st.evid[st.evid.length-1].self=true}
@@ -736,7 +744,7 @@ function nightSfx(e){if(!e)return;if(['knock','visit','ghost'].includes(e.k))sfx
   if(e.k==='walk')sfx.steps(7,.3);if(e.k==='van'){sfx.steps(10,.2,.25);setTimeout(()=>sfx.slam(),3000)}}
 function nightNext(){
   const N8=st.night;if(!N8||st.busy)return;
-  if(N8.i<N8.ev.length-1){N8.i++;N8.ph='wait';N8.out='';N8.t0=now();nightSfx(N8.ev[N8.i]);resetA();return render()}
+  if(N8.i<N8.ev.length-1){N8.i++;N8.ph='wait';N8.out='';N8.seen='';N8.t0=now();nightSfx(N8.ev[N8.i]);resetA();return render()}
   st.night=null;nightFall(N8.rep,N8.morn);
 }
 function nightFall(id,pre){
@@ -1696,10 +1704,10 @@ function render(){
   const p=st.here&&P(st.here);
   cv.setAttribute('aria-label',p?`${info(p.id).name} watching you through the chained door gap`:'The seventh-floor hallway with six numbered doors');
   if(ne){
-    const N8=st.night,e=ne,last=N8.i>=N8.ev.length-1,ask=['knock','walk','visit','ghost'].includes(e.k)&&N8.ph==='wait';
+    const N8=st.night,e=ne,last=N8.i>=N8.ev.length-1,ask=['knock','walk','visit','ghost'].includes(e.k)&&(N8.ph==='wait'||N8.ph==='peep'),peepd=N8.ph==='peep';
     $('panel').innerHTML=`<div class="who"><b>${e.time}</b><span>Room 707 · night ${st.day} · ${N8.ph==='in'?'the chain is off':'the chain is on'}</span></div>
-    <div class="log say" id="log"><p>${esc(nightIntro(e))}</p>${N8.out?`<p class="obs${A.lunge?' bad':''}">${esc(N8.out)}</p>`:''}</div>
-    <div class="${ask?'choice':'row'}">${ask?`<button data-nc="peep">${e.k==='walk'?'Look out':'Peephole'}<small>see who</small></button>${e.k==='walk'?'<button data-nc="chain" class="risk">Open on the chain<small>risky</small></button>':'<button data-nc="in" class="risk">Let them in<small>a gamble</small></button>'}<button data-nc="quiet">Stay still<small>wait it out</small></button>`
+    <div class="log say" id="log"><p>${esc(nightIntro(e))}</p>${N8.seen&&!peepd?`<p class="obs">${esc(N8.seen)}</p>`:''}${N8.out?`<p class="obs${A.lunge?' bad':''}">${esc(N8.out)}</p>`:''}</div>
+    <div class="${ask?peepd?'choice two':'choice':'row'}">${ask&&peepd?(e.k==='walk'?'<button data-nc="chain" class="risk">Open on the chain<small>risky</small></button><button data-nc="quiet">Go back to bed<small>leave it</small></button>':'<button data-nc="in" class="risk">Let them in<small>a gamble</small></button><button data-nc="quiet">Sleep it through<small>don’t answer</small></button>'):ask?`<button data-nc="peep">${e.k==='walk'?'Look out':'Peephole'}<small>see who</small></button>${e.k==='walk'?'<button data-nc="chain" class="risk">Open on the chain<small>risky</small></button>':'<button data-nc="in" class="risk">Let them in<small>a gamble</small></button>'}<button data-nc="quiet">Stay still<small>wait it out</small></button>`
       :`<button class="go" data-nn="1" ${st.busy?'disabled':''}>${last?'Try to sleep':N8.ph==='peep'?'Step back from the door':N8.ph==='chain'?'Shut the door':N8.ph==='in'?(e.who&&!P(e.who).inf&&e.k!=='ghost'?'Walk them back to their door':'Shut the door'):'Keep listening'}</button>`}</div>`;
     const lg=$('log');lg.scrollTop=lg.scrollHeight;
   }else if(st.morn){const M=st.morn;
