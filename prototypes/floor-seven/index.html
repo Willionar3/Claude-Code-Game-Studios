@@ -543,7 +543,8 @@ function aboutAns(p,tid){
   if(!s&&rnd()<.12)story+=` …I think. Or was it ${r.b[1]}? No. ${cap(r.b[0])}. I’m sure.`;
   addEv({t:'told',about:tid,src:p.id,a:ai,b:bi});
   let op;
-  if(s>=1&&T.inf)op=pick([`${n} is lovely. Leave ${n} be.`,`${n}? Fine. Same as always. Calmer, if anything. It suits them.`]);
+  if(T.mim&&!s&&rnd()<.6){op=pick([`${n} said good morning to me on the stairs, by my first name. ${n} has never once known my name.`,`${n} came by to borrow sugar. ${n} doesn’t take sugar. ${n} told me so last week, at length.`,`I heard ${n} laughing on the phone. It was ${n}’s laugh. Every time, exactly the same.`]);addEv({t:'heard',about:tid,src:p.id,text:'aren’t yourself: small things wrong since day three',said:true})}
+  else if(s>=1&&T.inf)op=pick([`${n} is lovely. Leave ${n} be.`,`${n}? Fine. Same as always. Calmer, if anything. It suits them.`]);
   else if(s>=2||(s===1&&rnd()<.4)){op=rnd()<.65?pick([`${n} worries me. Up all night. If I were you, I’d call ${n} in.`,`Between us? ${n} isn’t right. Hasn’t been for days.`]):`${n}’s alright, I suppose.`;
     if(/call|isn’t right/.test(op))addEv({t:'heard',about:tid,src:p.id,text:'aren’t right, and should be called in',lie:true,said:true})}
   else if(T.inf>=2&&rnd()<.55)op=pick([`I passed ${n} by the bins yesterday. They looked straight through me and didn’t blink.`,`${n}’s voice has gone strange. Too calm. Like a recording of ${n}.`]);
@@ -555,13 +556,13 @@ function aboutAns(p,tid){
 }
 /* ---------- pressure: how far you can push someone before they shut the door ---------- */
 const PR={story:6,night:8,hands:18,eyes:20,obj:10,press:32,confront:24,about:6};
-const prMul=p=>p.inf?[1,.6,.15,.1][p.inf]:p.sec&&!p.conf?1.3:1;
+const prMul=p=>p.mim?.15:p.inf?[1,.6,.15,.1][p.inf]:p.sec&&!p.conf?1.3:1;
 function pressure(p,k,x,a){
   const was=p.pr||0,gain=(PR[k]+(x&&x.m==='wrong'?12:0))*prMul(p);
   if(a.slam){p.pr=100;return}
   p.pr=Math.min(p.inf===1?70:100,was+gain);
   const say=l=>st.talk.push({w:'them',t:l});
-  if(p.inf>=2){A.asks=(A.asks||0)+1;if(A.asks===4&&!A.calm){A.calm=1;say(pick(['Ask me anything. I have all the time in the world.','Go on. I like talking to you. Nobody else knocks any more.']));st.talk.push({w:'obs',t:'Four questions in, and they haven’t shifted their weight once.'})}return}
+  if(p.inf>=2||p.mim){A.asks=(A.asks||0)+1;if(A.asks===4&&!A.calm){A.calm=1;say(pick(['Ask me anything. I have all the time in the world.','Go on. I like talking to you. Nobody else knocks any more.']));st.talk.push({w:'obs',t:'Four questions in, and they haven’t shifted their weight once.'})}return}
   if(p.pr>=100&&!p.inf){a.slam=true;a.slamMsg=`${first(p.id)} has had enough. "I’ve answered everything. I’m frightened and I’m tired and you’re treating me like one of them." The door slams. They won’t open again today.`;
     say('That’s it. That’s enough.');(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'pr',t:'Lost patience with me and shut the door for the day.'});return}
   if(was<75&&p.pr>=75)say(pick(['Last question. I mean it.','One more and I’m shutting this door.']));
@@ -573,7 +574,7 @@ function ask(k,x){
   if(k==='about'&&!(x&&x.id&&P(x.id)&&!P(x.id).out&&x.id!==p.id))return;
   st.hour++;st.asked[p.id+k]=1;G.pick=false;
   const a=E?confrontAns(p,E,x.m):k==='about'?aboutAns(p,x.id):answer(p,k),t=now();
-  st.me+=[0,1,3,6][p.inf];
+  st.me+=p.mim?3:[0,1,3,6][p.inf];
   st.talk.push({w:'you',t:a.q||Q[k].q},{w:'them',t:a.say});
   if(a.obs)st.talk.push({w:'obs',t:a.obs});
   if(a.noteTo){(st.notes[a.noteTo]=st.notes[a.noteTo]||[]).push({d:st.day,k,t:a.note,src:p.id});(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'asked',t:`Asked them about ${first(a.noteTo)}. Their answer is in ${first(a.noteTo)}’s file.`})}
@@ -588,7 +589,7 @@ function ask(k,x){
     (st.shut=st.shut||{})[p.id]=st.day;st.busy=true;
     setTimeout(()=>{st.busy=false;if(st.here===p.id){sfx.slam();st.here=null;G.shake={id:p.id,t:now()};st.flash=a.slamMsg||`${first(p.id)} slammed the door on you. Whatever they’re hiding, they’re not ready to say. They won’t open again today.`;render()}},1400);
   }
-  else if(rnd()<[0,0,.08,.3][p.inf]){
+  else if(rnd()<(p.mim?.06:[0,0,.08,.3][p.inf])){
     const again=st.bite;st.me+=40;st.bite=true;A.lunge=t;st.busy=true;A.view=null;stinger();
     st.talk.push({w:'obs bad',t:`${first(p.id)} lunges through the gap.`});
     setTimeout(()=>{st.busy=false;
@@ -613,7 +614,7 @@ const WALK={
 const TIMES=['11:40 pm','12:55 am','1:30 am','3:10 am','3:45 am','4:50 am'];
 function startNight(rep){
   const ev=[],ok=x=>x.id!==rep;
-  const inf=present().filter(x=>x.inf&&ok(x)),walk=present().filter(x=>x.sec&&!x.conf&&!x.inf&&ok(x)),calm=present().filter(x=>!x.inf&&ok(x));
+  const inf=present().filter(x=>(x.inf||x.mim)&&ok(x)),walk=present().filter(x=>x.sec&&!x.conf&&!x.inf&&!x.mim&&ok(x)),calm=present().filter(x=>!x.inf&&!x.mim&&ok(x));
   if(inf.length&&rnd()<.75){const w=pick(inf),fake=calm.filter(x=>x.id!==w.id);ev.push({k:'knock',who:w.id,claim:w.inf>=2&&fake.length&&rnd()<.5?pick(fake).id:w.id,line:Math.floor(rnd()*3)})}
   if(walk.length&&rnd()<.7)ev.push({k:'walk',who:pick(walk).id});
   const vis=calm.filter(x=>!ev.some(e=>e.who===x.id));if(vis.length&&rnd()<(ev.length?.4:.6)){const v=pick(vis);ev.push({k:'knock',who:v.id,claim:v.id,line:Math.floor(rnd()*3)})}
@@ -726,9 +727,9 @@ function nightChoice(c){
   }
   if(c==='peep'){N8.ph='peep';
     if(e.k==='knock'){const lie=e.claim!==e.who;
-      N8.out=lie?`It isn’t ${first(e.claim)}. It’s ${n}, pressed right up to the glass. ${p.inf===3?'Smiling.':'Not blinking.'}`:p.inf>=2?`It’s ${n}. They’re standing too close to the door, very still, and they don’t blink once the whole time you watch.`:`It’s ${n}, hugging themself in the emergency light. They look cold and ordinary. You almost open the door.`;
+      N8.out=lie?`It isn’t ${first(e.claim)}. It’s ${n}, pressed right up to the glass. ${p.inf===3?'Smiling.':'Not blinking.'}`:p.mim?`It’s ${n}. Exactly ${n}. They look up at the glass, right into your eye, and smile as if they’ve been waiting for you.`:p.inf>=2?`It’s ${n}. They’re standing too close to the door, very still, and they don’t blink once the whole time you watch.`:`It’s ${n}, hugging themself in the emergency light. They look cold and ordinary. You almost open the door.`;
       addEv({t:'seen',about:p.id,text:`at my door at ${e.time}${lie?`, calling yourself ${first(e.claim)}`:''}`});
-      noteDark(p.id,`At my door at ${e.time}${lie?`, claiming to be ${first(e.claim)}`:''}. Through the peephole: ${p.inf>=2?'stood too still, didn’t blink.':'looked cold, nothing else.'}`)}
+      noteDark(p.id,`At my door at ${e.time}${lie?`, claiming to be ${first(e.claim)}`:''}. Through the peephole: ${p.mim?'looked straight at the glass and smiled.':p.inf>=2?'stood too still, didn’t blink.':'looked cold, nothing else.'}`)}
     if(e.k==='walk'){N8.out=WALK[e.who].seen;if(!WALK[e.who].hide)addEv({t:'seen',about:p.id,text:`in the hall at ${e.time}`,sec:true});noteDark(p.id,`Seen at ${e.time}: ${WALK[e.who].seen}`)}
     if(e.k==='visit'){N8.out=`It’s really ${n}, in a dressing gown, eyes red from crying. They keep looking back down the hall.`;noteDark(p.id,`Came to my door at ${e.time}, frightened. Through the peephole they looked like themselves.`)}
     if(e.k==='ghost')N8.out='The hall is empty. Grey light, six doors. Then it isn’t empty.';
@@ -736,7 +737,7 @@ function nightChoice(c){
   }
   if(c==='in'){N8.ph='in';A.open=true;sfx.chain();st.named=st.named||{};
     if(e.k==='ghost'){N8.out='You slide the chain off and open the door. The hall is empty. Grey light, six doors, and wet footprints that stop at your mat.';return render()}
-    if(p.inf){A.scare=t;st.busy=true;stinger();const again=st.bite;st.me+=45;st.bite=true;N8.out='';
+    if(p.inf||p.mim){A.scare=t;st.busy=true;stinger();const again=st.bite;st.me+=45;st.bite=true;N8.out='';
       st.named[p.id]={d:st.day,bad:true};noteDark(p.id,`I let them in at ${e.time}${e.claim!==e.who?`. They’d said they were ${first(e.claim)}`:''}. They went for my throat. Sick. No doubt at all.`);
       setTimeout(()=>{st.busy=false;if(st.me>=100)return finish('exposed',null,'door');N8.ph='done';A.open=false;
         N8.out=`${e.claim!==e.who?`It was never ${first(e.claim)}. `:''}${n} was on you before the door was fully open. ${again?'Another bite, beside the first. You get them out and the door shut, and the shaking stops far too quickly.':'You got them back into the hall and the door shut, but there’s a bite on your forearm, and it’s already warm.'} Whatever else you don’t know, you know ${n} is sick.`;render()},1700);
@@ -746,7 +747,7 @@ function nightChoice(c){
   N8.ph='chain';sfx.chain();
   if(e.k==='ghost'){N8.out='You open the door on the chain. Nobody is there. The chain is warm, as if someone has been holding it.';return render()}
   if(e.k==='knock'){st.me+=6;
-    if(rnd()<[0,.2,.4,.65][p.inf]){A.lunge=t;st.busy=true;stinger();const again=st.bite;st.me+=40;st.bite=true;
+    if(rnd()<(p.mim?.65:[0,.2,.4,.65][p.inf])){A.lunge=t;st.busy=true;stinger();const again=st.bite;st.me+=40;st.bite=true;
       N8.out=`${n} lunges through the gap.`;noteDark(p.id,`Lunged at me through the chain at ${e.time}.`);
       setTimeout(()=>{st.busy=false;A.lunge=0;if(st.me>=100)return finish('exposed',null,'door');N8.ph='done';
         N8.out=again?`${n} got you again. Another bite beside the first. You get the door shut and sit against it, and the shaking stops far too quickly.`:`${n} got your forearm before you slammed the door. There’s a bite. Your skin is tingling.`;render()},900);
@@ -770,17 +771,18 @@ function nightNext(){
 }
 function nightFall(id,pre){
   const m=pre?pre.slice():[];st.prints=null;st.calls=(st.calls||[]).concat([id||null]);
-  if(id){const p=P(id);p.out=true;p.outDay=st.day;p.pos=p.inf>0;
+  if(id){const p=P(id);p.out=true;p.outDay=st.day;p.pos=p.inf>0||!!p.mim;
     m.push(`The hazmat van came for ${esc(info(id).name)} at 2 a.m.`);
-    if(p.pos)m.push(`Lab result: <b>positive</b>, stage ${p.inf}. You heard what the van sounded like when they got the doors shut.`);
+    if(p.mim)m.push(`Lab result: <b>positive</b>. It wasn’t ${first(id)}. The team found the real ${first(id)} in the bathtub of ${info(id).room}, days gone. Whatever they carried out fought the whole way down the stairs.`);
+    else if(p.pos)m.push(`Lab result: <b>positive</b>, stage ${p.inf}. You heard what the van sounded like when they got the doors shut.`);
     else{m.push(`Lab result: <b>negative</b>. ${first(id)} was clean. They won’t be back before the order lifts.`);st.wrong++}
   }else m.push('You called no one. The phone sat beside you all night.');
-  const inf=present().filter(x=>x.inf),nw=new Set();
+  const inf=present().filter(x=>x.inf||x.mim),nw=new Set();
   inf.forEach(x=>{const n=info(x.id).room;
-    wallN(n).forEach(y=>{if(!y.inf&&rnd()<(.2+.1*x.inf)*dk().spread)nw.add(y)});
-    const a=across(n);if(a&&!a.inf&&rnd()<.12*dk().spread)nw.add(a);
+    wallN(n).forEach(y=>{if(!y.inf&&!y.mim&&rnd()<(.2+.1*(x.inf||2))*dk().spread)nw.add(y)});
+    const a=across(n);if(a&&!a.inf&&!a.mim&&rnd()<.12*dk().spread)nw.add(a);
   });
-  inf.forEach(x=>{if(rnd()<dk().grow)x.inf=Math.min(3,x.inf+1)});
+  inf.forEach(x=>{if(!x.mim&&rnd()<dk().grow)x.inf=Math.min(3,x.inf+1)});
   nw.forEach(y=>y.inf=1);
   const live=present().filter(x=>x.inf),s3=live.filter(x=>x.inf===3),s2=live.filter(x=>x.inf>=2);
   if(s3.length)m.push(`Something dark has seeped out from under door ${info(pick(s3).id).room}. It hasn’t dried.`);
@@ -791,9 +793,11 @@ function nightFall(id,pre){
   if(st.me>0){st.me+=7;const s=meS();
     if(st.me>=100)return finish('exposed',m,'slow');
     if(s)m.push(['','You wake up scratching your wrist. You don’t remember starting.','You slept wonderfully. Deep and warm. That should worry you more than it does.','You woke up standing at your door with your hand on the chain. You don’t know how long you were there.'][s]);}
+  if(!st.mimic&&st.day+1===MIMIC_DAY){const c=present().filter(x=>!x.inf);if(c.length){const w=pick(c);w.mim=MIMIC_DAY;st.mimic=w.id;
+    m.push('A note is taped to your door, in pencil, pressed so hard it tore: “Something came up the stairwell last night. It is wearing one of us. It got the face right. Check the photos.”')}}
   st.res.forEach(x=>x.pr=(x.pr||0)*.4);
   st.day++;st.hour=0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
-  const ni=present().filter(x=>x.inf).length,nh=present().length-ni;
+  const ni=present().filter(x=>x.inf||x.mim).length,nh=present().length-ni;
   if(ni&&ni>=nh)return finish('overrun',m);
   if(st.day>DAYS)return finish('final',m);
   st.morning=m;st.morn=morningCall(id);sfx.crackle(st.morn.ann.length*1.4);G.door=G.peep=null;render();
@@ -903,12 +907,12 @@ const ENDINGS=[
 ];
 const TONE={good:'A good ending',bitter:'A bittersweet ending',bad:'A bad ending'};
 function whichEnding(why,how){
-  const ps=present(),ni=ps.filter(x=>x.inf).length,calls=st.calls||[],none=!calls.some(Boolean);
+  const ps=present(),ni=ps.filter(x=>x.inf||x.mim).length,calls=st.calls||[],none=!calls.some(Boolean);
   if(why==='exposed')return how||'slow';
   if(why==='overrun')return none?'bystander':'overrun';
   if(meS()>=2)return 'ward7';
   if(ni)return none?'idle':'carriers';
-  const ever=st.res.some(x=>x.inf>0||x.out&&x.pos);
+  const ever=st.res.some(x=>x.inf>0||x.mim||x.out&&x.pos);
   if(!ever)return st.wrong?'witch':'quiet';
   if(st.wrong>=2)return 'scorched';
   if(st.wrong===1)return 'collateral';
@@ -1175,6 +1179,52 @@ const dread=()=>clamp((Math.min(st.day,DAYS)-1)/(DAYS-1),0,1);
 /** Finger-length factor for a neighbour (1 = ordinary). */
 const fingOf=id=>1+((bodyOf(id).fing||10)-10)/10*.5;
 const REVEAL=1.4;   // seconds of full-body shot when a door opens
+const MIMIC_DAY=3;  // the morning something starts wearing a neighbour
+/** The impostor gets the face right and the build slightly wrong: neck, eye spacing, face length, arms, fingers. */
+const MIMQ=q=>({...q,neck:(q.neck||26)+20,es:(q.es||1)*1.2,fl:(q.fl||1)*1.08,fw:(q.fw||1)*.92,arm:(q.arm||185)+30,fing:(q.fing||10)+6,tilt:(q.tilt||0)+.08});
+const bodyFor=p=>p&&p.mim?MIMQ(bodyOf(p.id)):bodyOf(p.id);
+/** Head and shoulders, centred on (x,y), for the photo comparison. */
+function bust7(v,q,o,x,y,k){
+  const fw=v.hw*(q.fw||1),fl=v.hh*.95*(q.fl||1),hs=Math.pow(q.hs||1,.6),nk=Math.max(0,(q.neck||26)-26)*.9,sw=v.hw*1.95*((q.sw||26)/26)/hs,ty=v.hh+16+nk*.45,hy=-nk*.55,tl=(q.tilt||0)*.6;
+  cx.save();cx.translate(x,y);cx.scale(k,k);
+  cx.save();cx.translate(0,hy);cx.rotate(tl);cx.scale(hs,hs);hairBack7(v,fw,fl);cx.restore();
+  shape([[-sw,ty+190],[-sw+4,ty+44],[-sw*.55,ty+6],[-18,ty-2],[18,ty-2],[sw*.55,ty+6],[sw-4,ty+44],[sw,ty+190]],{fill:q.coat||v.shirt,lw:4,smooth:true,sub:20,seed:960});
+  const nw=13*((q.nw||6)/6)**.5;shape([[-nw,hy+fl*.55*hs],[nw,hy+fl*.55*hs],[nw*1.15,ty+8],[-nw*1.15,ty+8]],{fill:o.skin||v.skin,lw:3.5,seed:961});
+  if(q.collar)shape([[-34,ty-4],[0,ty+30],[34,ty-4]],{closed:false,lw:6,stroke:q.collar,smooth:true,seed:962});
+  cx.save();cx.translate(0,hy);cx.rotate(tl);cx.scale(hs,hs);face7(v,q,fw,fl,o);cx.restore();
+  cx.restore();
+}
+/** The residents' board photo from day one beside how they look in the gap now. */
+function drawPhoto(p,t){
+  const v=info(p.id).v,q0=bodyOf(p.id),frame=[[-122,-172],[122,-172],[122,150],[-122,150]],gap=[[-128,-196],[128,-196],[128,228],[-128,228]];
+  cx.fillStyle='#0c0a07';cx.fillRect(-800,-800,2400,2100);
+  cx.save();cx.translate(262,226);cx.rotate(-.05);cx.scale(.72,.72);
+  shape([[-140,-190],[140,-190],[140,214],[-140,214]],{fill:'#e6dfcc',lw:3,seed:970});
+  shape(frame,{fill:'#77735f',lw:2.5,seed:971});
+  cx.save();clipTo(frame,{seed:971});glow(0,-60,220,'rgba(255,240,210,A)',.3);
+  bust7(v,q0,{s:0,D:0,look:[0,0],pr:3.2,bk:0},0,-62,.92);cx.restore();
+  cx.fillStyle='#2a2620';cx.font='600 21px "Special Elite",monospace';cx.textAlign='center';cx.fillText(`${info(p.id).room} · ${first(p.id)} · day one`,0,190);
+  cx.restore();
+  const pv={...v,skin:skinOf(p)},q=bodyFor(p),bk=p.inf<3&&t%3.9<.12?1:0,lk=[Math.sin(t*.6)*.3-.3,.05];
+  cx.save();cx.translate(540,226);cx.scale(.72,.72);
+  shape(gap,{fill:'#16120c',lw:3,seed:972});
+  cx.save();clipTo(gap,{seed:972});glow(0,-90,230,'rgba(255,214,130,A)',.22);
+  bust7(pv,q,{s:p.inf,D:dread(),look:lk,look2:[lk[0]*.4,lk[1]],pr:3.6,bk},0,-62,.92);cx.restore();
+  for(let i=0;i<13;i++){const u=i/12,x=-128+256*u,y=60+26*4*u*(1-u);cx.save();cx.translate(x,y);cx.rotate(.1-.2*u);shape(ell(0,0,10,i%2?2.2:5.5,12),{lw:3,stroke:'#8d8a74',smooth:true,seed:973+i,amp:.4});cx.restore()}
+  cx.fillStyle='rgba(232,224,208,.75)';cx.font='600 21px "Special Elite",monospace';cx.textAlign='center';cx.fillText('now',0,262);
+  cx.restore();cx.textAlign='left';
+  darkness(400,226,180,480,.5);
+  const f=1-(t-A.vt)/.3;if(f>0){cx.fillStyle=`rgba(0,0,0,${f})`;cx.fillRect(-800,-800,2400,2100)}
+}
+function showPhoto(){
+  const p=P(st.here);if(!p||st.busy||A.view)return;A.view='photo';A.vt=now();sfx.page();
+  if(!st.asked[p.id+'photo']){st.asked[p.id+'photo']=1;const n=first(p.id);
+    const t=p.mim?`You hold the day-one photo up beside the gap. The face is right. The rest isn’t, quite: the neck is longer, the eyes sit further apart, the arms hang lower. You can’t make the two of them line up.`
+      :p.inf>=2?`Beside the photo, the change is plain. One eye has wandered off to the side, and the mouth sits crooked. ${n} doesn’t ask what you’re looking at.`
+      :`It’s ${n}. Greyer and more tired than the photo, like all of you. But it’s ${n}.`;
+    st.talk.push({w:'obs',t});(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'photo',t})}
+  render();
+}
 
 /** Draws a face centred on the current origin. fw/fl: half width/height. o: stage s, dread D, look, look2, pr, bk, talk, grin, stare, smile, lwk. */
 function face7(v,q,fw,fl,o){
@@ -1250,14 +1300,14 @@ function hairBack7(v,fw,fl,K){if(v.hs==='long'||v.hs==='fringe')shape([[-fw*1.1,
 
 /** The whole neighbour standing in their doorway: the shot you get as the door opens. */
 function fullBody7(p,t,a){
-  const v={...info(p.id).v,skin:skinOf(p)},q=bodyOf(p.id),s=p.inf,k=.86,px=405,G=546;
+  const v={...info(p.id).v,skin:skinOf(p)},q=bodyFor(p),s=p.inf,k=.86,px=405,G=546;
   const Lg=q.legs*k,Tr=q.torso*k,Nk=q.neck*k,W=q.sw*k,hip=(q.hip||W*.8)*k,al=q.arm*k,kn=(q.knee||0)*k,bw=(q.belly||0)*k,lean=(q.lean||0)*k;
   const sway=reduced?0:Math.sin(t*.9)*2.5,hipY=G-Lg,shY=hipY-Tr,shL=shY+(q.shTilt||0),shR=shY-(q.shTilt||0),ntop=shY-Nk;
   const coat=q.coat||v.shirt,bot='#24201c',hs=q.hs||1,sd=1600;
   cx.save();cx.globalAlpha=a;cx.translate(sway*.3,0);
   [-1,1].forEach((d,i)=>{shape([[px+d*hip*.85,hipY],[px+d*(hip*.7-kn),hipY+Lg*.5],[px+d*hip*.6,G],[px+d*hip*.15,G],[px+d*(hip*.12-kn*.4),hipY+Lg*.5],[px+d*hip*.05,hipY]],{fill:bot,lw:2.5,seed:sd+i});
     shape([[px+d*hip*.7,G-6],[px+d*hip*.1,G-6],[px+d*hip*.05,G+3],[px+d*hip*.8,G+3]],{fill:'#151210',lw:2,seed:sd+2+i})});
-  const fg=fingOf(p.id),hk=(q.hand||1)*k;
+  const fg=1+((q.fing||10)-10)/10*.5,hk=(q.hand||1)*k;
   [[-1,shL],[1,shR]].forEach(([d,sy],i)=>{const hx=px+d*(W+6),hy=sy+al;
     shape([[px+d*W,sy+4],[px+d*(W+9),sy+al*.5],[hx+d*3,hy],[hx-d*7,hy],[px+d*(W-2),sy+al*.5],[px+d*(W-8),sy+14]],{fill:coat,lw:2.5,seed:sd+4+i});
     shape([[hx-5*hk,hy],[hx+5*hk,hy],[hx+6*hk,hy+9*hk],[hx-6*hk,hy+9*hk]],{fill:v.skin,lw:1.8,seed:sd+6+i});
@@ -1311,7 +1361,7 @@ function puppet(p,t,dt){
   A.pr+=((t<A.fe?A.fp:3.6)-A.pr)*Math.min(1,dt*(A.fp>4?2:7));
   if(s===3&&t>A.tn){A.tw=t;A.tn=t+1.4+rnd()*3;A.td=rnd()<.5?-1:1}
   /* --- draw --- */
-  const q=bodyOf(p.id),hsz=Math.pow(q.hs||1,.6),fw=v.hw*(q.fw||1),fl=v.hh*.95*(q.fl||1),nk=Math.max(0,(q.neck||26)-26)*.9;
+  const q=bodyFor(p),hsz=Math.pow(q.hs||1,.6),fw=v.hw*(q.fw||1),fl=v.hh*.95*(q.fl||1),nk=Math.max(0,(q.neck||26)-26)*.9;
   const br=reduced?0:Math.sin(t*1.8),hx=405+(q.lean||0)*1.2,hy=214-nk*.55+br*2.2,ty=214+v.hh+16+br*1.5+nk*.45,sw=v.hw*1.95*((q.sw||26)/26)/hsz;
   const tilt=(reduced?0:Math.sin(t*.55)*.035)+(q.tilt||0)*.6+(s===3&&t-A.tw<.14?A.td*.17:0);
   const headT=()=>{cx.translate(hx,hy+fl*.8*hsz);cx.rotate(tilt);cx.translate(0,-fl*.8*hsz);cx.scale(hsz,hsz)};
@@ -1342,7 +1392,7 @@ function puppet(p,t,dt){
 }
 function drawRoom(p,t,dt){
   fit(true);
-  if(A.view){A.view==='hands'?drawHands(p,t):A.view==='obj'?drawObj(p,t):drawEyes(p,t,dt);return}
+  if(A.view){A.view==='photo'?drawPhoto(p,t):A.view==='hands'?drawHands(p,t):A.view==='obj'?drawObj(p,t):drawEyes(p,t,dt);return}
   const L=flick(t),v=info(p.id).v;
   cx.fillStyle='#8c7030';cx.fillRect(-800,-800,2400,2100);
   shape([[-400,330],[1200,330],[1200,900],[-400,900]],{fill:'#4f4c26',sub:60,seed:200});
@@ -1596,7 +1646,7 @@ function drawPeep(e,p,t,dt){
 /* A whole small person, for the peephole: feet at (x,y). Furniture in front hides what a puppet can't do. */
 function person(p,x,y,s,o){
   const v=o.v||info(p.id).v,sk=o.v?o.v.skin:skinOf(p),sd=1200+RES.findIndex(r=>r.id===p.id)*20+(o.v?7:0),pants='#2b2723';
-  const q=o.v?{}:bodyOf(p.id),lk=(q.legs||225)/225,tk=(q.torso||150)/150,wk=(q.sw||26)/26,nk=(q.neck||26)/26,ak=(q.arm||185)/185,hs=q.hs||1,coat=q.coat||v.shirt;
+  const q=o.v?{}:bodyFor(p),lk=(q.legs||225)/225,tk=(q.torso||150)/150,wk=(q.sw||26)/26,nk=(q.neck||26)/26,ak=(q.arm||185)/185,hs=q.hs||1,coat=q.coat||v.shirt;
   cx.save();cx.translate(x,y);cx.scale(s,s);if(o.sway)cx.rotate(o.sway);
   const hip=o.pose==='kneel'?-38:o.pose==='sit'?0:-70*lk,hw=Math.min(1.5,wk);
   if(o.pose==='stand'||o.pose==='bend'){shape([[-15*hw,hip],[-2,hip],[-5,0],[-17,0]],{fill:pants,lw:2.5,seed:sd});shape([[2,hip],[15*hw,hip],[17,0],[5,0]],{fill:pants,lw:2.5,seed:sd+1})}
@@ -1850,10 +1900,10 @@ function rot(text,seed){
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
 /* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
-const NBC=[['talk','Talk',['story','confront','press','pr','asked']],['hands','Hands',['hands']],['eyes','Eyes',['eyes']],['obj','Item',['obj']],['peep','Peep',['peep']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
+const NBC=[['talk','Talk',['story','confront','press','pr','asked']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
 const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole',night:'Nights and after curfew',heard:'What others say about them'};
 const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
-const NLAB={dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+const NLAB={photo:'against the photo',dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
 /* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
 function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
 function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
@@ -1911,7 +1961,7 @@ function render(){
   }else if(p){
     const r=info(p.id);
     const pat=100-(p.pr||0);
-    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
+    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${!A.view&&!G.pick?`<button data-photo="1" ${st.busy?'disabled':''} title="Free. Everyone’s photo from the residents’ board, taken on day one">Their photo</button>`:''}${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
     <div class="log say" id="log"><p class="obs">${esc(st.entry)}</p>${st.talk.map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
     ${G.pick==="who"?`<div class="evl"><p class="hint">Who do you want to ask ${esc(first(p.id))} about? It costs an hour.</p><div class="row">${present().filter(o=>o.id!==p.id).map(o=>`<button data-ab="${o.id}">${info(o.id).room} · ${esc(first(o.id))}</button>`).join("")}</div></div>
     <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:G.pick?`<div class="evl"><p class="hint">Pick what to put to ${esc(first(p.id))}. It costs an hour.</p>${evFor(p.id).map(e=>`<div class="evr"><span>${esc(evLabel(e))}</span>${e.t==='story'?`<button data-ev="${e.i}" data-m="exact">Read it back</button><button data-ev="${e.i}" data-m="wrong" title="Change one detail and see if they correct you">Read it back wrong</button>`:`<button data-ev="${e.i}" data-m="${e.t==="told"?"exact":"x"}">Put it to them</button>`}</div>`).join('')}</div>
@@ -1957,6 +2007,7 @@ function drawModal(){
       <li>Everything you hear is evidence. Read someone’s story back to them, or put what a neighbour heard to their face, and watch how they take it.</li>
       <li>Ask one neighbour about another and compare the stories. Ask to see the things from their stories: a photo, a cat, a piano. Objects don’t misremember.</li>
       <li>Frightened people run out of patience. The infected never seem to mind.</li>
+      <li>You have everyone’s photo from the residents’ board, taken on day one. Hold it up at the door: it costs nothing, and faces change.</li>
       <li>The peepholes were put in backwards. Two looks a day, and they still work after curfew.</li>
       <li>Each morning, listen to the intercom and check under your door. Notes are unsigned, but the paper says who wrote them.</li>
       <li>Let a clean neighbour in at night and they’ll tell you something you badly need. Let the wrong one in and you’ll know that too, for a moment.</li>
@@ -1969,11 +2020,11 @@ function drawModal(){
     <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
   if(st.modal==='morning')h=`<h2>Morning, day ${st.day}</h2>${st.morning.map(l=>`<p>${l}</p>`).join('')}<button class="go" data-close="1">Open your door</button>`;
   if(st.modal==='end'){
-    const e=st.end,E=ENDINGS.find(x=>x.id===e.id)||ENDINGS[ENDINGS.length-1],ps=present(),nh=ps.filter(x=>!x.inf).length,wrongOne=st.res.find(x=>x.out&&!x.pos),fd=foundEndings();
+    const e=st.end,E=ENDINGS.find(x=>x.id===e.id)||ENDINGS[ENDINGS.length-1],ps=present(),nh=ps.filter(x=>!x.inf&&!x.mim).length,wrongOne=st.res.find(x=>x.out&&!x.pos),fd=foundEndings();
     const win=E.tone!=='bad';
     h=`<p class="etone ${E.tone}">${TONE[E.tone]} · ending ${ENDINGS.indexOf(E)+1} of ${ENDINGS.length} · ${esc(dk().t)}</p><h2>${esc(E.t)}</h2>${e.m.map(l=>`<p>${l}</p>`).join('')}<p>${esc(E.x(wrongOne))}</p>
     <p><b>${win?'You held the floor.':'You lost the floor.'}</b> Clean neighbours who walked out: ${win?nh:0} of 6. Wrong calls: ${st.wrong}.</p>
-    <div class="scroll"><table><thead><tr><th>Room</th><th>Neighbour</th><th>Truth</th><th>Secret</th></tr></thead><tbody>${st.res.map(x=>`<tr><td>${info(x.id).room}</td><td>${esc(info(x.id).name)}</td><td>${x.out?`Removed day ${x.outDay}, ${x.pos?'infected':'clean'}`:x.inf?`Infected, stage ${x.inf}`:'Clean'}</td><td>${x.sec?esc(SEC[x.id].what)+(x.conf?' (confessed)':''):'None'}</td></tr>`).join('')}<tr><td>707</td><td>You</td><td>${e.why==='exposed'?'Turned':meS()?`Infected, stage ${meS()}`:'Clean'}${st.bite?' (bitten)':''}</td><td>None</td></tr></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Room</th><th>Neighbour</th><th>Truth</th><th>Secret</th></tr></thead><tbody>${st.res.map(x=>`<tr><td>${info(x.id).room}</td><td>${esc(info(x.id).name)}</td><td>${x.mim?(x.out?`Removed day ${x.outDay}. Not ${esc(first(x.id))}: something wearing them`:`Not ${esc(first(x.id))}. Something wearing them since day ${x.mim}`):x.out?`Removed day ${x.outDay}, ${x.pos?'infected':'clean'}`:x.inf?`Infected, stage ${x.inf}`:'Clean'}</td><td>${x.sec?esc(SEC[x.id].what)+(x.conf?' (confessed)':''):'None'}</td></tr>`).join('')}<tr><td>707</td><td>You</td><td>${e.why==='exposed'?'Turned':meS()?`Infected, stage ${meS()}`:'Clean'}${st.bite?' (bitten)':''}</td><td>None</td></tr></tbody></table></div>
     <details class="found"><summary>Endings found: ${fd.length} of ${ENDINGS.length}</summary><ul>${ENDINGS.map(x=>fd.includes(x.id)?`<li class="${x.tone}${x.id===E.id?' now':''}"><b>${esc(x.t)}</b><span>${esc(x.hint)}</span></li>`:`<li class="locked"><b>? ? ?</b><span>${esc(x.hint)}</span></li>`).join('')}</ul></details>
     <button class="go" data-new="1">New quarantine</button>`;
   }
@@ -1981,13 +2032,14 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
   if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.peep=G.door=null;render()}
   else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
   else if(d.back){A.view=null;render()}
+  else if(d.photo)showPhoto();
   else if(d.knock)enter(d.knock);
   else if(d.peek)peek(d.peek);
   else if(d.unpeek){G.peep=null;render()}
