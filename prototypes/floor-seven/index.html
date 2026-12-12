@@ -498,10 +498,10 @@ function scareWatch(e){
 }
 function jumpScare(x,y){
   st.scared=st.day;const who=present(),thing=!who.length||rnd()<SCARE.thing,p=thing?null:pick(who);
-  G.jump={t:now(),x,y,id:p&&p.id};st.busy=true;sfx.sting();
+  G.jump={t:now(),x,y,id:p&&p.id,v:Math.floor(rnd()*THINGS.length)};st.busy=true;sfx.sting();
   if(!reduced&&cv.animate)cv.animate([0,1,2,3,4,5,6].map(i=>({transform:`translate(${i<6?Math.round(Math.sin(i*2.3)*10*(1-i/6)):0}px,${i<6?Math.round(Math.cos(i*1.7)*7*(1-i/6)):0}px)`})),{duration:480});
   setTimeout(()=>{st.busy=false;const J=G.jump;G.jump=null;if(!J)return;
-    if(!J.id){st.flash='Something was standing in the beam. Taller than the door frames, pale all over, no face. Then the torch shook and it wasn’t.';render();return}
+    if(!J.id){st.flash=THINGS[J.v].flash;render();return}
     ranInto(J.id)},SCARE.pull*1000);
 }
 /** After the scare: they back up to their own door, chain on, and explain themselves. How they explain is the clue. */
@@ -523,17 +523,34 @@ function ranInto(id){
   if(ev)addEv({t:'seen',about:id,text:ev});
   sfx.chain(.1);render();
 }
-/** The face in the beam: a neighbour far too close, or the thing with no face. */
+/* The thing in the beam, when it isn't a neighbour. Each look has its own line for afterwards. x,y: the beam's centre; b: scale. */
+const PALE='#d6d0bf',VOID='#0b0906';
+const THINGS=[
+ {k:'blank',flash:'Something was standing in the beam. Taller than the door frames, pale all over, no face. Then the torch shook and it wasn’t.',
+  draw(x,y,b){shape([[x-150*b,y+520*b],[x-70*b,y+150*b],[x-20*b,y+120*b],[x+20*b,y+120*b],[x+70*b,y+150*b],[x+150*b,y+520*b]],{fill:'#1a1712',lw:3,seed:776});
+   shape(ell(x,y-20*b,62*b,150*b,16),{fill:PALE,lw:3,smooth:true,seed:777});
+   cx.fillStyle='rgba(90,82,68,.35)';[-24,24].forEach(dx=>{cx.beginPath();cx.ellipse(x+dx*b,y-40*b,17*b,11*b,0,0,6.29);cx.fill()});
+   [-1,1].forEach(sg=>{const hx=x+sg*120*b,hy=y+40*b;shape([[hx,y+420*b],[hx-sg*6*b,hy+60*b],[hx+sg*4*b,hy]],{closed:false,lw:10*b,stroke:PALE,smooth:true,seed:781+sg});
+    for(let f=0;f<4;f++){const a=-Math.PI/2+sg*(-.5+f*.32);shape([[hx,hy],[hx+Math.cos(a)*55*b,hy+Math.sin(a)*70*b],[hx+Math.cos(a-sg*.4)*95*b,hy+Math.sin(a-sg*.4)*105*b]],{closed:false,lw:5*b,stroke:PALE,smooth:true,seed:790+f+sg*5})}})}},
+ {k:'grin',flash:'A head in the beam, tipped right over on its side. No eyes. Just a mouth, ear to ear, full of small even teeth. Then dark.',
+  draw(x,y,b){cx.save();cx.translate(x,y);cx.rotate(1.25);
+   shape([[-60*b,120*b],[60*b,120*b],[90*b,420*b],[-90*b,420*b]],{fill:'#1a1712',lw:3,seed:800});
+   shape(ell(0,0,105*b,130*b,18),{fill:'#c9c7ae',lw:3,smooth:true,seed:801});
+   shape(ell(0,25*b,92*b,38*b,18),{fill:'#2a0d0f',lw:3,smooth:true,seed:802});
+   cx.fillStyle='#ece6d2';for(let i=-8;i<=8;i++){const tx=i*10.5*b,w=5*b,e=Math.sqrt(Math.max(0,1-(tx/(90*b))**2)),tp=25*b-37*b*e,bt=25*b+37*b*e;
+    cx.beginPath();cx.moveTo(tx-w,tp);cx.lineTo(tx+w,tp);cx.lineTo(tx,tp+16*b*e);cx.fill();cx.beginPath();cx.moveTo(tx-w,bt);cx.lineTo(tx+w,bt);cx.lineTo(tx,bt-16*b*e);cx.fill()}
+   cx.restore()}},
+ {k:'hollow',flash:'A tall shape in a hood stood in the beam. Where its face should be there was only a hole, and two pinpricks of light a long way back inside it.',
+  draw(x,y,b,t){shape([[x-190*b,y+520*b],[x-120*b,y+60*b],[x-90*b,y-120*b],[x,y-175*b],[x+90*b,y-120*b],[x+120*b,y+60*b],[x+190*b,y+520*b]],{fill:'#4a4234',lw:3,smooth:true,seed:860});
+   shape(ell(x,y-10*b,62*b,92*b,16),{fill:'#050403',lw:3,smooth:true,seed:861});
+   const tw=.6+.4*Math.abs(Math.sin((t||0)*9));[-11,11].forEach(dx=>{glow(x+dx*b,y-14*b,10*b,'rgba(255,240,200,A)',tw);cx.fillStyle='#fff6dc';cx.beginPath();cx.arc(x+dx*b,y-14*b,2*b,0,6.29);cx.fill()})}}
+];
+/** The face in the beam: a neighbour far too close, or one of the THINGS. */
 function drawJump(t){
   const J=G.jump;if(!J)return;const el=t-J.t;if(el>SCARE.show)return;
   fit(false);const k=Math.min(1,el/.07),sc=3.6+2*k,x=J.x,y=J.y;
   if(J.id){const p=P(J.id);person(p,x,y+136*sc,sc,{pose:'stand',stare:true,smile:p.inf===3})}
-  else{const b=.85+.3*k,P0='#d6d0bf';/* too tall, a smooth blank face, two long hands coming up into the beam */
-    shape([[x-150*b,y+520*b],[x-70*b,y+150*b],[x-20*b,y+120*b],[x+20*b,y+120*b],[x+70*b,y+150*b],[x+150*b,y+520*b]],{fill:'#1a1712',lw:3,seed:776});
-    shape(ell(x,y-20*b,62*b,150*b,16),{fill:P0,lw:3,smooth:true,seed:777});
-    cx.fillStyle='rgba(90,82,68,.35)';[-24,24].forEach(dx=>{cx.beginPath();cx.ellipse(x+dx*b,y-40*b,17*b,11*b,0,0,6.29);cx.fill()});
-    [-1,1].forEach(sg=>{const hx=x+sg*120*b,hy=y+40*b;shape([[hx,y+420*b],[hx-sg*6*b,hy+60*b],[hx+sg*4*b,hy]],{closed:false,lw:10*b,stroke:P0,smooth:true,seed:781+sg});
-      for(let f=0;f<4;f++){const a=-Math.PI/2+sg*(-.5+f*.32);shape([[hx,hy],[hx+Math.cos(a)*55*b,hy+Math.sin(a)*70*b],[hx+Math.cos(a-sg*.4)*95*b,hy+Math.sin(a-sg*.4)*105*b]],{closed:false,lw:5*b,stroke:P0,smooth:true,seed:790+f+sg*5})}})}
+  else THINGS[J.v||0].draw(x,y,.85+.3*k,t)
 }
 /* ---------- the peephole, backwards: you look in before you knock ---------- */
 const PEEK={
