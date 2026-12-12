@@ -47,6 +47,20 @@ h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em;font-weight:700
 .row button.slim{flex:0 1 auto}
 .who .acts{display:flex;gap:6px;margin-left:10px;flex:0 0 auto}
 @media (min-width:561px){.who{flex-wrap:nowrap;align-items:center}.who b{flex:0 0 auto}.who>span:not(.pat):not(.acts){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .pat{flex:0 0 auto}}.who .acts button{min-height:34px;padding:5px 14px;font-size:15px}
+.verbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.verbs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:10px 13px;font-size:19px;font-weight:700;white-space:normal}
+.verbs button small{margin:0;font-weight:400;font-size:12.5px;line-height:1.25}
+.verbs button.on{background:var(--tube);color:#17130a;border-color:var(--tube)}.verbs button.on small{color:#3a2e14}
+.verbs button.push{border-color:#6e3036}.verbs button.push.on{background:#c9893f;border-color:#c9893f}
+.subs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--tube);border-radius:4px;background:rgba(18,14,8,.9)}
+.subs button{flex:0 0 auto;min-height:42px;padding:9px 15px;background:#2a2316}
+.subs .hint{margin-left:auto;font-size:13px}
+.lastobs{margin-inline:auto!important}.lastobs p{margin:0}.lastobs .obs{color:var(--tube);font-family:"Archivo Narrow",sans-serif;font-size:16px;border-left:2px solid var(--tube);padding-left:10px}
+.bub{position:absolute;z-index:1;transform:translateY(-100%);background:#e8dfc8;color:#17130a;border-radius:6px;padding:12px 15px;font:15.5px/1.45 "Special Elite",monospace;box-shadow:0 4px 20px rgba(0,0,0,.75);pointer-events:none}
+.bub:after{content:"";position:absolute;right:-15px;top:22px;border:9px solid transparent;border-left:16px solid #e8dfc8}
+.bub.flat:after{display:none}
+.bub .q{display:block;margin-bottom:7px;font:italic 13px/1.35 "Archivo Narrow",sans-serif;color:#6a604c}
+@media (max-width:560px){.verbs{grid-template-columns:repeat(2,minmax(0,1fr))}.verbs button{min-height:50px;font-size:17px}.subs .hint{margin-left:0;width:100%}}
 .qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
 .qcol{display:flex;flex-direction:column;gap:6px;min-width:0}
 .qcol h4{margin:0 0 1px;font:700 11px "Archivo Narrow",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
@@ -150,6 +164,7 @@ td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid #b5ab88;vert
 <body>
 <main class="game">
   <div class="fig" id="scene"></div>
+  <div class="bub" id="bub" hidden aria-live="polite"></div>
   <header class="hud"><h1>Floor Seven</h1><div class="stat" id="stat"></div></header>
   <button class="nbtn sbtn" id="sbtn" aria-label="Sound" aria-pressed="true" title="Sound on/off (M)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6dfc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#e6dfc8"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
   <button class="nbtn" id="nbtn" aria-label="Open the case notebook" aria-expanded="false" aria-controls="book">
@@ -2091,6 +2106,7 @@ function frame(){
     if(st.night)drawNight(t,dt);else if(st.morn)drawMorning(t);else if(p)drawRoom(p,t,dt);else if(G.tv)drawNews(t);else if(G.self)drawSelf(t);else if(G.peep)drawPeek(t,dt);else drawHall(t);
     const sk=st.night?'n'+st.night.i+st.night.ph:st.morn?'m'+st.morn.step:p?'r'+p.id:G.tv?'tv':G.self?'s':G.peep?'p':'h';
     if(sk!==G.scene){G.scene=sk;G.fadeT=t}
+    placeBubble();
     post(t);ambTick(t);
   }
 }
@@ -2152,6 +2168,42 @@ const SAVE='floor7.save';
 function save(){try{if(!st||st.modal==='intro')return;if(st.modal==='end')return localStorage.removeItem(SAVE);const o=Object.assign({},st);delete o.saved;localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.res&&d.cast&&d.modal!=='end'?d:null}catch(e){return null}}
 const touch=matchMedia('(pointer: coarse)').matches;
+/* ---------- the conversation at the chain: four verbs, each opening a few options ---------- */
+/** The latest exchange: what you asked, what they said, and what you noticed. */
+function exchange(){
+  const T=st.talk,i=T.map(l=>l.w).lastIndexOf('you'),after=i<0?T:T.slice(i+1);
+  const obs=after.filter(l=>l.w==='obs').map(l=>l.t),them=after.filter(l=>l.w==='them').map(l=>l.t);
+  return {you:i<0?'':T[i].t,them,obs:i<0&&!obs.length?[st.entry].filter(Boolean):obs};
+}
+/** Ask, Look, Push and Give, with the options inside each and whether any is still open. */
+function verbsFor(p){
+  const q=k=>{const done=asked(p.id,k),none=k==='confront'&&!evFor(p.id).length,dark=['hands','eyes','obj'].includes(k)&&torchDead(),free=k==='about'&&st.freeQ===p.id;
+    return {l:Q[k].l,attr:`data-q="${k}"`,off:done||none||dark,tag:done?'asked':none?'no evidence':dark?'torch is dead':free?'free':'',title:none?'You have nothing on them yet. Their story, or what others heard, counts.':''}};
+  const left=HOURS-st.hour,hrs=`1 hr each · ${left} hour${left===1?'':'s'} left today`;
+  const V=[
+   {k:'ask',l:'Ask',sub:'their story, last night, others',opts:['story','night','about'].map(q),hint:hrs},
+   {k:'look',l:'Look',sub:'hands, eyes, things, photo',opts:['hands','eyes','obj'].map(q).concat([{l:'Photo',attr:'data-photo="1"',off:torchDead(),tag:torchDead()?'torch is dead':'free',title:'Everyone’s photo from the residents’ board, taken on day one'}]),hint:hrs},
+   {k:'push',l:'Push',sub:'press, confront · costs patience',opts:['press','confront'].map(q),hint:hrs+' · uses up their patience'},
+   {k:'give',l:'Give',sub:'ration, dose, pen',opts:[
+     {l:'A ration',attr:'data-give="food"',off:st.food<=0||st.asked[p.id+'food'],tag:st.asked[p.id+'food']?'given':`${st.food} left`,title:'You eat one each morning'},
+     {l:'Your dose',attr:'data-give="dose"',off:st.dose<=0||st.asked[p.id+'dose'],tag:st.asked[p.id+'dose']?'given':`${st.dose} left`,title:'Pushes an infection back one stage'},
+     {l:'Pen and paper',attr:'data-hw="1"',off:!!(st.hw&&st.hw[p.id]),tag:st.hw&&st.hw[p.id]?'done':'',title:'Ask them to write their name, to compare with the slips'}],hint:'All free'}];
+  V.forEach(v=>v.open=v.opts.some(o=>!o.off));return V;
+}
+/** Their last answer, in a speech bubble beside the face: off the face, over the shoulder. */
+function placeBubble(){
+  const b=$('bub');if(!b)return;const p=st&&st.here&&P(st.here);
+  const show=p&&!st.modal&&!A.view&&!G.pick&&!st.night&&!st.morn&&!G.tv,ex=show?exchange():null;
+  if(!ex||!ex.them.length){if(!b.hidden)b.hidden=true;return}
+  const html=`${ex.you?`<span class="q">${esc(ex.you)}</span>`:''}${ex.them.map(esc).join(' ')}`;
+  if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
+  const W=$('scene').clientWidth,right=view.ox+BUBX*view.s,bot=view.oy+BUBY*view.s;
+  let w=Math.min(360,W*.42),l=right-w;if(l<10){w=right-10;l=10}
+  const k=w<170?`left:10px;top:${Math.round(document.querySelector('.hud').getBoundingClientRect().bottom)+6}px;width:${W-20}px;transform:none`:`left:${l}px;top:${bot}px;width:${w}px`;
+  if(b.dataset.k!==k){b.dataset.k=k;b.style.cssText=k;b.classList.toggle('flat',w<170)}
+  if(b.hidden)b.hidden=false;
+}
+const BUBX=322,BUBY=362;   // canvas point the bubble's bottom-right corner sits on: left of the face, over the shoulder
 function render(){
   const h=st.hour>=HOURS;
   if(h&&!SND.cur&&!st.night)sfx.buzz();SND.cur=h;
@@ -2174,15 +2226,16 @@ function render(){
     <p class="say">${esc(M.slip.text)}</p>
     <div class="row"><span class="hint">It’s written on ${esc(PAPER[M.slip.by][0])}, in ${esc(HAND[M.slip.hand||M.slip.by])}.${M.slip.about?' It’s in your notebook.':''}</span><button class="go" data-mnext="1">Look at the morning</button></div>`;
   }else if(p){
-    const r=info(p.id);
-    const pat=100-(p.pr||0);
-    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${!A.view&&!G.pick?`<button data-give="food" ${st.busy||st.food<=0||st.asked[p.id+'food']?'disabled':''} title="Free. You have ${st.food} left, and you eat one each morning">Ration · ${st.food}</button><button data-give="dose" ${st.busy||st.dose<=0||st.asked[p.id+'dose']?'disabled':''} title="Free. Pushes an infection back one stage. You only have ${st.dose}">Dose · ${st.dose}</button>`:''}${!A.view&&!G.pick?`<button data-hw="1" ${st.busy||(st.hw&&st.hw[p.id])?'disabled':''} title="Free. Ask them to write their name, to compare with the slips">Writing</button><button data-photo="1" ${st.busy||torchDead()?'disabled':''} title="Free. Everyone’s photo from the residents’ board, taken on day one">Photo</button>`:''}${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
-    <div class="log say" id="log"><p class="obs">${esc(st.entry)}</p>${st.talk.map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
+    const r=info(p.id),pat=100-(p.pr||0),{obs,them,you}=exchange(),busy=st.busy||h;
+    if(G.verbFor!==p.id){G.verbFor=p.id;G.verb='ask'}
+    const V=verbsFor(p),cur=V.find(v=>v.k===G.verb)||V[0];
+    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts"><button data-leave="1" ${st.busy?'disabled':''}>✕ Close the door</button></span></div>
+    <div class="say lastobs">${obs.map(t=>`<p class="obs">${esc(t)}</p>`).join('')}${A.view||!them.length?them.map(t=>`<p>${esc(t)}</p>`).join(''):''}</div>
     ${G.pick==="who"?`<div class="evl"><p class="hint">Who do you want to ask ${esc(first(p.id))} about? It costs an hour.</p><div class="row">${present().filter(o=>o.id!==p.id).map(o=>`<button data-ab="${o.id}">${info(o.id).room} · ${esc(first(o.id))}</button>`).join("")}</div></div>
     <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:G.pick?`<div class="evl"><p class="hint">Pick what to put to ${esc(first(p.id))}. It costs an hour.</p>${evFor(p.id).map(e=>`<div class="evr"><span>${esc(evLabel(e))}</span>${e.t==='story'?`<button data-ev="${e.i}" data-m="exact">Read it back</button><button data-ev="${e.i}" data-m="wrong" title="Change one detail and see if they correct you">Read it back wrong</button>`:`<button data-ev="${e.i}" data-m="${e.t==="told"?"exact":"x"}">Put it to them</button>`}</div>`).join('')}</div>
-    <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:`
-    <div class="qgrid">${QG.map(([g,sub,ks])=>`<div class="qcol ${g==='Push'?'push':''}"><h4>${g}${sub?` <em>· ${sub}</em>`:''}</h4>${ks.map(k=>{const none=k==='confront'&&!evFor(p.id).length,dark=(k==='hands'||k==='eyes'||k==='obj')&&torchDead();return `<button data-q="${k}" ${asked(p.id,k)||h||st.busy||none||dark?'disabled':''} ${none?'title="You have nothing on them yet. Their story, or what others heard, counts."':''}>${Q[k].l}<small>${asked(p.id,k)?'asked':none?'no evidence':(k==='hands'||k==='eyes'||k==='obj')&&torchDead()?'torch is dead':k==='about'&&st.freeQ===p.id?'free':'1 hr'}</small></button>`}).join('')}</div>`).join('')}</div>`}`;
-    const lg=$('log');lg.scrollTop=lg.scrollHeight;
+    <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:A.view?`<div class="row"><span class="hint">Move your flashlight with the mouse or a finger.</span><button class="go slim" data-back="1">Step back</button></div>`:`
+    <div class="verbs">${V.map(v=>`<button data-verb="${v.k}" class="${v.k===cur.k?'on':''} ${v.k==='push'?'push':''}" ${busy||!v.open?'disabled':''}>${v.l}<small>${v.sub}</small></button>`).join('')}</div>
+    <div class="subs">${cur.opts.map(o=>`<button ${o.attr} ${busy||o.off?'disabled':''} ${o.title?`title="${o.title}"`:''}>${o.l}${o.tag?`<small>${o.tag}</small>`:''}</button>`).join('')}<span class="hint">${cur.hint}</span></div>`}`;
   }else if(G.self){
     $('panel').innerHTML=`<div class="who"><b>Your own hands</b><span>Room 707 · under your own flashlight</span></div>
     <p class="say">${esc(SELF[meS()][st.bite?1:0])}</p>
@@ -2257,13 +2310,14 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
   if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.tv=null;G.peep=G.door=null;render()}
   else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
   else if(d.back){A.view=null;render()}
+  else if(d.verb){G.verb=d.verb;render()}
   else if(d.look)lookOut();
   else if(d.tv)watchNews();
   else if(d.tvnext)newsNext();
