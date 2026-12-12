@@ -825,30 +825,46 @@ const ANN={
  5:['Hello? Is this on?','Seventh floor, the office is closing. We’ve been told to go home. I don’t know who’ll be reading this tomorrow.','Lock your doors. After this, don’t trust the intercom. It won’t be us.','Make your last call count.','…','(Someone breathes close to the microphone. Then a different voice, very calm.) Good morning, seventh floor. Everything is wonderful.']
 };
 const PAPER={lev:['the back of an old street map','MAP'],priya:['a sheet of green ledger paper','LEDGER'],otto:['a watch-repair ticket','No. 0447'],jules:['a florist’s gift card with a lily printed on it',''],marta:['a page torn from a prescription pad','Rx'],theo:['a curl of till receipt, dusty with flour','CALLOWAY BAKERY'],ruth:['a strip of music manuscript paper',''],danny:['a page ripped out of a spiral notebook',''],gus:['a square of blue graph paper, in pencil',''],noor:['a corner of sketch paper with a tiny eye doodled on it','']};
+/* Everyone has their own handwriting. The sick, and liars covering themselves, often borrow someone else's paper. */
+const HAND={marta:'small, neat joined-up writing',theo:'big blocky capitals, pressed hard into the paper',ruth:'tall, looping script',danny:'fast capitals, all leaning forward',gus:'square capitals, like labels on a blueprint',noor:'tiny, careful print',lev:'an old-fashioned, shaky hand',priya:'very even, tidy print',otto:'minute, spidery letters',jules:'round, bubbly letters'};
+const HANDF={marta:['italic','Georgia, serif',0],theo:['bold','Impact,"Arial Black",sans-serif',1],ruth:['italic','"Segoe Script","Brush Script MT",cursive',0],danny:['bold','"Archivo Narrow",sans-serif',1],gus:['','"Special Elite",monospace',1],noor:['italic','"Archivo Narrow",sans-serif',0],lev:['','"Special Elite",monospace',0],priya:['','"Archivo Narrow",sans-serif',0],otto:['italic','"Courier New",monospace',0],jules:['','"Comic Sans MS","Chalkboard SE",cursive',0]};
+const SLIP={borrow:.7,spite:.5,day:.45};
+const SPITE=['was out in the hall after curfew. I saw them through the gap. Call them in.','coughs all night through the wall. It’s them. Please.','was at the ration crates at dawn, touching everything. Call them in.'];
 const TELL=['hasn’t blinked in two days. I counted.','smiles at the wall when they think nobody’s looking.','shook my hand yesterday. It was cold as a fish.','stopped coughing, and started humming.','asked me what day it was. Twice.'];
+function makeSlip(d){
+  const pr=present();if(pr.length<2)return null;
+  const by=pick(pr),others=pr.filter(o=>o.id!==by.id),R=o=>info(o.id).room,bad=by.inf||by.mim,liar=by.sec&&!by.conf&&!bad;let text=null,about=null;
+  if(by.inf===3&&rnd()<.5)text='LET US IN LET US IN LET US IN it is so warm in here';
+  else if(!bad&&meS()>=2&&rnd()<.45)text='707. We hear you at your door at night, fiddling with the chain. Please stop.';
+  else if(bad){const healthy=others.filter(o=>!o.inf&&!o.mim);const tgt=healthy.length?pick(healthy):pick(others);about=tgt.id;text=`${R(tgt)} ${pick(TELL)} Call them in. Please.`}
+  else if(liar&&rnd()<SLIP.spite){const inn=others.filter(o=>!o.inf&&!o.mim);if(inn.length){const tgt=pick(inn);about=tgt.id;text=`${R(tgt)} ${pick(SPITE)}`}}
+  if(!text){const sick=others.filter(o=>o.inf||o.mim),hid=others.filter(o=>o.sec&&!o.conf&&!o.inf&&!o.mim);
+    if(sick.length&&rnd()<.7){const tgt=pick(sick);about=tgt.id;text=`${R(tgt)} ${pick(TELL)} Call them in. Please.`}
+    else if(hid.length){const tgt=pick(hid);about=tgt.id;text=`${R(tgt)} is hiding something. It isn’t the virus. Don’t waste your call on them.`}
+    else text='I don’t think there’s anyone sick left on this side of the hall. Be careful who you call.'}
+  const paper=(bad||liar&&about)&&rnd()<SLIP.borrow?pick(others).id:by.id;
+  const line=`Slip under my door, on ${PAPER[paper][0]}, in ${HAND[by.id]}: “${text}”`;
+  if(about)(st.notes[about]=st.notes[about]||[]).push({d,k:'slip',t:line});
+  (st.slips=st.slips||[]).push({d,by:paper,hand:by.id,about,text});
+  return {by:paper,hand:by.id,about,text,line};
+}
+/** A slip that arrives during the day, while you're out in the hall. */
+function deliverSlip(){
+  if(!(st.pend&&st.pend.d===st.day&&st.hour>=st.pend.h&&st.hour<HOURS&&!st.here))return;
+  st.pend=null;const sl=makeSlip(st.day);if(!sl)return;sfx.page();
+  st.flash=`When you get back to 707 there’s a slip under your door, on ${PAPER[sl.by][0]}, in ${HAND[sl.hand]}: “${sl.text}”${sl.about?' It’s in your notebook.':''}`;
+}
 function morningCall(rep){
   const d=st.day,ann=ANN[clamp(d,2,5)].slice(),rp=rep&&P(rep);
   if(rp)ann.splice(1,0,rp.pos?'The office thanks the resident who made last night’s report.':'The office has been told of a negative result. False reports delay everyone’s release.');
   if(meS()>=2)ann.push('(And then, so quietly you might have imagined it: “707. We can hear you.”)');
-  // a slip of paper: no name, but the paper gives the writer away
-  let slip=null;const pr=present();
-  if(pr.length>1&&rnd()<.75){
-    const by=pick(pr),others=pr.filter(o=>o.id!==by.id),R=o=>info(o.id).room;let text,about;
-    if(by.inf===3&&rnd()<.5){text='LET US IN LET US IN LET US IN it is so warm in here';about=null}
-    else if(!by.inf&&meS()>=2&&rnd()<.45){text='707. We hear you at your door at night, fiddling with the chain. Please stop.';about=null}
-    else if(by.inf){const healthy=others.filter(o=>!o.inf);const tgt=healthy.length?pick(healthy):pick(others);about=tgt.id;text=`${R(tgt)} ${pick(TELL)} Call them in. Please.`}
-    else{const sick=others.filter(o=>o.inf),hid=others.filter(o=>o.sec&&!o.conf&&!o.inf);
-      if(sick.length&&rnd()<.7){const tgt=pick(sick);about=tgt.id;text=`${R(tgt)} ${pick(TELL)} Call them in. Please.`}
-      else if(hid.length){const tgt=pick(hid);about=tgt.id;text=`${R(tgt)} is hiding something. It isn’t the virus. Don’t waste your call on them.`}
-      else{text='I don’t think there’s anyone sick left on this side of the hall. Be careful who you call.';about=null}}
-    slip={by:by.id,about,text};
-    const line=`Slip under my door, on ${PAPER[by.id][0]}: “${text}”`;
-    if(about)(st.notes[about]=st.notes[about]||[]).push({d,k:'slip',t:line});
-    (st.slips=st.slips||[]).push({d,by:by.id,about,text});
-  }
+  // a slip of paper: no name. The paper suggests a writer; the handwriting knows better.
+  const slip=rnd()<.75?makeSlip(d):null;
+  st.pend=d>=2&&rnd()<SLIP.day?{d,h:2+Math.floor(rnd()*3)}:null;
   return {ann,slip,step:'ann',t:now()};
 }
 function wrapTxt(s,x,y,w,lh,font,col,rot){
+  if(G.hw&&HANDF[G.hw]){const H=HANDF[G.hw],sz=(font.match(/(\d+)px/)||[0,22])[1];font=`${H[0]} ${sz}px ${H[1]}`;s=H[2]?s.toUpperCase():s}
   cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.font=font;cx.fillStyle=col;cx.textAlign='left';cx.textBaseline='top';
   let line='',yy=0;s.split(' ').forEach(wd=>{const tst=line?line+' '+wd:wd;if(cx.measureText(tst).width>w&&line){cx.fillText(line,0,yy);line=wd;yy+=lh}else line=tst});cx.fillText(line,0,yy);cx.restore()}
 function drawMorning(t){
@@ -881,7 +897,8 @@ function drawMorning(t){
   if(st.day>=5){cx.strokeStyle='rgba(120,22,20,.6)';cx.lineWidth=3;cx.beginPath();cx.moveTo(606,152);cx.lineTo(560,120);cx.moveTo(704,152);cx.lineTo(740,110);cx.stroke()}
   darkness(400,300,120,560,.75);
 }
-function drawSlip(s,t){
+function drawSlip(s,t){G.hw=s.hand||s.by;try{drawSlip0(s,t)}finally{G.hw=null}}
+function drawSlip0(s,t){
   fit(true);cx.fillStyle='#1a140c';cx.fillRect(-800,-800,2400,2100);
   cx.globalAlpha=.3;for(let k=-2;k<20;k++)shape([[-200,k*36],[1000,k*36+20]],{closed:false,lw:2,stroke:'#2e2416',sub:60,seed:900+k});cx.globalAlpha=1;
   const by=s.by;cx.save();cx.translate(400,250);cx.rotate(-.03);cx.scale(.66,.66);
@@ -1247,6 +1264,28 @@ function give(kind){
     else{p.pr=Math.max(0,(p.pr||0)-SUP.patience);say('I’m not sick. But… thank you. I’ll remember this.')}
     note('Gave them my dose.')}
   render();
+}
+const LISTEN_OK=[F=>`A radio, low. ${F} hums along to it, a beat behind.`,F=>`${F} is on the phone, keeping their voice down. “No, I’m alright. I’m alright. Don’t come.”`,F=>`A kettle, then a cup set down too hard. Someone crying, briefly, then blowing their nose.`,F=>`Pacing for a while. Then the creak of a bed, and ordinary breathing.`,F=>`The scrape of furniture being pushed against the door, and ${F} muttering about the hinges.`];
+/** An hour with your ear against someone's door. */
+function listen(id){
+  const p=P(id);if(!p||p.out||st.busy||st.hour>=HOURS)return;
+  st.hour++;const F=first(id),r=info(id),s=p.inf;let text,ev=null,sec=false;
+  if(p.mim){text=`A voice, right behind the door, trying out words. “Hello. Hello, it’s ${F}. Hi. It’s ${F}.” Over and over, each time a little closer to right.`;ev='practising your own name behind the door'}
+  else if(s===3){text='Breathing, right on the other side of the wood, slow and wet. When you hold your breath, it holds its breath too.';ev='breathing against the door, copying mine'}
+  else if(s===2){text='Nothing. Not a footstep, a tap or a cough for the whole hour. Then, once, a single laugh. Just the one “ha”.';ev='not one sound for an hour, then one laugh'}
+  else if(s===1&&rnd()<.7){text='Pacing. Back and forth, back and forth, the whole hour. Never stopping, never speeding up.';ev='pacing for an hour without stopping'}
+  else if(p.sec&&!p.conf&&rnd()<.75){const h=SEC[id].heard||'two voices, low, then a drawer closing very carefully';text=`Through the door: ${h}.`;ev=h;sec=true}
+  else text=pick(LISTEN_OK)(F);
+  if(!s&&!p.mim&&rnd()<.2){text+=' Then the floorboard under you creaks, and everything goes quiet. “…Hello? Is someone there?”';p.pr=Math.min(95,(p.pr||0)+15)}
+  if(ev)addEv({t:'seen',about:id,text:ev,sec,peep:true});
+  (st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'listen',t:text});
+  sfx.steps();G.door=null;st.flash=`Ear to ${r.room} for an hour. ${text}`;render();
+}
+function sample(){
+  const p=P(st.here);if(!p||st.busy||A.view)return;st.hw=st.hw||{};if(st.hw[p.id])return;st.hw[p.id]=1;sfx.page();
+  st.talk.push({w:'you',t:'Would you write your name down for me? For the office list.'});
+  st.talk.push({w:'obs',t:`${first(p.id)} writes it on the back of your hand-out and passes it through the gap: ${HAND[p.id]}.`});
+  (st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'hw',t:`Wrote their name for me, in ${HAND[p.id]}.`});render();
 }
 function takeDose(){if(st.dose<=0)return;st.dose--;st.me=Math.max(0,st.me-35);sfx.click();st.flash='You swallow the dose dry. Twenty minutes later the itch in your wrist goes quiet.';G.self=0;render()}
 function showPhoto(){
@@ -1940,10 +1979,10 @@ function rot(text,seed){
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
 /* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
-const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
-const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole',night:'Nights and after curfew',heard:'What others say about them'};
+const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
+const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole, or an ear to the door',night:'Nights and after curfew',heard:'What others say about them'};
 const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
-const NLAB={gift:'given something',photo:'against the photo',dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+const NLAB={listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
 /* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
 function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
 function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
@@ -1997,11 +2036,11 @@ function render(){
     <div class="row">${M.slip?'<span class="hint">There’s a slip of paper under your door.</span>':''}<button class="go" data-mnext="1">${M.slip?'Pick up the slip':'Look at the morning'}</button></div>`
     :`<div class="who"><b>Under your door</b><span>Pushed through in the night</span></div>
     <p class="say">${esc(M.slip.text)}</p>
-    <div class="row"><span class="hint">It’s written on ${esc(PAPER[M.slip.by][0])}.${M.slip.about?' It’s in your notebook.':''}</span><button class="go" data-mnext="1">Look at the morning</button></div>`;
+    <div class="row"><span class="hint">It’s written on ${esc(PAPER[M.slip.by][0])}, in ${esc(HAND[M.slip.hand||M.slip.by])}.${M.slip.about?' It’s in your notebook.':''}</span><button class="go" data-mnext="1">Look at the morning</button></div>`;
   }else if(p){
     const r=info(p.id);
     const pat=100-(p.pr||0);
-    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${!A.view&&!G.pick?`<button data-give="food" ${st.busy||st.food<=0||st.asked[p.id+'food']?'disabled':''} title="Free. You have ${st.food} left, and you eat one each morning">Ration · ${st.food}</button><button data-give="dose" ${st.busy||st.dose<=0||st.asked[p.id+'dose']?'disabled':''} title="Free. Pushes an infection back one stage. You only have ${st.dose}">Dose · ${st.dose}</button>`:''}${!A.view&&!G.pick?`<button data-photo="1" ${st.busy||torchDead()?'disabled':''} title="Free. Everyone’s photo from the residents’ board, taken on day one">Their photo</button>`:''}${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
+    $('panel').innerHTML=`<div class="who"><b>${esc(r.name)}</b><span>Room ${r.room} · ${esc(r.job)}</span><span class="pat ${pat<35?'low':''}" title="How much more they will put up with today. It recovers overnight.">Patience <b><i style="width:${pat}%"></i></b></span><span class="acts">${!A.view&&!G.pick?`<button data-give="food" ${st.busy||st.food<=0||st.asked[p.id+'food']?'disabled':''} title="Free. You have ${st.food} left, and you eat one each morning">Ration · ${st.food}</button><button data-give="dose" ${st.busy||st.dose<=0||st.asked[p.id+'dose']?'disabled':''} title="Free. Pushes an infection back one stage. You only have ${st.dose}">Dose · ${st.dose}</button>`:''}${!A.view&&!G.pick?`<button data-hw="1" ${st.busy||(st.hw&&st.hw[p.id])?'disabled':''} title="Free. Ask them to write their name, to compare with the slips">Writing</button><button data-photo="1" ${st.busy||torchDead()?'disabled':''} title="Free. Everyone’s photo from the residents’ board, taken on day one">Photo</button>`:''}${A.view&&!G.pick?`<button class="go" data-back="1" title="Move your flashlight with the mouse or a finger">Step back</button>`:''}<button data-leave="1" ${st.busy?'disabled':''}>Leave</button></span></div>
     <div class="log say" id="log"><p class="obs">${esc(st.entry)}</p>${st.talk.map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
     ${G.pick==="who"?`<div class="evl"><p class="hint">Who do you want to ask ${esc(first(p.id))} about? It costs an hour.</p><div class="row">${present().filter(o=>o.id!==p.id).map(o=>`<button data-ab="${o.id}">${info(o.id).room} · ${esc(first(o.id))}</button>`).join("")}</div></div>
     <div class="row"><button class="slim" data-unpick="1">Never mind</button></div>`:G.pick?`<div class="evl"><p class="hint">Pick what to put to ${esc(first(p.id))}. It costs an hour.</p>${evFor(p.id).map(e=>`<div class="evr"><span>${esc(evLabel(e))}</span>${e.t==='story'?`<button data-ev="${e.i}" data-m="exact">Read it back</button><button data-ev="${e.i}" data-m="wrong" title="Change one detail and see if they correct you">Read it back wrong</button>`:`<button data-ev="${e.i}" data-m="${e.t==="told"?"exact":"x"}">Put it to them</button>`}</div>`).join('')}</div>
@@ -2019,8 +2058,8 @@ function render(){
   }else if(G.door){const k=G.door,r=info(k),pk=st.peek&&st.peek[k]===st.day,pl=peeksLeft();
     $('panel').innerHTML=`<div class="who"><b>Room ${r.room}</b><span>${esc(r.name)} · ${esc(r.job)}</span><span class="acts"><button data-undoor="1">Back</button></span></div>
     <p class="say">${h?`Curfew. You shouldn’t be out here at all, but nobody is going to open a door now. A tiny lens sits at eye height in ${esc(first(k))}’s door.`:`You stand at ${esc(first(k))}’s door. A tiny lens sits at eye height. Peepholes only work one way, but this building’s were put in backwards.`}</p>
-    <div class="choice two"><button class="${h?'':'go'}" data-knock="${k}" ${h?'disabled':''}>Knock<small>${h?'not after curfew':'talk at the chain'}</small></button><button class="${h&&!pk&&pl>0?'go':''}" data-peek="${k}" ${pk||pl<=0?'disabled':''}>Peephole<small>${pk?'already looked today':pl<=0?'no looks left today':`free · ${pl} of ${PEEKS} looks left today`}</small></button></div>`;
-  }else{
+    <div class="choice"><button class="${h?'':'go'}" data-knock="${k}" ${h?'disabled':''}>Knock<small>${h?'not after curfew':'talk at the chain'}</small></button><button data-listen="${k}" ${h||st.busy?'disabled':''}>Listen<small>${h?'not after curfew':'ear to the door · 1 hr'}</small></button><button class="${h&&!pk&&pl>0?'go':''}" data-peek="${k}" ${pk||pl<=0?'disabled':''}>Peephole<small>${pk?'already looked today':pl<=0?'no looks left today':`free · ${pl} of ${PEEKS} looks left today`}</small></button></div>`;
+  }else{deliverSlip();
     $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to the cold emergency light. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
     <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span><button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
   }
@@ -2051,7 +2090,8 @@ function drawModal(){
       <li>You eat a ration every morning. Give one away and a frightened neighbour will tell you what they know. The sick don’t care about food. Your one dose pushes an infection back a stage, theirs or yours.</li>
       <li>Later in the week the power gets cut. In the dark, every action drains your torch, and with a dead torch you can’t examine anyone.</li>
       <li>The peepholes were put in backwards. Two looks a day, and they still work after curfew.</li>
-      <li>Each morning, listen to the intercom and check under your door. Notes are unsigned, but the paper says who wrote them.</li>
+      <li>Each morning, listen to the intercom and check under your door. Notes are unsigned. The paper suggests who wrote them, but the sick and the guilty borrow paper. Handwriting doesn’t lie: ask a neighbour to write their name and compare.</li>
+      <li>You can spend an hour with your ear to someone’s door. People sound different when they think nobody is listening.</li>
       <li>Let a clean neighbour in at night and they’ll tell you something you badly need. Let the wrong one in and you’ll know that too, for a moment.</li>
       <li>Every hour at a sick door costs you something. If your notes stop making sense, check your hands.</li>
       <li>Fifteen endings. Every week is different. Sound helps: use headphones, or press M to mute.</li></ul></details>
@@ -2074,7 +2114,7 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
@@ -2084,6 +2124,8 @@ document.addEventListener('click',e=>{
   else if(d.photo)showPhoto();
   else if(d.give)give(d.give);
   else if(d.dose)takeDose();
+  else if(d.hw)sample();
+  else if(d.listen)listen(d.listen);
   else if(d.knock)enter(d.knock);
   else if(d.peek)peek(d.peek);
   else if(d.unpeek){G.peep=null;render()}
