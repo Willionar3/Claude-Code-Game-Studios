@@ -470,6 +470,71 @@ function enter(id){
   if(st.spied&&st.spied[id]===st.day)st.entry+=` "Were you looking through my door just now? I saw the light change under it."`;
   G.peep=null;G.door=null;resetA();A.rev=now();render();
 }
+/* ---------- the dark hall: drop the torch to the bar, bring it back up, and someone may be in the beam ---------- */
+/* chance: per look back up, at most once per cut. thing: share that is not a neighbour. show: seconds the face fills the beam.
+   pull: seconds before you are at their door. lift: CSS px above the bar the pointer must rise. */
+const SCARE={chance:.25,thing:.25,show:.6,pull:1.25,lift:90};
+const EXCUSE={marta:['I was only fetching water from the stairwell tap. The kettle’s useless with no power.','fetching water from the stairwell tap'],
+ theo:['The cat. She shot out the door when the lights went. Have you seen her? Little grey thing?','looking for the cat, who got out'],
+ ruth:['I came out for air. I can’t breathe in there with the radiator off.','came out for air'],
+ danny:['The emergency light in the stairwell has a socket. My phone’s on two percent.','charging his phone in the stairwell'],
+ gus:['I’m checking the breaker box. It’s my job. It is literally my job.','checking the breaker box'],
+ noor:['I heard something out here and came to look. I thought you were it.','heard something, came to look'],
+ lev:['I’m counting the doors. Making sure everyone’s in. Somebody has to.','counting doors, making sure everyone’s in'],
+ priya:['There’s one bar of signal by the window at the end. I have a call at three.','after phone signal by the end window'],
+ otto:['The radiator stopped ticking. I came out to listen to the pipes.','listening to the pipes'],
+ jules:['Candles. I was going to knock and borrow candles. Do you have any?','wanted to borrow candles']};
+const XODD=[[' It’s warmer out here, isn’t it? So much warmer.','said the hall felt warm'],[' I wasn’t scared. I don’t really get scared any more.','says they don’t get scared any more']];
+const XINF=[null,null,[['I was going to see who was awake.','going to see who was awake'],['The walls are louder out here. I wanted to hear them properly.','wanted to hear the walls'],['I was standing. Just standing. It’s nice, in the dark.','just standing in the dark']],
+ [['I was waiting for you. You took such a long time.','waiting for me'],['Shh. I was listening to you breathe.','listening to me breathe']]];
+/** Was the pointer last on the bar? Rising well above it in the dark hall may put someone in the beam. */
+function scareWatch(e){
+  const r=$('panel').getBoundingClientRect();if(!r.height)return;
+  if(e.clientY>=r.top-4){G.low=now();return}
+  if(!G.low||e.clientY>r.top-SCARE.lift)return;G.low=0;
+  if(!cut()||st.batt<=0||st.here||st.modal||st.busy||st.night||st.morn||G.tv||G.self||G.peep||G.jump||!$('book').hidden)return;
+  if(st.scared===st.day||rnd()>=SCARE.chance)return;
+  const [x,y]=toLocal(e);jumpScare(x,y);
+}
+function jumpScare(x,y){
+  st.scared=st.day;const who=present(),thing=!who.length||rnd()<SCARE.thing,p=thing?null:pick(who);
+  G.jump={t:now(),x,y,id:p&&p.id};st.busy=true;sfx.sting();
+  if(!reduced&&cv.animate)cv.animate([0,1,2,3,4,5,6].map(i=>({transform:`translate(${i<6?Math.round(Math.sin(i*2.3)*10*(1-i/6)):0}px,${i<6?Math.round(Math.cos(i*1.7)*7*(1-i/6)):0}px)`})),{duration:480});
+  setTimeout(()=>{st.busy=false;const J=G.jump;G.jump=null;if(!J)return;
+    if(!J.id){st.flash='Something was standing in the beam. Taller than the door frames, pale all over, no face. Then the torch shook and it wasn’t.';render();return}
+    ranInto(J.id)},SCARE.pull*1000);
+}
+/** After the scare: they back up to their own door, chain on, and explain themselves. How they explain is the clue. */
+function ranInto(id){
+  const p=P(id);if(!p||p.out)return render();
+  const F=first(id),s=p.inf||0,time=`${st.hour+2}:00 pm`;let say,brief,act,ab,flag=false,ev=null;
+  if(p.mim){const o=pick(RES.filter(r=>r.id!==id&&EXCUSE[r.id]).map(r=>r.id));[say,brief]=EXCUSE[o];
+    act=`${F} flinches perfectly. Exactly the way a person flinches.`;ab=`that’s ${first(o)}’s excuse, not theirs ${FLAG}`;flag=true;ev=`out in the dark hall, saying you were ${brief}`}
+  else if(s>=2){[say,brief]=pick(XINF[s]);act=s===3?`${F} is already smiling before the beam reaches them.`:`${F} doesn’t flinch at all. They look straight into the torch, pupils wide, and don’t blink.`;
+    ab=s===3?`already smiling ${FLAG}`:`didn’t flinch or blink in the torch ${FLAG}`;flag=true;ev=`out in the dark hall, ${brief}`}
+  else{[say,brief]=EXCUSE[id];
+    if(s===1&&rnd()<.5){const o=pick(XODD);say+=o[0];act=`${F} jumps, but a beat late, as if remembering to.`;ab=`startled a beat late, ${o[1]} ${FLAG}`;flag=true}
+    else if(!s&&p.sec&&!p.conf&&rnd()<.35){say='Out? I wasn’t out. I mean, I was, I was just going back in. Forget it.';brief='wouldn’t say why they were out';act=`${F} nearly drops something and shoves it behind their back.`;ab='flustered, hid something behind their back'}
+    else{act=`${F} yells and stumbles back into the wall. "Jesus! You scared the life out of me." You can see their pulse going in their neck.`;ab='nearly screamed, shaken'}}
+  st.here=id;st.flash='';G.peep=null;G.door=null;resetA();A.rev=now();
+  st.entry=`${act} They back up to ${info(id).room} and put the chain on, as if they want a door between you.`;
+  st.talk=[{w:'them',t:say}];
+  (st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'scare',t:`Ran into ${F} in the dark hall at ${time}. ${act} "${say}"`,s:`Out in the dark at ${time}: “${brief}” · ${ab}`});
+  if(ev)addEv({t:'seen',about:id,text:ev});
+  sfx.chain(.1);render();
+}
+/** The face in the beam: a neighbour far too close, or the thing with no face. */
+function drawJump(t){
+  const J=G.jump;if(!J)return;const el=t-J.t;if(el>SCARE.show)return;
+  fit(false);const k=Math.min(1,el/.07),sc=3.6+2*k,x=J.x,y=J.y;
+  if(J.id){const p=P(J.id);person(p,x,y+136*sc,sc,{pose:'stand',stare:true,smile:p.inf===3})}
+  else{const b=.85+.3*k,P0='#d6d0bf';/* too tall, a smooth blank face, two long hands coming up into the beam */
+    shape([[x-150*b,y+520*b],[x-70*b,y+150*b],[x-20*b,y+120*b],[x+20*b,y+120*b],[x+70*b,y+150*b],[x+150*b,y+520*b]],{fill:'#1a1712',lw:3,seed:776});
+    shape(ell(x,y-20*b,62*b,150*b,16),{fill:P0,lw:3,smooth:true,seed:777});
+    cx.fillStyle='rgba(90,82,68,.35)';[-24,24].forEach(dx=>{cx.beginPath();cx.ellipse(x+dx*b,y-40*b,17*b,11*b,0,0,6.29);cx.fill()});
+    [-1,1].forEach(sg=>{const hx=x+sg*120*b,hy=y+40*b;shape([[hx,y+420*b],[hx-sg*6*b,hy+60*b],[hx+sg*4*b,hy]],{closed:false,lw:10*b,stroke:P0,smooth:true,seed:781+sg});
+      for(let f=0;f<4;f++){const a=-Math.PI/2+sg*(-.5+f*.32);shape([[hx,hy],[hx+Math.cos(a)*55*b,hy+Math.sin(a)*70*b],[hx+Math.cos(a-sg*.4)*95*b,hy+Math.sin(a-sg*.4)*105*b]],{closed:false,lw:5*b,stroke:P0,smooth:true,seed:790+f+sg*5})}})}
+}
 /* ---------- the peephole, backwards: you look in before you knock ---------- */
 const PEEK={
  norm:{marta:'Marta is in her armchair, knitting something long and grey. She counts stitches under her breath.',
@@ -758,6 +823,7 @@ const sfx={
  crackle:sec=>{for(let i=0;i<sec*12;i++)burst({f:1900,type:'bandpass',q:1.4,dur:.03+Math.random()*.06,vol:.03+Math.random()*.07,at:i/12+Math.random()*.06})},
  buzz:()=>{tone({f:110,type:'square',dur:1.1,vol:.05});tone({f:111.5,type:'sawtooth',dur:1.1,vol:.04})},
  beat:s=>{tone({f:58,f2:40,dur:.17,vol:.16+.08*s});tone({f:52,f2:38,dur:.15,vol:.1+.06*s,at:.19})},
+ sting:()=>{burst({f:700,type:'highpass',dur:.55,vol:1.3});burst({f:160,dur:.4,vol:1.1});tone({f:62,f2:28,dur:.7,vol:.85});[466,494,523,740].forEach((f,i)=>tone({f,f2:f*.94,type:'sawtooth',dur:.8,vol:.09,at:.01*i}))},
  end:good=>{const c=ac();if(!c)return;(good?[220,277,330]:[110,131,156]).forEach((f,i)=>tone({f,type:'triangle',dur:2.6,vol:.07,at:i*.12}))}
 };
 /* The room tone: bulb hum, air, and a low drone that creeps in as the week goes on. Starts on the first tap. */
@@ -2137,6 +2203,7 @@ function frame(){
     if(st.night)drawNight(t,dt);else if(st.morn)drawMorning(t);else if(p)drawRoom(p,t,dt);else if(G.tv)drawNews(t);else if(G.self)drawSelf(t);else if(G.peep)drawPeek(t,dt);else drawHall(t);
     const sk=st.night?'n'+st.night.i+st.night.ph:st.morn?'m'+st.morn.step:p?'r'+p.id:G.tv?'tv':G.self?'s':G.peep?'p':'h';
     if(sk!==G.scene){G.scene=sk;G.fadeT=t}
+    if(G.jump&&!st.here)drawJump(t);
     placeBubble();
     post(t);ambTick(t);
   }
@@ -2148,6 +2215,7 @@ cv.addEventListener('pointermove',e=>{const [x,y]=toLocal(e);
   if(st.here||G.self||st.night||G.peep){A.mouse={x,y,at:now()};cv.style.cursor='default'}
   else{G.mp={x,y,at:now()};const dh=doorAt(x,y);G.hover=dh&&canApproach(dh)?dh:null;cv.style.cursor=G.hover?'pointer':'default'}});
 cv.addEventListener('pointerleave',()=>{G.hover=null});
+document.addEventListener('pointermove',scareWatch);document.addEventListener('pointerdown',scareWatch);
 cv.addEventListener('pointerdown',e=>{if(st.here||G.self){const [x,y]=toLocal(e);A.mouse={x,y,at:now()}}});
 cv.addEventListener('click',e=>{if(st.here||st.modal||G.tv||G.self||st.night||G.peep||st.morn)return;const [x,y]=toLocal(e),id=doorAt(x,y);if(id&&canApproach(id)){G.door=id;render()}});
 
@@ -2162,10 +2230,10 @@ function rot(text,seed){
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
 /* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
-const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark']],['heard','Heard',['about','slip']]];
+const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark','scare']],['heard','Heard',['about','slip']]];
 const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole, or an ear to the door',night:'Nights and after curfew',heard:'What others say about them'};
 const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
-const NLAB={listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+const NLAB={listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',scare:'ran into me in the dark',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
 /* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
 function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
 function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
