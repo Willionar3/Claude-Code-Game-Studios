@@ -202,7 +202,11 @@ const Q={
 };
 /* The questions, grouped by what they are for. */
 const QG=[['Talk','',['story','night','about']],['Examine','',['hands','eyes','obj']],['Push','costs patience',['press','confront']]];
-const DAYS=5,HOURS=6;
+const DAYS=12,HOURS=6;
+/** Story phase: 1 on day 1, 5 on the last day. Art, the intercom and night events follow this, not the raw day. */
+const PH=()=>1+(Math.min(st.day,DAYS)-1)*4/(DAYS-1);
+/** Infection pacing per night, tuned so twelve days unfold at the pace five used to. meGrow: your own fever each morning once it starts. */
+const PACE={spread:.38,grow:.42,meGrow:3,waves:[4,8]};  // waves: mornings a new case can start on a clean floor (chance: DIFF.wave)
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ME={id:'me',room:707,name:'You',job:'Floor warden',v:{skin:'#c99a78',shirt:'#3c4048'}};
@@ -259,12 +263,12 @@ const SEC={
 let st;
 /* Difficulty: how many start sick, and how fast it moves through the walls. */
 const DIFF={
- quiet:{t:'Quiet week',d:'At most one of them, and it spreads slowly. A good first week.',n:()=>rnd()<.25?0:1,spread:.6,grow:.45},
- standard:{t:'Standard',d:'Usually one. Sometimes two. Sometimes none at all.',n:()=>rnd()<.1?0:rnd()<.78?1:2,spread:1,grow:.6},
- outbreak:{t:'Outbreak',d:'Two or three of them from day one, and it moves fast.',n:()=>rnd()<.6?2:3,spread:1.35,grow:.72}};
+ quiet:{t:'Quiet week',d:'At most one of them, and it spreads slowly. A good first week.',n:()=>rnd()<.25?0:1,spread:.6,grow:.45,wave:.5},
+ standard:{t:'Standard',d:'Usually one. Sometimes two. Sometimes none at all.',n:()=>rnd()<.1?0:rnd()<.78?1:2,spread:1,grow:.6,wave:.75},
+ outbreak:{t:'Outbreak',d:'Two or three of them from day one, and it moves fast.',n:()=>rnd()<.6?2:3,spread:1.35,grow:.72,wave:.9}};
 /* Supplies and power cuts. food/dose/batt: what you start with. A ration is eaten each morning; without one the day starts an hour down.
    From cutFrom, a day has a cutChance of a power cut lasting cutLen hours; every action in the dark drains the torch by drain. */
-const SUP={food:3,dose:1,batt:100,patience:40,findFood:.3,findBatt:.35,battFind:40,cutFrom:3,cutChance:.75,cutLen:2,drain:12,peekDrain:6,photoDrain:5};
+const SUP={food:4,dose:2,batt:100,patience:40,findFood:.5,findBatt:.35,battFind:40,cutFrom:4,cutChance:.5,cutLen:2,drain:12,peekDrain:6,photoDrain:5};
 const cut=()=>!!(st&&st.cut&&st.cut.d===st.day&&st.hour>=st.cut.from&&st.hour<st.cut.to&&!st.night&&st.hour<HOURS);
 const torchDead=()=>cut()&&st.batt<=0;
 const drainTorch=n=>{if(cut())st.batt=Math.max(0,st.batt-n)};
@@ -628,12 +632,12 @@ function startNight(rep){
   if(walk.length&&rnd()<.7)ev.push({k:'walk',who:pick(walk).id});
   const vis=calm.filter(x=>!ev.some(e=>e.who===x.id));if(vis.length&&rnd()<(ev.length?.4:.6)){const v=pick(vis);ev.push({k:'knock',who:v.id,claim:v.id,line:Math.floor(rnd()*3)})}
   if(meS()>=2&&rnd()<.6)ev.push({k:'ghost'});
-  ev.sort(()=>rnd()-.5).splice(st.day>=3?3:2);
+  ev.sort(()=>rnd()-.5).splice(PH()>=3?3:2);
   if(!ev.length)ev.push({k:'quiet'});
   const ts=TIMES.slice().sort(()=>rnd()-.5).slice(0,ev.length).sort((a,b)=>TIMES.indexOf(a)-TIMES.indexOf(b));
   ev.forEach((e,i)=>e.time=ts[i]);
   if(rep){const at=ev.findIndex(e=>TIMES.indexOf(e.time)>2);ev.splice(at<0?ev.length:at,0,{k:'van',who:rep,time:'2:00 am'})}
-  st.night={rep,ev,i:0,ph:'wait',out:'',morn:[],t0:now()};nightSfx(ev[0]);G.self=0;resetA();render();
+  st.night={rep,ev,i:0,ph:'wait',out:'',morn:[],t0:now()};nightSfx(ev[0]);G.self=0;G.tv=null;resetA();render();
 }
 function nightIntro(e){
   const n=e.who&&first(e.who);
@@ -703,7 +707,7 @@ function ambStart(){const c=ac();if(!c||SND.amb)return;const out=c.createGain();
   SND.amb={hum,ng,dg,dr}}
 function ambTick(t){
   const a=SND.amb;if(!a||!st)return;const c=AC;
-  const s=meS(),fl=t<fk.until?.15:1,night=!!st.night||st.hour>=HOURS,D=Math.min(st.day,DAYS);
+  const s=meS(),fl=t<fk.until?.15:1,night=!!st.night||st.hour>=HOURS,D=PH();
   if(t-SND.lv>.08){SND.lv=t;const k=.12,set=(g,v)=>g.gain.setTargetAtTime(SND.on?v:0,c.currentTime,k);
     set(a.hum,(st.here?.025:st.morn?.015:night?.012:.045)*fl);
     set(a.ng,night?.045:.022);
@@ -788,10 +792,10 @@ function nightFall(id,pre){
   }else m.push('You called no one. The phone sat beside you all night.');
   const inf=present().filter(x=>x.inf||x.mim),nw=new Set();
   inf.forEach(x=>{const n=info(x.id).room;
-    wallN(n).forEach(y=>{if(!y.inf&&!y.mim&&rnd()<(.2+.1*(x.inf||2))*dk().spread)nw.add(y)});
-    const a=across(n);if(a&&!a.inf&&!a.mim&&rnd()<.12*dk().spread)nw.add(a);
+    wallN(n).forEach(y=>{if(!y.inf&&!y.mim&&rnd()<(.2+.1*(x.inf||2))*dk().spread*PACE.spread)nw.add(y)});
+    const a=across(n);if(a&&!a.inf&&!a.mim&&rnd()<.12*dk().spread*PACE.spread)nw.add(a);
   });
-  inf.forEach(x=>{if(!x.mim&&rnd()<dk().grow)x.inf=Math.min(3,x.inf+1)});
+  inf.forEach(x=>{if(!x.mim&&rnd()<dk().grow*PACE.grow)x.inf=Math.min(3,x.inf+1)});
   nw.forEach(y=>y.inf=1);
   const live=present().filter(x=>x.inf),s3=live.filter(x=>x.inf===3),s2=live.filter(x=>x.inf>=2);
   if(s3.length)m.push(`Something dark has seeped out from under door ${info(pick(s3).id).room}. It hasn’t dried.`);
@@ -799,9 +803,11 @@ function nightFall(id,pre){
   const liars=present().filter(x=>x.sec&&!x.conf&&!x.inf);
   if(liars.length&&rnd()<.5)m.push(SEC[pick(liars).id].morning);
   m.push(pick(['The ration crates were left by the stairwell door. Someone took two.','One of the hall bulbs didn’t come back on this morning.','Someone has written NOT ME on the mirror in the shared bathroom.','The building smells faintly sweet this morning, like fruit going over.']));
-  if(st.me>0){st.me+=7;const s=meS();
+  if(st.me>0){st.me+=PACE.meGrow;const s=meS();
     if(st.me>=100)return finish('exposed',m,'slow');
     if(s)m.push(['','You wake up scratching your wrist. You don’t remember starting.','You slept wonderfully. Deep and warm. That should worry you more than it does.','You woke up standing at your door with your hand on the chain. You don’t know how long you were there.'][s]);}
+  if(PACE.waves.includes(st.day+1)&&rnd()<dk().wave){const c=present().filter(x=>!x.inf&&!x.mim);if(c.length){pick(c).inf=1;
+    m.push(pick(['The stairwell door was standing open this morning. Nobody admits to opening it.','There’s a long smear on the stairwell handrail, as if someone came up the stairs in the dark, holding on.','Somebody new was in the hall last night. You heard footsteps you didn’t know.']))}}
   if(!st.mimic&&st.day+1===MIMIC_DAY){const c=present().filter(x=>!x.inf);if(c.length){const w=pick(c);w.mim=MIMIC_DAY;st.mimic=w.id;
     m.push('A note is taped to your door, in pencil, pressed so hard it tore: “Something came up the stairwell last night. It is wearing one of us. It got the face right. Check the photos.”')}}
   if(st.food>0){st.food--;st.hungry=0}else{st.hungry=st.day+1;m.push('There’s nothing left to eat. Your hands shake on the chain. You lose the first hour of the day just getting up.')}
@@ -820,9 +826,16 @@ function nightFall(id,pre){
 /* ---------- the intercom, and paper under the door ---------- */
 const ANN={
  2:['This is the Calloway Residents’ Office. Good morning, seventh floor.','Order 7-C remains in effect. This is a precaution. Testing is going well.','Rations will be left at the stairwell door at noon. One crate per unit, please.','Thank you for your patience. Stay in your units.'],
- 3:['Good morning, seventh floor.','Order 7-C remains in effect. We have been asked to remind you that it is a precaution.','Please do not open your door after curfew. To anyone. Even if you know them.','The lab is experiencing a short delay.','Thank you for your patience.'],
- 4:['Seventh floor.','Order 7-C is extended until further notice.','If a neighbour seems calm, unusually calm, do not engage. Report them.','Sixth-floor residents are asked to ignore any sounds from the ceiling.','There will be no rations today. There will be no rations today.','Thank you for your—'],
- 5:['Hello? Is this on?','Seventh floor, the office is closing. We’ve been told to go home. I don’t know who’ll be reading this tomorrow.','Lock your doors. After this, don’t trust the intercom. It won’t be us.','Make your last call count.','…','(Someone breathes close to the microphone. Then a different voice, very calm.) Good morning, seventh floor. Everything is wonderful.']
+ 3:['Good morning, seventh floor.','Order 7-C remains in effect.','A reminder: the lifts are for hazmat staff only. Residents found in the lifts will be returned to their units.','Testing is going well.','Thank you for your patience.'],
+ 4:['Good morning, seventh floor.','Order 7-C remains in effect. We have been asked to remind you that it is a precaution.','Please do not open your door after curfew. To anyone. Even if you know them.','The lab is experiencing a short delay.','Thank you for your patience.'],
+ 5:['Good morning, seventh floor.','The office thanks everyone for their reports. Please only report a neighbour you are sure of.','Ration crates come up the stairs once a day. Please do not wait by the stairwell door for them.','Remember to eat. Remember to sleep. Remember who you are.'],
+ 6:['Good morning, seventh floor.','Order 7-C remains in effect. We have no date for it to lift.','Residents have asked about the noises in the stairwell. Those are the pipes.','There are no pipes in the stairwell.','Sorry. Please ignore that. Thank you for your patience.'],
+ 7:['Seventh floor.','Order 7-C is extended until further notice.','If a neighbour seems calm, unusually calm, do not engage. Report them.','Sixth-floor residents are asked to ignore any sounds from the ceiling.','There will be no rations today. There will be no rations today.','Thank you for your—'],
+ 8:['Seventh floor.','The lab has asked us to stop using the word “infected”. Please say “changed”.','If someone you love has changed, you do not have to let them in.','Rations today. Count them.'],
+ 9:['Good morning. Good morning. Good morning, seventh floor.','Sorry. The button sticks.','The fifth floor has been cleared. Please do not ask us what that means.','If you hear your own name through the wall, it is not meant for you. Do not answer it.'],
+ 10:['Seventh floor.','This is a different voice. The usual voice is resting.','Order 7-C is extended. Order 7-C is extended. Order 7-C is extended.','Please keep your chain on.','(A long pause. Somebody in the background laughs, once.)'],
+ 11:['Hello? Is this on?','Seventh floor, the office is closing. We’ve been told to go home. I don’t know who’ll be reading this tomorrow.','Lock your doors. After this, don’t trust the intercom. It won’t be us.','Make your last call count.'],
+ 12:['…','(Someone breathes close to the microphone. Then a voice, very calm.) Good morning, seventh floor.','The order lifts tomorrow. Everyone is invited downstairs.','Everything is wonderful. Please open your doors.','We are so looking forward to meeting you.']
 };
 const PAPER={lev:['the back of an old street map','MAP'],priya:['a sheet of green ledger paper','LEDGER'],otto:['a watch-repair ticket','No. 0447'],jules:['a florist’s gift card with a lily printed on it',''],marta:['a page torn from a prescription pad','Rx'],theo:['a curl of till receipt, dusty with flour','CALLOWAY BAKERY'],ruth:['a strip of music manuscript paper',''],danny:['a page ripped out of a spiral notebook',''],gus:['a square of blue graph paper, in pencil',''],noor:['a corner of sketch paper with a tiny eye doodled on it','']};
 /* Everyone has their own handwriting. The sick, and liars covering themselves, often borrow someone else's paper. */
@@ -855,7 +868,7 @@ function deliverSlip(){
   st.flash=`When you get back to 707 there’s a slip under your door, on ${PAPER[sl.by][0]}, in ${HAND[sl.hand]}: “${sl.text}”${sl.about?' It’s in your notebook.':''}`;
 }
 function morningCall(rep){
-  const d=st.day,ann=ANN[clamp(d,2,5)].slice(),rp=rep&&P(rep);
+  const d=st.day,ann=ANN[clamp(d,2,DAYS)].slice(),rp=rep&&P(rep);
   if(rp)ann.splice(1,0,rp.pos?'The office thanks the resident who made last night’s report.':'The office has been told of a negative result. False reports delay everyone’s release.');
   if(meS()>=2)ann.push('(And then, so quietly you might have imagined it: “707. We can hear you.”)');
   // a slip of paper: no name. The paper suggests a writer; the handwriting knows better.
@@ -894,7 +907,7 @@ function drawMorning(t){
   shape([[640,252],[690,250],[690,276],[640,278]],{fill:'#9a8e6e',lw:2.5,seed:860});txt('TALK',665,264,11,INK);
   shape([[650,300],[652,470]],{closed:false,lw:3,stroke:'#151008',seed:861});
   if(talking&&!reduced){cx.strokeStyle='rgba(230,220,190,.35)';cx.lineWidth=2;for(let k=1;k<4;k++){const r=k*18+(t*40)%18;cx.beginPath();cx.arc(652,222,r,-.9,.9);cx.stroke()}}
-  if(st.day>=5){cx.strokeStyle='rgba(120,22,20,.6)';cx.lineWidth=3;cx.beginPath();cx.moveTo(606,152);cx.lineTo(560,120);cx.moveTo(704,152);cx.lineTo(740,110);cx.stroke()}
+  if(PH()>=4.6){cx.strokeStyle='rgba(120,22,20,.6)';cx.lineWidth=3;cx.beginPath();cx.moveTo(606,152);cx.lineTo(560,120);cx.moveTo(704,152);cx.lineTo(740,110);cx.stroke()}
   darkness(400,300,120,560,.75);
 }
 function drawSlip(s,t){G.hw=s.hand||s.by;try{drawSlip0(s,t)}finally{G.hw=null}}
@@ -923,7 +936,7 @@ function drawSlip0(s,t){
 const ENDINGS=[
  {id:'clean',t:'Not one innocent',tone:'good',hint:'Win without reporting a single innocent.',x:()=>'Every call you made was right. The sick went in the van, the frightened went home, and you walk out clean. The intercom says nothing as you go. It doesn’t need to.'},
  {id:'confessor',t:'Nothing left hidden',tone:'good',hint:'Win cleanly after every secret on the floor has been confessed.',x:()=>'No innocents called, no sick left behind, and every lie on the floor talked out into the open. On the way down, your neighbours nod to you like you’re one of them. You are.'},
- {id:'quiet',t:'Everyone walks out',tone:'good',hint:'A quiet week: nobody sick, and nobody called.',x:()=>'Five days of knocking, listening and doubting, and in the end it was nothing. A rumour, a cough, a scare. All seven of you walk out into the daylight together, squinting, and somebody holds the stairwell door for everyone.'},
+ {id:'quiet',t:'Everyone walks out',tone:'good',hint:'A quiet week: nobody sick, and nobody called.',x:()=>'Twelve days of knocking, listening and doubting, and in the end it was nothing. A rumour, a cough, a scare. All seven of you walk out into the daylight together, squinting, and somebody holds the stairwell door for everyone.'},
  {id:'hollow',t:'Hollow victory',tone:'bitter',hint:'Win cleanly, while you’re still itching.',x:()=>'You held the floor: every sick neighbour called in, no innocents. On the way down the stairs you scratch your wrist, and keep scratching, and don’t mention it to anyone.'},
  {id:'collateral',t:'Collateral',tone:'bitter',hint:'Win with exactly one wrong call.',x:w=>`The floor is clean. Out on the pavement you look for ${w?first(w.id):'them'} in the crowd, but they won’t be released for weeks. They were clean. You were so sure.`},
  {id:'scorched',t:'Scorched floor',tone:'bitter',hint:'Win, but report two or more innocents.',x:()=>'The floor is clean. You made sure of it. Too sure. The hallway is very quiet when the door opens, because so many of the doors are taped.'},
@@ -1039,7 +1052,7 @@ const DOORS=[];
 for(let i=0;i<36;i++)G.motes.push({x:300+rnd()*200,y:40+rnd()*300,s:.6+rnd()*1.4,p:rnd()*6});
 function drawHall(t){
   fit(false);
-  const L0=flick(t),cur=st.hour>=HOURS,L=st.day>=4&&!reduced&&Math.sin(t*1.7)+Math.sin(t*4.3)>1.55?L0*.3:L0;
+  const L0=flick(t),cur=st.hour>=HOURS,L=PH()>=4&&!reduced&&Math.sin(t*1.7)+Math.sin(t*4.3)>1.55?L0*.3:L0;
   cx.fillStyle='#0b0906';cx.fillRect(-800,-800,2400,2100);
   shape([[-600,top(-600)],[1400,top(-600)],[BR,BT],[BL,BT]],{fill:'#29230f',sub:60,seed:1});
   [0,1].forEach(si=>{const f=x=>si?800-x:x;
@@ -1080,9 +1093,9 @@ function drawHall(t){
       cx.globalAlpha=.75*L;shape([[a[0],a[1]+1],[b[0],b[1]+1]],{closed:false,lw:Math.max(2,h*.018),stroke:'#f2c86a',seed:d.seed+6,amp:.4});cx.globalAlpha=1;
       if(G.sh&&G.sh.n===d.n){let u=(t-G.sh.t)/2.4;if(G.sh.dir<0)u=1-u;const s0=bl(q,clamp(u-.18,0,1),1),s1=bl(q,clamp(u+.18,0,1),1);shape([[s0[0],s0[1]+1],[s1[0],s1[1]+1]],{closed:false,lw:Math.max(3,h*.024),stroke:'#0a0704',seed:d.seed+7,amp:.4})}
       if(p.id==='ruth'){const c=bl(q,.5,1);shape(ell(c[0],c[1]+h*.015,h*.2,h*.025,12),{fill:'#b8b29a',lw:2,smooth:true,seed:d.seed+8})}
-      if(p.inf===3){const c=bl(q,.5,1),pl=1+.06*Math.sin(t*1.7),L2=h*(.25+.05*st.day);shape(ell(c[0],c[1]+h*.05,h*.34*pl,h*.06*pl,16),{fill:'#2a080c',lw:2,smooth:true,amp:2.5,seed:d.seed+9});
-        cx.globalAlpha=.7;for(let k=0;k<4;k++){const dx=(400-c[0])*(.3+k*.1)*(.5+.1*st.day),dy=h*(.12+k*.07);shape([[c[0]+(k-1.5)*h*.08,c[1]+h*.05],[c[0]+dx*.5+(k-1.5)*h*.1,c[1]+dy],[c[0]+dx*L2/h,c[1]+dy+h*.05]],{closed:false,lw:Math.max(2,h*.02),stroke:'#5a1418',smooth:true,seed:d.seed+30+k})}cx.globalAlpha=1;
-        if(st.day>=2){shape([bl(q,.93,.02),bl(q,1,.02),bl(q,1,.99),bl(q,.93,.99)],{fill:'#050302',lw:1.5,seed:d.seed+40});
+      if(p.inf===3){const c=bl(q,.5,1),pl=1+.06*Math.sin(t*1.7),L2=h*(.25+.05*PH());shape(ell(c[0],c[1]+h*.05,h*.34*pl,h*.06*pl,16),{fill:'#2a080c',lw:2,smooth:true,amp:2.5,seed:d.seed+9});
+        cx.globalAlpha=.7;for(let k=0;k<4;k++){const dx=(400-c[0])*(.3+k*.1)*(.5+.1*PH()),dy=h*(.12+k*.07);shape([[c[0]+(k-1.5)*h*.08,c[1]+h*.05],[c[0]+dx*.5+(k-1.5)*h*.1,c[1]+dy],[c[0]+dx*L2/h,c[1]+dy+h*.05]],{closed:false,lw:Math.max(2,h*.02),stroke:'#5a1418',smooth:true,seed:d.seed+30+k})}cx.globalAlpha=1;
+        if(PH()>=2){shape([bl(q,.93,.02),bl(q,1,.02),bl(q,1,.99),bl(q,.93,.99)],{fill:'#050302',lw:1.5,seed:d.seed+40});
           if(Math.sin(t*.9+d.n)>.55){const e=bl(q,.965,.34);cx.fillStyle='rgba(255,236,200,.85)';cx.fillRect(e[0]-1,e[1],2,2);cx.fillRect(e[0]-1,e[1]+h*.03,2,2)}}}
       else if(p.inf===2){const c=bl(q,.5,1);shape(ell(c[0],c[1]+h*.04,h*.18,h*.035,14),{fill:'rgba(42,8,12,.55)',stroke:null,smooth:true,amp:2,seed:d.seed+9})}
     }else{
@@ -1097,12 +1110,12 @@ function drawHall(t){
   const bulbs=[[400,-40,105,0],[400,118,30,1]];
   const bp=bulbs.map(([x,y,len,i])=>{const a=reduced?0:Math.sin(t*.8+i*2.1)*.05,bx=x+Math.sin(a)*len,by=y+Math.cos(a)*len;
     shape([[x,y],[bx,by]],{closed:false,lw:2,seed:90+i,amp:.5});
-    const dead=i===1&&st.day>=3;
+    const dead=i===1&&PH()>=3;
     shape(ell(bx,by+(i?4:9),i?4:9,i?5:11,12),{fill:dead?'#3a3226':cur?'#ff5a4a':'#fff1b8',lw:2,smooth:true,seed:92+i,amp:.5});
     return [bx,by+(i?4:9)]});
   cx.globalCompositeOperation='lighter';
   glow(bp[0][0],bp[0][1],160,cur?'rgba(255,60,40,A)':'rgba(255,214,130,A)',.42*L);
-  if(st.day<3)glow(bp[1][0],bp[1][1],70,cur?'rgba(255,60,40,A)':'rgba(255,214,130,A)',.3*L);
+  if(PH()<3)glow(bp[1][0],bp[1][1],70,cur?'rgba(255,60,40,A)':'rgba(255,214,130,A)',.3*L);
   cx.fillStyle=`rgba(255,215,140,${.06*L})`;cx.beginPath();cx.ellipse(400,440,230,46,0,0,6.29);cx.fill();
   G.motes.forEach(m=>{const y=(m.y+t*6*m.s)%340+30,x=m.x+Math.sin(t*.6+m.p)*12;cx.fillStyle=`rgba(255,230,170,${.25*L*(1-Math.abs(x-400)/120)})`;cx.fillRect(x,y,m.s*1.4,m.s*1.4)});
   cx.globalCompositeOperation='source-over';
@@ -1138,7 +1151,7 @@ function wallTxt(s,x0,x1,v,side,px,col){
     cx.rotate((N(i*7.3+x0)-.5)*.25);cx.fillText(s[i],0,0);cx.restore()}
 }
 function hallDecay(t){
-  const D=st.day,R=reduced?0:1;
+  const D=PH(),R=reduced?0:1;
   // stains creep out from the corners
   if(D>=2)[[40,60,1],[760,80,0],[150,450,0],[690,470,1]].forEach(([x,y,c],i)=>{const g=(D-1)*.3;shape(ell(x,y,60*g+20,34*g+12,16),{fill:c?'rgba(46,34,10,.4)':'rgba(30,36,14,.38)',stroke:null,smooth:true,amp:6,seed:700+i+D})});
   // the ceiling leak: a brown ring over the far bulb, then a drip, then a puddle
@@ -1211,7 +1224,7 @@ const dread=()=>clamp((Math.min(st.day,DAYS)-1)/(DAYS-1),0,1);
 /** Finger-length factor for a neighbour (1 = ordinary). */
 const fingOf=id=>1+((bodyOf(id).fing||10)-10)/10*.5;
 const REVEAL=1.4;   // seconds of full-body shot when a door opens
-const MIMIC_DAY=3;  // the morning something starts wearing a neighbour
+const MIMIC_DAY=6;  // the morning something starts wearing a neighbour
 /** The impostor gets the face right and the build slightly wrong: neck, eye spacing, face length, arms, fingers. */
 const MIMQ=q=>({...q,neck:(q.neck||26)+20,es:(q.es||1)*1.2,fl:(q.fl||1)*1.08,fw:(q.fw||1)*.92,arm:(q.arm||185)+30,fing:(q.fing||10)+6,tilt:(q.tilt||0)+.08});
 const bodyFor=p=>p&&p.mim?MIMQ(bodyOf(p.id)):bodyOf(p.id);
@@ -1247,6 +1260,110 @@ function drawPhoto(p,t){
   cx.restore();cx.textAlign='left';
   darkness(400,226,180,480,.5);
   const f=1-(t-A.vt)/.3;if(f>0){cx.fillStyle=`rgba(0,0,0,${f})`;cx.fillRect(-800,-800,2400,2100)}
+}
+/* ================= the news at nine: on the TV in 707, during curfew ================= */
+/* Two anchors drawn like the neighbours: stretched, slightly wrong, and wearing down with the days.
+   Corinne starts to change from the middle of the quarantine; on the last night Dale's chair is empty. */
+const ANCHOR=[
+ {n:'Dale Brannock',v:{skin:'#d9a988',hair:'#2a2118',hs:'short',shirt:'#1f2a3c',hw:54,hh:84,jaw:.7,eye:.95,lid:.2,mouth:30,iris:'#3a4a5a'},
+  q:{neck:58,fl:1.24,fw:.86,chin:1.3,coat:'#1f2a3c',collar:'#e8e2d4',tilt:.06,sw:30}},
+ {n:'Corinne Ashby',v:{skin:'#b98262',hair:'#6b3a1e',hs:'fringe',shirt:'#6a2430',hw:64,hh:66,jaw:.82,eye:1.2,lid:.1,mouth:22,iris:'#2a1a10'},
+  q:{neck:44,fw:1.22,fl:.92,es:1.3,coat:'#6a2430',collar:'#d8cfbf',tilt:-.08,sw:24}}];
+/** How far Corinne has changed tonight: 0 until two-thirds of the way through, 3 on the last night. */
+const anchorSick=()=>{const p=PH();return p>=4.9?3:p>=4.2?2:p>=3.5?1:0};
+/* Stories by tier (0 funny, 1 worrying, 2 frightening). Each line is [anchor, text]. */
+const NEWS=[[
+ {h:'PANIC BUYING',s:[[0,'Shoppers on the east side have cleared every shelf of tinned peaches.'],[1,'Not the soup. Not the beans. Just the peaches.'],[0,'Nobody can explain it. Including, it seems, the shoppers.']]},
+ {h:'MAYOR URGES CALM',s:[[1,'The mayor urged calm today from inside a locked car.'],[0,'He did not wind the window down. He held up a sign. It said CALM.']]},
+ {h:'PETS NOT AFFECTED',s:[[0,'Officials say pets cannot catch it.'],[1,'They do, however, seem to know. Dogs across the city are refusing to walk past certain front doors.'],[0,'Officials say not to read anything into that.']]},
+ {h:'HOTLINE OVERWHELMED',s:[[1,'The health hotline took forty thousand calls today.'],[0,'Most callers wanted to know whether a raised eyebrow is a symptom. It is not. Please stop calling about eyebrows.']]},
+ {h:'WEATHER',s:[[0,'Weather now. Overcast, mild, no wind.'],[1,'Lovely weather for staying indoors, Dale.'],[0,'It’s the only weather we’re allowed, Corinne.']]},
+ {h:'GOOD NEWS',s:[[1,'Some good news. A man on Pell Street has taught his parrot to say “stay inside”.'],[0,'The parrot has now been reported to the hotline four times by the neighbours.']]},
+ {h:'BUILDINGS SEALED',s:[[0,'Several buildings, including the Calloway block on Ash Street, have been sealed floor by floor.'],[1,'Residents are asked to report anyone who seems unwell. Or unusually well.']]},
+ {h:'SUPPLY UPDATE',s:[[1,'Toilet paper is fine. There is plenty of toilet paper.'],[1,'Please. For the love of God. Stop.']]},
+ {h:'SPORT',s:[[0,'In sport, tonight’s match went ahead with no crowd.'],[1,'And, by the second half, no referee.'],[0,'The players finished it themselves. Nil–nil. Nobody wanted to go near the ball.']]}
+],[
+ {h:'HOSPITAL FIGURES',s:[[0,'St Agnes Hospital has stopped publishing its figures.'],[1,'A spokesman said the numbers were “not helpful at this time”.'],[0,'He smiled the whole interview. Did you notice that, Corinne?'],[1,'I did, Dale.']]},
+ {h:'MISSING PERSONS',s:[[1,'Police say missing-person reports have gone up fourfold.'],[0,'Oddly, most of the missing came home again within a day.'],[1,'Their families say they’re fine. Just quieter. Very polite.']]},
+ {h:'STAIRWELLS',s:[[0,'Residents of sealed buildings: please don’t use the stairwells at night.'],[1,'Several people have reported someone standing in them. Just standing.']]},
+ {h:'THE HUMMING',s:[[1,'Viewers keep writing in about a humming. Low, from inside the walls.'],[0,'Engineers say it’s the pipes.'],[1,'The engineers have also stopped answering their phones.']]},
+ {h:'RATIONS',s:[[0,'Ration deliveries continue, but drivers now refuse to go above the second floor.'],[1,'Crates will be left in stairwells. Collect them in daylight.']]},
+ {h:'CHURCH BELLS',s:[[0,'Church bells across the north side rang for an hour last night.'],[1,'Nobody was in the towers.']]},
+ {h:'REPORTS UP 300%',s:[[1,'Reports of residents reporting their neighbours are up three hundred per cent.'],[0,'Officials remind you that every wrong call costs everyone time.'],[1,'Be sure. Then be sure again.']]},
+ {h:'SCHOOLS',s:[[0,'Schools will stay closed.'],[1,'Parents report children playing a new game, where one child knocks and the others guess who it is.'],[0,'Please ask them to stop playing it.']]}
+],[
+ {h:'DO NOT OPEN',s:[[0,'If someone at your door says your name, do not answer.'],[1,'They know your name, Dale. They know everyone’s names.'],[0,'…Corinne, that isn’t on the autocue.']]},
+ {h:'LIVE: ASH STREET',s:[[1,'We were going to go live to Ash Street tonight.'],[0,'We’ve lost contact with the van.'],[1,'The last thing it sent us was the sound of knocking.']]},
+ {h:'FINAL UPDATE',s:[[0,'The health department has issued its final update. It reads, in full:'],[0,'“Stay in. Stay in. Stay in.”']]},
+ {h:'TRAFFIC CAMERAS',s:[[1,'Footage from a traffic camera on Ninth Street, at three this morning.'],[0,'Two hundred people standing in the road. Not moving. All facing the same building.'],[1,'It’s a lovely building.']]},
+ {h:'EVACUATION',s:[[0,'Evacuation buses left the stadium at noon.'],[1,'They arrived back at noon, too. Every seat taken. Nobody got off.']]},
+ {h:'THE MAYOR',s:[[1,'The mayor’s office has released a recording.'],[0,'It is forty minutes of breathing. We won’t be playing it.']]},
+ {h:'YOUR CALLS',s:[[0,'We’re taking your calls tonight. Line one, go ahead.'],[1,'(Breathing on the line.)'],[0,'…Line two.'],[1,'(The same breathing.)']]},
+ {h:'WARM NIGHT',s:[[1,'It’s so warm tonight, isn’t it, Dale? So warm.'],[0,'It’s eleven degrees, Corinne.']]}
+]];
+/* Health advice that happens to be true on floor seven. One a night, never repeated. */
+const NEWS_TIP=['Look at the hands. Fingers that seem longer than you remember them are a warning sign.','Shine a light in their eyes. Healthy pupils shrink fast. Theirs take their time.','The changed sleep very deeply, and they’ll tell you so. Ask how they slept.','Ask someone to tell you a story twice. A healthy person minds when the details change. The changed don’t.','A person with a secret behaves badly. A person with the illness behaves beautifully.','Compare them with an old photo. It gets the face right. It gets the build wrong.','A note under your door can be written on anyone’s paper. Look at the handwriting.','Through a door, a healthy person paces, coughs and talks on the phone. Worry about silence. Worry more about laughter.','A hungry neighbour will eat what you give them on the spot. The changed don’t touch it.','If your own notes stop making sense, the problem may be you.'];
+const TICKER=[['SCHOOLS CLOSED','LOTTERY POSTPONED','BRIDGES OPEN TO EMERGENCY TRAFFIC ONLY','PEACHES: NONE LEFT','DO NOT FEED STRAY DOGS','HOTLINE: EYEBROWS ARE NOT A SYMPTOM'],
+ ['PHARMACIES OUT OF SLEEPING PILLS','CURFEW 8 PM','DO NOT USE STAIRWELLS AFTER DARK','REPORT CALM NEIGHBOURS','HOSPITAL FIGURES SUSPENDED'],
+ ['STAY IN','THEY ARE VERY POLITE','DO NOT OPEN','STAY IN','KEEP YOUR CHAIN ON','THEY KNOW YOUR NAME']];
+/** Tonight's bulletin: an opening, local news, two or three stories, a health tip, Corinne's turn, a sign-off. */
+function bulletin(){
+  const d=Math.min(st.day,DAYS),tier=PH()<2.4?0:PH()<3.8?1:2,cs=anchorSick(),seen=st.newsSeen=st.newsSeen||[],out=[];
+  const add=(h,lines)=>lines.forEach(l=>out.push({h,w:l[0],t:l[1]}));
+  if(d>=DAYS){add('EVERYONE IS FINE',[[1,'Good evening. Dale went home. Dale is fine.'],[1,'Everyone is fine.'],[1,'The order lifts in the morning. We’ll all be together soon.'],[1,'Open the door, seventh floor. It’s so warm out here.'],[1,'(She smiles into the camera and doesn’t move again. The picture stays on her until the screen goes to snow.)']]);return out}
+  add(`DAY ${d} OF THE ORDER`,[[[0,1,0][tier],[`Good evening. This is Channel Four at nine. Day ${d} of the stay-home order, and the city is, mostly, staying home.`,`Good evening. Day ${d}. We’ll keep it short tonight. Some of our staff couldn’t come in.`,`Good evening. If you’re watching this, keep your door locked. Day ${d}.`][tier]]]);
+  const gone=st.res.filter(x=>x.out),pos=gone.filter(x=>x.pos).length;
+  if(gone.length&&rnd()<.6)add('ASH STREET',[[1,`At the Calloway building on Ash Street, the hazmat team has now taken ${gone.length===1?'one resident':gone.length+' residents'} off the seventh floor.`],[0,pos===gone.length?'All of them tested positive.':pos?`${pos} tested positive. The rest are being held anyway.`:'So far, every test has come back negative.']]);
+  const pool=NEWS[tier].map((x,i)=>[x,tier+':'+i]).filter(x=>!seen.includes(x[1]));
+  for(let k=0;k<(tier?2:3)&&pool.length;k++){const j=Math.floor(rnd()*pool.length),[x,id]=pool.splice(j,1)[0];seen.push(id);add(x.h,x.s)}
+  const tips=NEWS_TIP.map((t,i)=>i).filter(i=>!seen.includes('tip'+i));
+  if(tips.length){const i=pick(tips);seen.push('tip'+i);add('HEALTH ADVICE',[[tier===2?0:1,NEWS_TIP[i]]])}
+  if(cs===1)add('CHANNEL FOUR',[[1,'Sorry. I’m so tired tonight.'],[1,'No, actually. I slept wonderfully.'],[0,'…You just said you were tired, Corinne.']]);
+  if(cs===2)add('CHANNEL FOUR',[[0,'She hasn’t blinked since we came on air. I’ve been counting. (He says it quietly, off-mic, without looking at her.)'],[1,'(Corinne laughs, once. Nothing was funny.)']]);
+  add('GOODNIGHT',[[[1,0,1][tier],['That’s the news. Stay in, stay kind, and we’ll see you tomorrow.','That’s all we have. Lock your door. Goodnight.','Goodnight, seventh floor.'][tier]]]);
+  if(tier===2)add('GOODNIGHT',[[0,'…Corinne. How do you know which floor they’re on?']]);
+  return out;
+}
+function watchNews(){if(st.newsDay===st.day)return;st.newsDay=st.day;G.tv={segs:bulletin(),i:0,t0:now(),cut:now()};G.door=G.peep=null;sfx.crackle(1);render()}
+function newsNext(){const T=G.tv;if(!T)return;if(T.i>=T.segs.length-1){G.tv=null;sfx.click();render();return}
+  if(T.segs[T.i+1].h!==T.segs[T.i].h)T.cut=now();T.i++;T.t0=now();sfx.click();render()}
+/** The set in the dark, with the studio on the screen. */
+function drawNews(t){
+  fit(false);const T=G.tv,seg=T.segs[T.i],last=st.day>=DAYS,cs=anchorSick(),tier=PH()<2.4?0:PH()<3.8?1:2;
+  const fl=reduced?1:.9+.1*Math.sin(t*31)*Math.sin(t*7),talking=t-T.t0<Math.min(4,.6+seg.t.length*.045)&&!/^\(/.test(seg.t);
+  cx.fillStyle='#050406';cx.fillRect(-800,-800,2400,2100);
+  glow(400,220,460,'rgba(110,140,190,A)',.16*fl);
+  shape([[150,30],[650,30],[662,400],[138,400]],{fill:'#231c14',lw:5,seed:1500});
+  shape([[160,400],[640,400],[630,428],[170,428]],{fill:'#17120c',lw:4,seed:1501});
+  [[250,428],[550,428]].forEach(([x,y],i)=>shape([[x-14,y],[x+14,y],[x+22,y+60],[x-22,y+60]],{fill:'#120e09',lw:4,seed:1502+i}));
+  const scr=[[188,62],[612,62],[618,372],[182,372]];
+  shape(scr,{fill:'#0c1420',lw:5,seed:1505});
+  cx.save();clipTo(scr,{seed:1505});
+  const bg=cx.createLinearGradient(0,62,0,372);bg.addColorStop(0,last?'#2a0e12':'#1f3a58');bg.addColorStop(1,last?'#0a0406':'#0b1626');cx.fillStyle=bg;cx.fillRect(180,60,440,320);
+  cx.strokeStyle='rgba(160,200,240,.12)';cx.lineWidth=1;for(let x=200;x<620;x+=28){cx.beginPath();cx.moveTo(x,62);cx.lineTo(x,260);cx.stroke()}
+  for(let y=80;y<260;y+=24){cx.beginPath();cx.moveTo(182,y);cx.lineTo(618,y);cx.stroke()}
+  cx.fillStyle='rgba(230,236,240,.85)';cx.font='bold 18px "Archivo Narrow",sans-serif';cx.fillText('CH 4',200,88);
+  if(!last||Math.sin(t*3)>0){cx.fillStyle='#b8241e';cx.fillRect(546,72,50,20);cx.fillStyle='#fff';cx.font='bold 14px "Archivo Narrow",sans-serif';cx.fillText('LIVE',555,87)}
+  const spk=seg.w,lk=i=>i===spk?[Math.sin(t*.7)*.15,0]:[i?-.45:.45,.05];
+  ANCHOR.forEach((a,i)=>{const x=i?495:305;
+    if(i===0&&last){shape([[x-46,150],[x+46,150],[x+52,290],[x-52,290]],{fill:'#2a1a14',lw:4,smooth:true,seed:1510});return}
+    const s=i===1?cs:0,mouth=talking&&i===spk?(Math.sin(t*14)+Math.sin(t*9.3)+2)*1.6:0,bk=s<3&&(t+i*1.7)%4.2<.12?1:0;
+    bust7(a.v,a.q,{s,D:dread(),look:s>=2?[0,0]:lk(i),look2:s>=2?[0,0]:lk(i),pr:3.4,bk,talk:mouth,stare:s>=2,smile:s>=1&&!mouth},x,190,.6)});
+  shape([[182,262],[618,262],[618,372],[182,372]],{fill:'#2a2018',lw:4,seed:1515});
+  shape([[260,272],[540,272],[540,300],[260,300]],{fill:'#16263a',lw:2,seed:1516});
+  cx.fillStyle='rgba(220,230,240,.8)';cx.font='bold 16px "Archivo Narrow",sans-serif';cx.textAlign='center';cx.fillText(last?'EVERYONE IS FINE':'NEWS AT NINE',400,292);
+  cx.fillStyle=last?'#6a1418':'#b8241e';cx.fillRect(182,310,436,28);cx.fillStyle='#fff';cx.font='bold 17px "Archivo Narrow",sans-serif';cx.fillText(seg.h,400,330);
+  cx.fillStyle='#0c0c10';cx.fillRect(182,340,436,26);
+  const tk=TICKER[last?2:tier].join('   •   ')+'   •   ';cx.font='bold 15px "Archivo Narrow",sans-serif';cx.textAlign='left';cx.fillStyle='#e8d48a';
+  const tw=cx.measureText(tk).width,off=reduced?0:(t*60)%tw;for(let x=190-off;x<620;x+=tw)cx.fillText(tk,x,358);
+  cx.fillStyle='rgba(0,0,0,.18)';for(let y=62;y<372;y+=3)cx.fillRect(182,y,436,1.2);
+  if(!reduced){const ry=62+((t*40)%340);cx.fillStyle='rgba(255,255,255,.04)';cx.fillRect(182,ry,436,30)}
+  const sn=1-(t-T.cut)/.3;if(sn>0&&!reduced)for(let k=0;k<500;k++){cx.fillStyle=`rgba(${rnd()<.5?230:20},${rnd()<.5?230:20},${rnd()<.5?230:20},${sn*.8})`;cx.fillRect(182+rnd()*436,62+rnd()*310,3,2)}
+  const vg=cx.createRadialGradient(400,217,80,400,217,280);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');cx.fillStyle=vg;cx.fillRect(180,60,440,320);
+  cx.restore();cx.textAlign='left';
+  shape(scr,{lw:6,seed:1505});
+  [[640,120],[640,150]].forEach(([x,y],i)=>shape(ell(x,y,8,8,10),{fill:'#3a3024',lw:2.5,seed:1520+i}));
+  darkness(400,220,260,560,.6);
 }
 /** Free actions at the door: a ration (once a day each) or your one dose. */
 function give(kind){
@@ -1952,8 +2069,8 @@ function frame(){
   if(cv.width>1&&st){
     if(cx.reset)cx.reset();else{cx.restore();cx.save()}cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
     const p=st.here&&P(st.here);
-    if(st.night)drawNight(t,dt);else if(st.morn)drawMorning(t);else if(p)drawRoom(p,t,dt);else if(G.self)drawSelf(t);else if(G.peep)drawPeek(t,dt);else drawHall(t);
-    const sk=st.night?'n'+st.night.i+st.night.ph:st.morn?'m'+st.morn.step:p?'r'+p.id:G.self?'s':G.peep?'p':'h';
+    if(st.night)drawNight(t,dt);else if(st.morn)drawMorning(t);else if(p)drawRoom(p,t,dt);else if(G.tv)drawNews(t);else if(G.self)drawSelf(t);else if(G.peep)drawPeek(t,dt);else drawHall(t);
+    const sk=st.night?'n'+st.night.i+st.night.ph:st.morn?'m'+st.morn.step:p?'r'+p.id:G.tv?'tv':G.self?'s':G.peep?'p':'h';
     if(sk!==G.scene){G.scene=sk;G.fadeT=t}
     post(t);ambTick(t);
   }
@@ -1966,7 +2083,7 @@ cv.addEventListener('pointermove',e=>{const [x,y]=toLocal(e);
   else{G.mp={x,y,at:now()};const dh=doorAt(x,y);G.hover=dh&&canApproach(dh)?dh:null;cv.style.cursor=G.hover?'pointer':'default'}});
 cv.addEventListener('pointerleave',()=>{G.hover=null});
 cv.addEventListener('pointerdown',e=>{if(st.here||G.self){const [x,y]=toLocal(e);A.mouse={x,y,at:now()}}});
-cv.addEventListener('click',e=>{if(st.here||st.modal||G.self||st.night||G.peep||st.morn)return;const [x,y]=toLocal(e),id=doorAt(x,y);if(id&&canApproach(id)){G.door=id;render()}});
+cv.addEventListener('click',e=>{if(st.here||st.modal||G.tv||G.self||st.night||G.peep||st.morn)return;const [x,y]=toLocal(e),id=doorAt(x,y);if(id&&canApproach(id)){G.door=id;render()}});
 
 /* ================= UI ================= */
 /* Your notes rot as you do: the same seed each render, so a note stays wrong the same way. */
@@ -2059,9 +2176,13 @@ function render(){
     $('panel').innerHTML=`<div class="who"><b>Room ${r.room}</b><span>${esc(r.name)} · ${esc(r.job)}</span><span class="acts"><button data-undoor="1">Back</button></span></div>
     <p class="say">${h?`Curfew. You shouldn’t be out here at all, but nobody is going to open a door now. A tiny lens sits at eye height in ${esc(first(k))}’s door.`:`You stand at ${esc(first(k))}’s door. A tiny lens sits at eye height. Peepholes only work one way, but this building’s were put in backwards.`}</p>
     <div class="choice"><button class="${h?'':'go'}" data-knock="${k}" ${h?'disabled':''}>Knock<small>${h?'not after curfew':'talk at the chain'}</small></button><button data-listen="${k}" ${h||st.busy?'disabled':''}>Listen<small>${h?'not after curfew':'ear to the door · 1 hr'}</small></button><button class="${h&&!pk&&pl>0?'go':''}" data-peek="${k}" ${pk||pl<=0?'disabled':''}>Peephole<small>${pk?'already looked today':pl<=0?'no looks left today':`free · ${pl} of ${PEEKS} looks left today`}</small></button></div>`;
+  }else if(G.tv){const T=G.tv,sg=T.segs[T.i],lastS=T.i>=T.segs.length-1,who=ANCHOR[sg.w].n;
+    $('panel').innerHTML=`<div class="who"><b>Channel Four · News at Nine</b><span>Room 707 · curfew, day ${st.day}</span><span class="acts"><button data-tvoff="1">Turn it off</button></span></div>
+    <p class="say">${/^\(/.test(sg.t)?esc(sg.t):`<b>${esc(who)}:</b> ${esc(sg.t)}`}</p>
+    <div class="row"><span class="hint">${T.i+1} of ${T.segs.length}</span><button class="go" data-tvnext="1">${lastS?'Turn it off':'Keep watching'}</button></div>`;
   }else{deliverSlip();
     $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to the cold emergency light. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
-    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span><button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
+    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}${st.newsDay!==st.day?'<button class="slim" data-tv="1">Watch the news<small>free</small></button>':''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span><button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
   }
   const total=Object.values(st.notes).reduce((a,n)=>a+n.length,0);
   if(!$('book').hidden)st.seen=total;
@@ -2078,7 +2199,7 @@ function drawModal(){
   if(!st.modal){md.hidden=true;return}
   md.hidden=false;md.classList.toggle('end',st.modal==='end');let h='';
   if(st.modal==='intro'){const sv=st.saved;h=`<h2>Quarantine order 7-C</h2>
-    <p>Floor seven of the Calloway building is sealed for five days. Something is going round. It starts in the hands and the eyes, and then it starts in the memory. The infected stay polite. They keep telling their stories, but the stories drift.</p>
+    <p>Floor seven of the Calloway building is sealed for twelve days. Something is going round. It starts in the hands and the eyes, and then it starts in the memory. The infected stay polite. They keep telling their stories, but the stories drift.</p>
     <p>You are the floor warden. Each afternoon you have six hours to knock, ask and watch faces. Each night you may call one name in to the hazmat team. Their lab is never wrong. You might be. Then you sit in 707 with the chain on, and decide which knocks to answer.</p>
     <details class="found how"><summary>How to play</summary><ul>
       <li>Every question costs an hour. Six hours, then curfew.</li>
@@ -2088,7 +2209,8 @@ function drawModal(){
       <li>Frightened people run out of patience. The infected never seem to mind.</li>
       <li>You have everyone’s photo from the residents’ board, taken on day one. Hold it up at the door: it costs nothing, and faces change.</li>
       <li>You eat a ration every morning. Give one away and a frightened neighbour will tell you what they know. The sick don’t care about food. Your one dose pushes an infection back a stage, theirs or yours.</li>
-      <li>Later in the week the power gets cut. In the dark, every action drains your torch, and with a dead torch you can’t examine anyone.</li>
+      <li>After curfew you can watch the nine o’clock news on your TV. It gets worse each night, and its health advice is worth hearing.</li>
+      <li>Later in the quarantine the power gets cut. In the dark, every action drains your torch, and with a dead torch you can’t examine anyone.</li>
       <li>The peepholes were put in backwards. Two looks a day, and they still work after curfew.</li>
       <li>Each morning, listen to the intercom and check under your door. Notes are unsigned. The paper suggests who wrote them, but the sick and the guilty borrow paper. Handwriting doesn’t lie: ask a neighbour to write their name and compare.</li>
       <li>You can spend an hour with your ear to someone’s door. People sound different when they think nobody is listening.</li>
@@ -2114,13 +2236,16 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
-  if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.peep=G.door=null;render()}
+  if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.tv=null;G.peep=G.door=null;render()}
   else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
   else if(d.back){A.view=null;render()}
+  else if(d.tv)watchNews();
+  else if(d.tvnext)newsNext();
+  else if(d.tvoff){G.tv=null;sfx.click();render()}
   else if(d.photo)showPhoto();
   else if(d.give)give(d.give);
   else if(d.dose)takeDose();
@@ -2154,8 +2279,8 @@ $('sbtn').addEventListener('click',e=>{e.stopPropagation();setSound(!SND.on)});
 $('nclose').addEventListener('click',()=>setBook(false));
 document.addEventListener('keydown',e=>{
   if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey)return setSound(!SND.on);
-  if(e.key==='Escape'){if(!$('book').hidden){if(G.nb){G.nb=null;return render()}return setBook(false)}if(G.self&&!st.modal){G.self=0;return render()}if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
-  if(/^[1-6]$/.test(e.key)&&!st.here&&!st.modal&&!G.self&&!st.night&&$('book').hidden&&!e.target.closest?.('input,textarea')&&!G.peep&&!st.morn){const id=(st.res.find(r=>info(r.id).room===700+(+e.key))||{}).id;if(!id)return;if(G.door===id){if(st.hour<HOURS)enter(id)}else if(canApproach(id)){G.door=id;render()}}
+  if(e.key==='Escape'){if(!$('book').hidden){if(G.nb){G.nb=null;return render()}return setBook(false)}if(G.self&&!st.modal){G.self=0;return render()}if(G.tv&&!st.modal){G.tv=null;return render()}if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
+  if(/^[1-6]$/.test(e.key)&&!st.here&&!st.modal&&!G.self&&!st.night&&$('book').hidden&&!e.target.closest?.('input,textarea')&&!G.peep&&!G.tv&&!st.morn){const id=(st.res.find(r=>info(r.id).room===700+(+e.key))||{}).id;if(!id)return;if(G.door===id){if(st.hour<HOURS)enter(id)}else if(canApproach(id)){G.door=id;render()}}
 });
 const barObs=new ResizeObserver(()=>{BARH=$('panel').offsetHeight});barObs.observe($('panel'));
 
