@@ -1324,8 +1324,10 @@ function bulletin(){
   if(tier===2)add('GOODNIGHT',[[0,'…Corinne. How do you know which floor they’re on?']]);
   return out;
 }
-function watchNews(){if(st.newsDay===st.day)return;st.newsDay=st.day;G.tv={segs:bulletin(),i:0,t0:now(),cut:now()};G.door=G.peep=null;sfx.crackle(1);render()}
-function newsNext(){const T=G.tv;if(!T)return;if(T.i>=T.segs.length-1){G.tv=null;sfx.click();render();return}
+/** Turn the TV on. From the curfew sheet, turning it off brings the sheet back. */
+function watchNews(){if(st.newsDay===st.day)return;st.newsDay=st.day;const back=st.modal==='curfew';st.modal='';G.tv={segs:bulletin(),i:0,t0:now(),cut:now(),back};G.door=G.peep=null;sfx.crackle(1);render()}
+function newsOff(){const T=G.tv;G.tv=null;if(T&&T.back)st.modal='curfew';sfx.click();render()}
+function newsNext(){const T=G.tv;if(!T)return;if(T.i>=T.segs.length-1)return newsOff();
   if(T.segs[T.i+1].h!==T.segs[T.i].h)T.cut=now();T.i++;T.t0=now();sfx.click();render()}
 /** The set in the dark, with the studio on the screen. */
 function drawNews(t){
@@ -2220,6 +2222,7 @@ function drawModal(){
     ${sv?`<button class="go" data-cont="1">Continue · ${esc(DIFF[sv.diff]?DIFF[sv.diff].t:'Standard')}, day ${Math.min(sv.day,DAYS)}</button><p class="etone">Or start a new week</p>`:'<p class="etone">Choose your week</p>'}
     <div class="choice">${Object.entries(DIFF).map(([k,D])=>`<button class="${k===st.diff?'pick':''}" data-diff="${k}">${esc(D.t)}<small>${esc(D.d)}</small></button>`).join('')}</div>`}
   if(st.modal==='curfew')h=`<h2>Curfew, day ${st.day}</h2><p>Who do you report to the hazmat team tonight? Then lock up. The night is long, and people knock.</p>
+    ${st.newsDay!==st.day?'<button data-tv="1">Watch the nine o’clock news first (free)</button>':''}
     <div class="picks">${present().map(x=>`<button class="warn" data-report="${x.id}">${info(x.id).room} · ${esc(info(x.id).name)}</button>`).join('')}</div>
     <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
   if(st.modal==='morning')h=`<h2>Morning, day ${st.day}</h2>${st.morning.map(l=>`<p>${l}</p>`).join('')}<button class="go" data-close="1">Open your door</button>`;
@@ -2245,7 +2248,7 @@ document.addEventListener('click',e=>{
   else if(d.back){A.view=null;render()}
   else if(d.tv)watchNews();
   else if(d.tvnext)newsNext();
-  else if(d.tvoff){G.tv=null;sfx.click();render()}
+  else if(d.tvoff)newsOff();
   else if(d.photo)showPhoto();
   else if(d.give)give(d.give);
   else if(d.dose)takeDose();
@@ -2279,7 +2282,7 @@ $('sbtn').addEventListener('click',e=>{e.stopPropagation();setSound(!SND.on)});
 $('nclose').addEventListener('click',()=>setBook(false));
 document.addEventListener('keydown',e=>{
   if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey)return setSound(!SND.on);
-  if(e.key==='Escape'){if(!$('book').hidden){if(G.nb){G.nb=null;return render()}return setBook(false)}if(G.self&&!st.modal){G.self=0;return render()}if(G.tv&&!st.modal){G.tv=null;return render()}if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
+  if(e.key==='Escape'){if(!$('book').hidden){if(G.nb){G.nb=null;return render()}return setBook(false)}if(G.self&&!st.modal){G.self=0;return render()}if(G.tv&&!st.modal)return newsOff();if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
   if(/^[1-6]$/.test(e.key)&&!st.here&&!st.modal&&!G.self&&!st.night&&$('book').hidden&&!e.target.closest?.('input,textarea')&&!G.peep&&!G.tv&&!st.morn){const id=(st.res.find(r=>info(r.id).room===700+(+e.key))||{}).id;if(!id)return;if(G.door===id){if(st.hour<HOURS)enter(id)}else if(canApproach(id)){G.door=id;render()}}
 });
 const barObs=new ResizeObserver(()=>{BARH=$('panel').offsetHeight});barObs.observe($('panel'));
