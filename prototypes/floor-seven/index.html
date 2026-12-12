@@ -363,14 +363,41 @@ const OBJ={
   odd:v=>`"From ${v.b}," they say. "In ${v.a}." They hold the frame against their chest, picture side in.`,oddObs:T=>`The back says ${T.b}, ${T.a}. When they turn it round, the flowers have been crushed into a brown smear.`,
   s3:'They hold out a fistful of fresh petals, crushed and wet. They smell wonderful. Far too wonderful.',sec:' A bag is packed by the door, with a coat folded on top.'}
 };
+/* ---------- cliff notes: what the notebook keeps, instead of every word ---------- */
+/** Each neighbour's story, as a note: {a} and {b} are the details that can change. */
+const SB={marta:'Proposed to by {a} on the ferry to {b}',theo:'{a} has lived with him {b} years',ruth:'First recital: {a}, aged {b}',danny:'From {a}; mom mails {b}',gus:'Kept the {a} running since {b}',
+ noor:'Scar on {a} wrist, bike crash aged {b}',lev:'Cab driver {a} years; last fare to {b}',priya:'Sister {a} marrying in {b}',otto:'Winds the clock at {a} station, {b} years',jules:'Grew up over the flower shop in {a}, called {b}'};
+const sbFor=(id,ai,bi)=>{const r=info(id);return SB[id].replace('{a}',r.a[ai]).replace('{b}',r.b[bi])};
+/** Secrets, briefly: hands, eyes, their cover story, and what the neighbours hear. */
+const SECB={marta:{h:'fingertips stained orange-brown ("cooking")',lie:'says she never left her room',hd:'glass clinking, pills rattling'},
+ theo:{h:'fresh scratches ("the cat")',lie:'says he slept, cat on his feet',hd:'scratching and thin crying in the wall'},
+ ruth:{h:'hot, clammy, racing pulse',e:'red and streaming, pupils normal',lie:'says she slept fine, feels fine',hd:'wet coughing all night'},
+ danny:{e:'bloodshot from no sleep, pupils normal',lie:'says he studied in his room all night',hd:'footsteps to the stairwell, 3 a.m.'},
+ gus:{h:'grease in the creases, key-ring dent in palm',lie:'says he stays in like everyone',hd:'keys jingling, door to door'},
+ noor:{h:'ink on every fingertip',lie:'says asleep by ten, headphones in',hd:'someone watching through a peephole'},
+ lev:{h:'paper cuts, smells of tinned fish',lie:'says he took one crate, like everyone',hd:'cardboard tearing, tins being stacked'},
+ priya:{e:'tired, pupils fine; two toothbrushes behind her',lie:'says she lives alone',hd:'two low voices, one a man’s'},
+ otto:{h:'split, bruised knuckles',lie:'says he sleeps like the dead',hd:'tapping on the pipes, answered from below'},
+ jules:{h:'purple stamp ink on one hand',lie:'says they aren’t going anywhere',hd:'someone trying the stairwell door, 4 a.m.'}};
+const FLAG='⚑';
+/** Fallback for any note without its own short form: keep a leading label, then the first sentence, trimmed. */
+function cliff(t){
+  t=String(t).replace(/\s+/g,' ').trim();let lab='',b=t;const m=t.match(/^([^:"“.]{2,42}):\s+(.+)$/);if(m){lab=m[1]+': ';b=m[2]}
+  b=b.replace(/^["“]/,'');const sn=b.match(/[^.!?…]+[.!?…]+["”]?(\s|$)|[^.!?…]+$/g)||[b];
+  let one=sn[0].trim();for(let i=1;i<sn.length&&(one+' '+sn[i].trim()).length<=96;i++)one+=' '+sn[i].trim();
+  if(one.length>104){one=one.slice(0,100);one=one.slice(0,one.lastIndexOf(' '))+'…'}
+  return lab+one.replace(/^["“]|["”]$/g,'');
+}
 function objAns(p){
   const O=OBJ[p.id],r=info(p.id),s=p.inf,T={a:r.a[0],b:r.b[0]},F=x=>typeof x==='function'?x(T):x,q=F(O.q);
-  if(p.id==='noor'&&p.sec&&!p.conf&&!s)return {q,say:'No. That\u2019s private.',obs:'She holds it behind her back, and glances down the hall.',note:'Wouldn\u2019t show me her sketchbook. Hid it behind her back.'};
+  if(p.id==='noor'&&p.sec&&!p.conf&&!s)return {q,say:'No. That\u2019s private.',obs:'She holds it behind her back, and glances down the hall.',note:'Wouldn\u2019t show me her sketchbook. Hid it behind her back.',brief:'Wouldn’t show her sketchbook. Hid it'};
   let v='ok';if(s&&rnd()<[0,.4,.75,1][s])v=s===3&&rnd()<.6?'s3':'odd';
   const dr=[0,.35,.6,.9][s],vals={a:r.a[rnd()<dr?1:0],b:r.b[rnd()<dr?1:0]};
   const say=(v==='ok'?F(O.ok):v==='odd'?O.odd(vals):F(O.s3))+(p.sec&&!p.conf&&!s?O.sec:'');
   const obs=v==='ok'?F(O.okObs):v==='odd'?F(O.oddObs):'';
-  return {q,say,obs,note:`Asked to see ${F(O.name)}. ${say}${obs?' '+obs:''}`,kind:p.id+':'+v,tell:v!=='ok'};
+  const nm=F(O.name),nerv=p.sec&&!p.conf&&!s?' · nervous about something':'';
+  const brief=v==='ok'?`Showed ${nm}: matches their story${nerv}`:v==='odd'?`Showed ${nm}: details wrong (${vals.a}, ${vals.b}) ${FLAG}`:`Showed ${nm}: something badly wrong with it ${FLAG}`;
+  return {q,say,obs,note:`Asked to see ${nm}. ${say}${obs?' '+obs:''}`,brief,kind:p.id+':'+v,tell:v!=='ok'};
 }
 function answer(p,k){
   if(k==='obj')return objAns(p);
@@ -378,54 +405,55 @@ function answer(p,k){
   if(k==='story'){
     const sw=[0,.35,.6,.9][s];
     const ai=rnd()<sw?1:0,bi=rnd()<sw?1:0;
-    let t=r.fact.replace('{a}',r.a[ai]).replace('{b}',r.b[bi]);
+    let t=r.fact.replace('{a}',r.a[ai]).replace('{b}',r.b[bi]),tag='';
     addEv({t:'story',about:p.id,a:ai,b:bi});
-    if(s>=2&&rnd()<.5)t+=' '+pick(['I like telling that one. It feels like mine.','Say it back to me, would you? I want to hear how it sounds.',"I've been practising it."]);
-    else if(!s&&p.sec&&!p.conf&&rnd()<.55)t+=' '+pick(['Can we make this quick?','Why are you looking past me, into the room?','Is that all you wanted?']);
-    else if(!s&&rnd()<.3)t+=' '+pick(['Why are you writing this down?','Sorry. I am so tired.','Is this a test? It feels like a test.']);
-    return {say:t,note:t};
+    if(s>=2&&rnd()<.5){t+=' '+pick(['I like telling that one. It feels like mine.','Say it back to me, would you? I want to hear how it sounds.',"I've been practising it."]);tag=` · strangely proud of telling it ${FLAG}`}
+    else if(!s&&p.sec&&!p.conf&&rnd()<.55){t+=' '+pick(['Can we make this quick?','Why are you looking past me, into the room?','Is that all you wanted?']);tag=' · wanted me gone'}
+    else if(!s&&rnd()<.3){t+=' '+pick(['Why are you writing this down?','Sorry. I am so tired.','Is this a test? It feels like a test.']);tag=' · tired, wary'}
+    return {say:t,note:t,brief:sbFor(p.id,ai,bi)+tag};
   }
   if(k==='press'){
-    if(s)return {say:pick(['There’s nothing to tell. Isn’t that nice? Nothing at all.','I’m not hiding anything. Ask me anything you like. I don’t mind.','You look tired. You should rest. I’m fine. Everyone’s fine.']),obs:'They don’t get angry. They don’t get anything.',note:'Pressed: perfectly calm, almost pleasant.'};
+    if(s)return {say:pick(['There’s nothing to tell. Isn’t that nice? Nothing at all.','I’m not hiding anything. Ask me anything you like. I don’t mind.','You look tired. You should rest. I’m fine. Everyone’s fine.']),obs:'They don’t get angry. They don’t get anything.',note:'Pressed: perfectly calm, almost pleasant.',brief:`Pressed: perfectly calm, not bothered ${FLAG}`};
     if(p.sec&&!p.conf){
-      if(rnd()<.6){const t=confess(p);return {say:t,obs:`${first(p.id)} ${SEC[p.id].what}. That explains some of it.`,note:'Confessed: '+t}}
+      if(rnd()<.6){const t=confess(p);return {say:t,obs:`${first(p.id)} ${SEC[p.id].what}. That explains some of it.`,note:'Confessed: '+t,brief:`Confessed: ${SEC[p.id].what}`}}
       const t=pick(['Get away from my door.','I don’t have to tell you anything. You’re not the police.','Come back when you trust me. I don’t trust you.']);
-      return {say:t,obs:'Their face goes red. Their hand tightens on the door.',note:`Pressed: got angry and shut the door. "${t}"`,slam:true};
+      return {say:t,obs:'Their face goes red. Their hand tightens on the door.',note:`Pressed: got angry and shut the door. "${t}"`,brief:'Pressed: got angry, shut the door',slam:true};
     }
-    return {say:pick(['I’ve told you everything. I’m scared too, you know.','What do you want me to say? I’m just trying to get through this.','Nothing. I swear. Ask the others.']),obs:'They look hurt more than guilty.',note:'Pressed: upset, but nothing more to tell.'};
+    return {say:pick(['I’ve told you everything. I’m scared too, you know.','What do you want me to say? I’m just trying to get through this.','Nothing. I swear. Ask the others.']),obs:'They look hurt more than guilty.',note:'Pressed: upset, but nothing more to tell.',brief:'Pressed: hurt, nothing more to tell'};
   }
   if(k==='night'){
-    const n=r.room;let t;
-    if(s&&rnd()<.55)t=pick(['Slept wonderfully. Deep and warm. I didn’t hear a thing.','Nothing. I was very still all night. It was lovely.']);
+    const n=r.room;let t,brief;
+    if(s&&rnd()<.55){brief=`Last night: slept “wonderfully”, heard nothing ${FLAG}`;t=pick(['Slept wonderfully. Deep and warm. I didn’t hear a thing.','Nothing. I was very still all night. It was lovely.'])}
     else if(s){const o=present().filter(x=>x.id!==p.id&&!x.inf);
-      if(o.length){const x=pick(o);t=`Nothing from my side. But ${info(x.id).room} was up all night, pacing. You should look in on them.`;addEv({t:'heard',about:x.id,src:p.id,text:'up all night, pacing',lie:true})}else t='Nothing at all.'}
-    else if(p.sec&&!p.conf)t=SEC[p.id].lie;
+      if(o.length){const x=pick(o);t=`Nothing from my side. But ${info(x.id).room} was up all night, pacing. You should look in on them.`;brief=`Last night: blames ${info(x.id).room}, “pacing all night”`;addEv({t:'heard',about:x.id,src:p.id,text:'up all night, pacing',lie:true})}else{t='Nothing at all.';brief='Last night: nothing at all'}}
+    else if(p.sec&&!p.conf){t=SEC[p.id].lie;brief=`Last night: ${SECB[p.id].lie}`}
     else{
       const sick=wallN(n).filter(x=>x.inf&&rnd()<.3+.2*x.inf);
       const sec=present().filter(x=>x.id!==p.id&&x.sec&&!x.conf&&!x.inf&&(SEC[x.id].wall?wallN(n).includes(x):rnd()<.5)&&rnd()<.55);
-      if(sec.length&&(!sick.length||rnd()<.4)){const x=sec[0],S=SEC[x.id];t=S.wall?`Through the wall to ${info(x.id).room}: ${S.heard}.`:`${S.heard}.`;addEv({t:'heard',about:x.id,src:p.id,text:S.heard,sec:true})}
+      if(sec.length&&(!sick.length||rnd()<.4)){const x=sec[0],S=SEC[x.id];t=S.wall?`Through the wall to ${info(x.id).room}: ${S.heard}.`:`${S.heard}.`;brief=`Heard ${S.wall?`from ${info(x.id).room}`:'in the hall'}: ${SECB[x.id].hd}`;addEv({t:'heard',about:x.id,src:p.id,text:S.heard,sec:true})}
       else if(sick.length){const snd=pick(['a wet sound, like someone wringing out a towel, for hours.','knuckles cracking. Hundreds of them, slowly.','humming. The same three notes until it got light.','someone laughing very quietly at nothing.']);
-        t=`Through the wall to ${info(sick[0].id).room}: ${snd}`;addEv({t:'heard',about:sick[0].id,src:p.id,text:snd.replace(/\.$/,'')})}
+        t=`Through the wall to ${info(sick[0].id).room}: ${snd}`;brief=`Heard from ${info(sick[0].id).room}: ${{'a wet sound, like someone wringing out a towel, for hours.':'wet wringing sound, for hours','knuckles cracking. Hundreds of them, slowly.':'knuckles cracking, hundreds','humming. The same three notes until it got light.':'humming the same three notes','someone laughing very quietly at nothing.':'quiet laughing at nothing'}[snd]} ${FLAG}`;addEv({t:'heard',about:sick[0].id,src:p.id,text:snd.replace(/\.$/,'')})}
       else t=pick(['Just the vent rattling. I lay there listening to it.','Couldn’t sleep. I was listening for anything. There wasn’t anything.','Somebody’s TV, then quiet. I think it came from down the hall.','Rain on the window. Sirens a long way off.']);
     }
-    return {say:t,note:t};
+    return {say:t,note:t,brief:brief||'Last night: nothing unusual'};
   }
   if(k==='hands'){
-    let o,tell=false,kind='normal';
-    if(s&&rnd()<[0,.35,.7,1][s]){tell=true;const i=Math.floor(rnd()*3);kind=['hinge','dough','nail'][i];o=['The knuckles bend a little too far, as if there were an extra hinge.','The skin is warm and soft, like proving dough. It holds your thumbprint.','A fingernail lifts when they flex. They don’t seem to notice.'][i]}
-    else if(p.sec&&SEC[p.id].hands){kind=SEC[p.id].hk;o=SEC[p.id].hands}
-    else if(!s&&rnd()<.12){kind='rash';o='A red rash across the back of one hand. "It’s the sanitizer," they say. It might be.'}
+    let o,tell=false,kind='normal',b='';
+    if(s&&rnd()<[0,.35,.7,1][s]){tell=true;const i=Math.floor(rnd()*3);kind=['hinge','dough','nail'][i];o=['The knuckles bend a little too far, as if there were an extra hinge.','The skin is warm and soft, like proving dough. It holds your thumbprint.','A fingernail lifts when they flex. They don’t seem to notice.'][i];b=['knuckles bend too far','warm, doughy skin that holds a print','a nail lifts, and they don’t notice'][i]+' '+FLAG}
+    else if(p.sec&&SEC[p.id].hands){kind=SEC[p.id].hk;o=SEC[p.id].hands;b=SECB[p.id].h}
+    else if(!s&&rnd()<.12){kind='rash';o='A red rash across the back of one hand. "It’s the sanitizer," they say. It might be.';b='rash on one hand (“sanitizer”)'}
     else o=pick(['Chapped from bleach. They’re shaking a little, and embarrassed about it.','Ordinary hands. Cold. A bitten thumbnail.','Rough and dry. They wipe them on their trousers when you let go.']);
     if(s&&!tell)o=o.replace('They’re shaking a little, and embarrassed about it.','They hold them very steady.');
-    if(p.id==='noor')o+=` The old scar is on the ${info('noor').a[0]} wrist.`;
-    return {say:'"Fine. Look."',obs:o,note:o,tell,kind};
+    if(!b)b=s&&!tell?'ordinary, held very steady':'ordinary';
+    if(p.id==='noor'){o+=` The old scar is on the ${info('noor').a[0]} wrist.`;b+=` · scar on ${info('noor').a[0]} wrist`}
+    return {say:'"Fine. Look."',obs:o,note:o,brief:cap(b),tell,kind};
   }
-  let o,tell=false,kind='normal';
-  if(s&&rnd()<[0,.5,.8,1][s]){tell=true;const i=Math.floor(rnd()*2);kind=['still','swell'][i];o=['The pupils don’t shrink at all. They stay wide and black, and they don’t blink.','The eyes follow the beam a beat late, then the pupils swell instead of shrinking.'][i]}
-  else if(p.sec&&SEC[p.id].eyes){kind=SEC[p.id].ek;o=SEC[p.id].eyes}
-  else if(!s&&rnd()<.06){kind='slow';o='One pupil is slow to shrink. They say they hit their head on a cupboard door last week.'}
+  let o,tell=false,kind='normal',b='normal pupils';
+  if(s&&rnd()<[0,.5,.8,1][s]){tell=true;const i=Math.floor(rnd()*2);kind=['still','swell'][i];o=['The pupils don’t shrink at all. They stay wide and black, and they don’t blink.','The eyes follow the beam a beat late, then the pupils swell instead of shrinking.'][i];b=['pupils don’t shrink, no blinking','lag the beam, pupils swell'][i]+' '+FLAG}
+  else if(p.sec&&SEC[p.id].eyes){kind=SEC[p.id].ek;o=SEC[p.id].eyes;b=SECB[p.id].e}
+  else if(!s&&rnd()<.06){kind='slow';o='One pupil is slow to shrink. They say they hit their head on a cupboard door last week.';b='one pupil slow (“hit my head”)'}
   else o=pick(['They squint and swear at you. Pupils snap down to pinpricks.','They flinch away, eyes watering. Normal pupils.']);
-  return {say:'"Oh, come on." They look.',obs:o,note:o,tell,kind};
+  return {say:'"Oh, come on." They look.',obs:o,note:o,brief:cap(b),tell,kind};
 }
 
 /* ================= actions ================= */
@@ -568,8 +596,8 @@ function aboutAns(p,tid){
   let story=TOLD[tid].replace('{a}',r.a[ai]).replace('{b}',r.b[bi]);
   if(!s&&rnd()<.12)story+=` …I think. Or was it ${r.b[1]}? No. ${cap(r.b[0])}. I’m sure.`;
   addEv({t:'told',about:tid,src:p.id,a:ai,b:bi});
-  let op;
-  if(T.mim&&!s&&rnd()<.6){op=pick([`${n} said good morning to me on the stairs, by my first name. ${n} has never once known my name.`,`${n} came by to borrow sugar. ${n} doesn’t take sugar. ${n} told me so last week, at length.`,`I heard ${n} laughing on the phone. It was ${n}’s laugh. Every time, exactly the same.`]);addEv({t:'heard',about:tid,src:p.id,text:'aren’t yourself: small things wrong since day three',said:true})}
+  let op,ob;const doubt=/I think\. Or was it/.test(story);
+  if(T.mim&&!s&&rnd()<.6){ob=`small things wrong since day three ${FLAG}`;op=pick([`${n} said good morning to me on the stairs, by my first name. ${n} has never once known my name.`,`${n} came by to borrow sugar. ${n} doesn’t take sugar. ${n} told me so last week, at length.`,`I heard ${n} laughing on the phone. It was ${n}’s laugh. Every time, exactly the same.`]);addEv({t:'heard',about:tid,src:p.id,text:'aren’t yourself: small things wrong since day three',said:true})}
   else if(s>=1&&T.inf)op=pick([`${n} is lovely. Leave ${n} be.`,`${n}? Fine. Same as always. Calmer, if anything. It suits them.`]);
   else if(s>=2||(s===1&&rnd()<.4)){op=rnd()<.65?pick([`${n} worries me. Up all night. If I were you, I’d call ${n} in.`,`Between us? ${n} isn’t right. Hasn’t been for days.`]):`${n}’s alright, I suppose.`;
     if(/call|isn’t right/.test(op))addEv({t:'heard',about:tid,src:p.id,text:'aren’t right, and should be called in',lie:true,said:true})}
@@ -577,8 +605,10 @@ function aboutAns(p,tid){
   else if(T.inf===1&&wallN(info(p.id).room).includes(T)&&rnd()<.5)op=`I can hear ${n} through the wall. Up at all hours. Not moving. Just… up.`;
   else if(T.sec&&!T.conf&&rnd()<.5)op=`${n}’s hiding something. But I don’t think it’s that. ${n} looks scared, not strange.`;
   else op=pick([`${n}’s alright. Frightened, like the rest of us.`,`Haven’t seen much of ${n}. That’s normal for ${n}, though.`]);
+  if(!ob)ob=[[/is lovely|Same as always/,'says they’re fine, calmer than usual'],[/worries me|isn’t right/,'says they’re not right: call them in'],[/alright, I suppose/,'alright, I suppose'],[/didn’t blink/,`stared through them, didn’t blink ${FLAG}`],[/voice has gone strange/,`voice too calm, like a recording ${FLAG}`],[/Up at all hours/,'up at all hours, not moving'],[/hiding something/,'hiding something, but not sick'],[/Frightened, like/,'fine, just frightened'],[/Haven’t seen much/,'keeps to themselves, as usual']].reduce((a,[re,t])=>a||(re.test(op)?t:''),'')||cliff(op);
+  const brief=`Story: ${sbFor(tid,ai,bi)}${doubt?' (unsure of it)':''} · ${ob}`;
   const say=`${story} ${op}`;
-  return {q:`"What do you know about ${n} in ${r.room}? What’s ${n}’s story?"`,say,obs:s>=2&&rnd()<.5?'They answer quickly, as if they’d been waiting for you to ask.':'',note:`${story} ${op}`,noteTo:tid};
+  return {brief,q:`"What do you know about ${n} in ${r.room}? What’s ${n}’s story?"`,say,obs:s>=2&&rnd()<.5?'They answer quickly, as if they’d been waiting for you to ask.':'',note:`${story} ${op}`,noteTo:tid};
 }
 /* ---------- pressure: how far you can push someone before they shut the door ---------- */
 const PR={story:6,night:8,hands:18,eyes:20,obj:10,press:32,confront:24,about:6};
@@ -605,8 +635,8 @@ function ask(k,x){
   st.me+=p.mim?3:[0,1,3,6][p.inf];
   st.talk.push({w:'you',t:a.q||Q[k].q},{w:'them',t:a.say});
   if(a.obs)st.talk.push({w:'obs',t:a.obs});
-  if(a.noteTo){(st.notes[a.noteTo]=st.notes[a.noteTo]||[]).push({d:st.day,k,t:a.note,src:p.id});(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'asked',t:`Asked them about ${first(a.noteTo)}. Their answer is in ${first(a.noteTo)}’s file.`})}
-  else (st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k,t:a.note});
+  if(a.noteTo){(st.notes[a.noteTo]=st.notes[a.noteTo]||[]).push({d:st.day,k,t:a.note,s:a.brief,src:p.id});(st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'asked',t:`Asked them about ${first(a.noteTo)}. Their answer is in ${first(a.noteTo)}’s file.`,s:`Asked about ${first(a.noteTo)} (see their file)`})}
+  else (st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k,t:a.note,s:a.brief});
   pressure(p,k,x,a);
   A.tu=t+Math.min(4,Math.max(.9,a.say.length*.035));A.ln=0;
   if(k==='eyes'||k==='hands')sfx.click();
@@ -749,7 +779,7 @@ function ambTick(t){
 }
 function setSound(on){SND.on=on;try{localStorage.setItem('floor7.mute',on?'0':'1')}catch(e){}$('sbtn').setAttribute('aria-pressed',on);$('sbtn').setAttribute('aria-label',on?'Sound on':'Sound off');if(on)ambStart()}
 
-const noteDark=(id,t)=>(st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'dark',t});
+const noteDark=(id,t,sh)=>(st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'dark',t,s:sh});
 function nightChoice(c){
   const N8=st.night,e=N8.ev[N8.i],p=e.who&&P(e.who),n=p&&first(p.id),t=now();
   /* After a look through the peephole you still get to decide: answer, or leave it. */
@@ -803,7 +833,7 @@ function nightChoice(c){
   }
   if(e.k==='walk'){p.conf=true;const tip=tipFor(p);
     N8.out=`"Go back inside," ${n} hisses. When you don’t: "${SEC[p.id].conf}${tip?' '+tip:''}"`;noteDark(p.id,`Caught in the hall at ${e.time}. Confessed: ${SEC[p.id].conf}${tip?' '+tip:''}`)}
-  if(e.k==='visit'){const say=answer(p,'night').say;N8.out=`${n} talks fast, keeping their voice down: "${say}" Then they hurry home before anyone sees.`;noteDark(p.id,`Came to my door at ${e.time}, scared. Said: ${say}`)}
+  if(e.k==='visit'){const say=answer(p,'night').say;N8.out=`${n} talks fast, keeping their voice down: "${say}" Then they hurry home before anyone sees.`;noteDark(p.id,`Came to my door at ${e.time}, scared. Said: ${say}`,`Came by at ${e.time}, scared: “${cliff(say)}”`)}
   render();
 }
 /* What you hear from your bed, timed to match the door shaking on screen. */
@@ -889,7 +919,7 @@ function makeSlip(d){
     else text='I don’t think there’s anyone sick left on this side of the hall. Be careful who you call.'}
   const paper=(bad||liar&&about)&&rnd()<SLIP.borrow?pick(others).id:by.id;
   const line=`Slip under my door, on ${PAPER[paper][0]}, in ${HAND[by.id]}: “${text}”`;
-  if(about)(st.notes[about]=st.notes[about]||[]).push({d,k:'slip',t:line});
+  if(about)(st.notes[about]=st.notes[about]||[]).push({d,k:'slip',t:line,s:`Slip: “${cliff(text.replace(/ Call them in\. Please\.$/,'')).replace(/^\d{3} /,'')}” · ${PAPER[paper][0].replace(/^(a|an|the) /,'')} · ${HAND[by.id]}`});
   (st.slips=st.slips||[]).push({d,by:paper,hand:by.id,about,text});
   return {by:paper,hand:by.id,about,text,line};
 }
@@ -1427,16 +1457,17 @@ function listen(id){
   else if(s===1&&rnd()<.7){text='Pacing. Back and forth, back and forth, the whole hour. Never stopping, never speeding up.';ev='pacing for an hour without stopping'}
   else if(p.sec&&!p.conf&&rnd()<.75){const h=SEC[id].heard||'two voices, low, then a drawer closing very carefully';text=`Through the door: ${h}.`;ev=h;sec=true}
   else text=pick(LISTEN_OK)(F);
-  if(!s&&!p.mim&&rnd()<.2){text+=' Then the floorboard under you creaks, and everything goes quiet. “…Hello? Is someone there?”';p.pr=Math.min(95,(p.pr||0)+15)}
+  let caught=false;if(!s&&!p.mim&&rnd()<.2){caught=true;text+=' Then the floorboard under you creaks, and everything goes quiet. “…Hello? Is someone there?”';p.pr=Math.min(95,(p.pr||0)+15)}
   if(ev)addEv({t:'seen',about:id,text:ev,sec,peep:true});
-  (st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'listen',t:text});
+  const brief=(sec?cap(SECB[id].hd):ev?cap(ev)+' '+FLAG:'Ordinary sounds, nothing odd')+(caught?' · they heard me':'');
+  (st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'listen',t:text,s:brief});
   sfx.steps();G.door=null;st.flash=`Ear to ${r.room} for an hour. ${text}`;render();
 }
 function sample(){
   const p=P(st.here);if(!p||st.busy||A.view)return;st.hw=st.hw||{};if(st.hw[p.id])return;st.hw[p.id]=1;sfx.page();
   st.talk.push({w:'you',t:'Would you write your name down for me? For the office list.'});
   st.talk.push({w:'obs',t:`${first(p.id)} writes it on the back of your hand-out and passes it through the gap: ${HAND[p.id]}.`});
-  (st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'hw',t:`Wrote their name for me, in ${HAND[p.id]}.`});render();
+  (st.notes[p.id]=st.notes[p.id]||[]).push({d:st.day,k:'hw',t:`Wrote their name for me, in ${HAND[p.id]}.`,s:`Handwriting: ${HAND[p.id]}`});render();
 }
 function takeDose(){if(st.dose<=0)return;st.dose--;st.me=Math.max(0,st.me-35);sfx.click();st.flash='You swallow the dose dry. Twenty minutes later the itch in your wrist goes quiet.';G.self=0;render()}
 function showPhoto(){
@@ -2158,7 +2189,7 @@ function dossier(id){
   const tabs=`<nav class="nbtabs"><button data-nbv="">All</button>${st.res.map(y=>`<button class="${y.id===id?'on':''} ${y.out?'out':''}" data-nbv="${y.id}">${info(y.id).room}</button>`).join('')}</nav>`;
   let vt='';if(cl){const f=cl.v[0];vt=`<section class="dsec"><h4>Versions of their story</h4><table class="vers"><tr><th>Who</th><th>Day</th><th colspan="2">Details</th></tr>${cl.v.map(v=>`<tr><td>${esc(v.src)}</td><td>${v.d}</td><td>${v.a!==f.a?`<mark>${esc(v.a)}</mark>`:esc(v.a)}</td><td>${v.b!==f.b?`<mark>${esc(v.b)}</mark>`:esc(v.b)}</td></tr>`).join('')}</table></section>`}
   const secs=NBC.map(([c])=>{const m=n.map((e,i)=>[e,i]).filter(([e])=>colOf(e.k)===c);if(!m.length)return '';
-    return `<section class="dsec" id="nbs-${c}"><h4>${NBL[c]}</h4><ul>${m.map(([e,i])=>`<li><b>D${e.d}${e.src?' · per '+esc(first(e.src)):NLAB[e.k]?' · '+NLAB[e.k]:''}:</b> ${rot(e.t,seed+i*7.3+e.d)}</li>`).join('')}</ul></section>`}).join('');
+    return `<section class="dsec" id="nbs-${c}"><h4>${NBL[c]}</h4><ul>${m.map(([e,i])=>`<li title="${esc(e.t)}"><b>D${e.d}${e.src?' · per '+esc(first(e.src)):NLAB[e.k]?' · '+NLAB[e.k]:''}:</b> ${rot(e.s||cliff(e.t),seed+i*7.3+e.d)}</li>`).join('')}</ul></section>`}).join('');
   const todo=NBC.filter(([c])=>!n.some(e=>colOf(e.k)===c)).map(c=>c[1]);
   return `${tabs}<article class="card ${x.out?'out':''}"><h3>${esc(r.name)}<span>${r.room}</span></h3><p class="job">${esc(r.job)}</p>${stamps(x)}${tagBtn(x)}
   ${vt}${secs||'<p class="none">Not questioned yet.</p>'}${todo.length&&!x.out?`<p class="todo">Nothing yet on: ${todo.join(', ')}.</p>`:''}</article>`;
