@@ -223,8 +223,21 @@ const RES=[
  {id:'otto',room:703,name:'Otto Brandt',job:'Clockmaker, 63',fact:'I wind the big clock at {a} station every Sunday. I have done for {b} years.',a:['Union','Central','Harbour'],b:['twenty','fifteen','thirty'],
   v:{skin:'#e0b49a',hair:'#9a9088',hs:'short',shirt:'#3c3a4a',hw:60,hh:76,jaw:.85,eye:.9,lid:.3,mouth:22,glasses:1,beard:1,iris:'#4a5a6a'}},
  {id:'jules',room:704,name:'Jules Abernathy',job:'Florist, 27',fact:'I grew up over my mum’s flower shop in {a}. It was called {b}.',a:['Brighton','Leeds','Cork'],b:['Bloom & Bramble','The Green Door','Petal Street'],
-  v:{skin:'#f0c8a8',hair:'#c0482a',hs:'curly',shirt:'#6a8a4a',hw:56,hh:72,jaw:.78,eye:1.15,lid:.05,mouth:21,iris:'#3a6a4a'}}
+  v:{skin:'#f0c8a8',hair:'#c0482a',hs:'curly',shirt:'#6a8a4a',hw:56,hh:72,jaw:.78,eye:1.15,lid:.05,mouth:21,iris:'#3a6a4a'}},
+ {id:'pip',room:701,name:'Pip Moreau',job:'Schoolboy, 9',fact:'My dog’s called {a}. He’s staying at Gran’s till {b}, then he’s coming home.',a:['Captain','Waffles','Bean'],b:['Easter','June','my birthday'],
+  v:{skin:'#e8c0a0',hair:'#3a2a1a',hs:'fringe',shirt:'#c8402a',hw:60,hh:62,jaw:.7,eye:1.3,lid:0,mouth:16,iris:'#5a7a3a'}},
+ {id:'ilse',room:702,name:'Ilse Varga',job:'Retired seamstress, 66 · Edda’s twin',fact:'I was born first, eleven minutes before Edda, in {b}. Mother named us after {a}.',a:['two queens','two rivers','her own sisters'],b:['Budapest','Szeged','Pécs'],
+  v:{skin:'#e6c4b0',hair:'#d8d2cc',hs:'bun',shirt:'#8a6a9a',hw:54,hh:74,jaw:.72,eye:.95,lid:.25,mouth:18,glasses:1,iris:'#5a6a8a'}},
+ {id:'edda',room:704,name:'Edda Varga',job:'Retired seamstress, 66 · Ilse’s twin',fact:'Ilse came first, eleven minutes before me, in {b}. Mother named us after {a}.',a:['two queens','two rivers','her own sisters'],b:['Budapest','Szeged','Pécs'],
+  v:{skin:'#e6c4b0',hair:'#d8d2cc',hs:'bun',shirt:'#5a7a8a',hw:54,hh:74,jaw:.72,eye:.95,lid:.25,mouth:18,glasses:1,iris:'#5a6a8a'}},
+ {id:'wren',room:705,name:'Wren Calder',job:'Moved in the day before the seal, 30',fact:'I moved here from {a}. I took the room for the {b}.',a:['Glasgow','Lisbon','Halifax'],b:['bay window','fire escape','cheap rent'],
+  v:{skin:'#c8a080',hair:'#5a3a2a',hs:'short',shirt:'#8a8a70',hw:58,hh:76,jaw:.8,eye:1,lid:.3,mouth:20,iris:'#6a4a2a'}},
+ {id:'abe',room:706,name:'Abe Sorensen',job:'Retired ship’s radio operator, 74',fact:'I’ve talked to {a} on the radio every night for {b} years. Never once met him.',a:['a trawler skipper in Lofoten','a priest in Valparaíso','a lighthouse keeper on Fair Isle'],b:['thirty','nineteen','forty'],
+  v:{skin:'#f0d0bc',hair:'#e8e4dc',hs:'bald',shirt:'#5a6a50',hw:64,hh:70,jaw:.92,eye:.85,lid:.4,mouth:24,stubble:1,iris:'#4a6a8a'}}
 ];
+/* The twins are cast together or not at all, next door to each other, and only one of them is ever sick. */
+const TWIN={ilse:'edda',edda:'ilse'};
+const twinOK=y=>{const o=TWIN[y.id],q=o&&st.res.find(r=>r.id===o);return !q||!(q.inf||q.mim)};
 const Q={
  story:{q:'"Tell me something about yourself. Something only you would know."',l:'Their story'},
  night:{q:'"What did you hear last night?"',l:'Last night'},
@@ -293,7 +306,22 @@ const SEC={
   conf:'It’s Morse. My brother is on six. I tap, he taps back. Last night he stopped tapping back.'},
  jules:{what:'forged a clearance letter to walk out',lie:'I’m not going anywhere. Where would I even go?',heard:'Out in the hall, around 4 a.m.: someone trying the stairwell door, very quietly, three times',
   hands:'Purple ink smudged along the side of one hand, like a rubber stamp pressed too hard.',hk:'stamp',morning:'There are fresh scratches around the stairwell lock, as if someone tried a key that didn’t fit.',
-  conf:'I made a clearance letter. The stamp is cut out of a potato and I practised the signature fifty times. I was going to walk out on day five. I’m not sick. I just can’t breathe in here.'}
+  conf:'I made a clearance letter. The stamp is cut out of a potato and I practised the signature fifty times. I was going to walk out on day five. I’m not sick. I just can’t breathe in here.'},
+ pip:{what:'has been alone since the seal: his mum never came back',wall:1,lie:'Mum’s asleep. She’s just asleep. I’m not allowed to wake her.',heard:'a kid crying very quietly, and talking to someone who never answers',
+  hands:'Felt-tip all over both hands. A whole house drawn on one palm, with two people in the window.',hk:'pen',morning:'Two cereal boxes have been flattened very neatly and left outside Pip’s door.',
+  conf:'Mum went down for milk on the first day. They shut the stairs. She didn’t come back. I didn’t tell anyone because they’d take me somewhere.'},
+ ilse:{what:'has been answering the door as her sister',lie:'I was asleep. Edda was asleep. We were both asleep.',heard:'Out in the hall: one of the Varga twins going between their two doors, again and again',
+  hands:'Two wedding rings on one hand. One is too small and only goes past the first knuckle.',hk:'rings',morning:'Ilse’s door and Edda’s door were both left ajar this morning, at exactly the same angle.',
+  conf:'Some days Edda can’t face the door. So I put on her cardigan and answer it as her. Nobody can tell. Nobody ever could.'},
+ edda:{what:'is rationing her heart pills',wall:1,lie:'I slept beautifully. Like a baby. No pain at all.',heard:'someone gasping, then counting slowly to ten, over and over',
+  hands:'Cold, with blue fingertips. She tucks them under her arms straight away.',hk:'blue',morning:'An empty pill organiser has been left on top of the bin. Every day of the week has been cut open.',
+  conf:'My heart pills. There were nine left and twelve days to go. I take one every other day and hope. Don’t tell Ilse. She worries.'},
+ wren:{what:'is living under a dead friend’s name',lie:'I don’t know the noises here yet. Every building sounds different at night.',heard:'Out in the hall: someone at the residents’ board, peeling a name label off and pressing it back on',
+  hands:'A pale band on one finger where a ring was until very recently. They put the hand away.',hk:'ring',morning:'The name label on Wren’s door was upside down this morning. Then it wasn’t.',
+  conf:'Calder isn’t my name. The lease was my friend’s. He died in March. I needed somewhere to be, and nobody ever checks.'},
+ abe:{what:'listens in on the hazmat team’s radio',wall:1,lie:'Slept like a log. I’m deaf in one ear, you know. Lucky me.',heard:'static, and a man’s voice reading out numbers, all night',
+  hands:'Two fingertips burned shiny, and a smell of hot solder. "Hobby," he says.',hk:'burn',morning:'A long copper wire hangs from a window on seven, all the way down the outside of the building.',
+  conf:'I’ve got a scanner. I listen to the hazmat channel. They talk about us. “Floor seven”, they call us. I wanted to know when they were coming.'}
 };
 let st;
 /* Difficulty: how many start sick, and how fast it moves through the walls. */
@@ -314,11 +342,16 @@ function fresh(diff){
   diff=DIFF[diff]?diff:lastDiff();
   const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const two=n=>{const t=Math.floor(rnd()*n);let d=Math.floor(rnd()*(n-1));if(d>=t)d++;return [t,d]};
-  const cast={},pool=shuf(RES.map(r=>r.id)).slice(0,6),rooms=shuf([701,702,703,704,705,706]);
+  const cast={},pool=[],rooms=shuf([701,702,703,704,705,706]);
+  for(const id of shuf(RES.map(r=>r.id))){if(pool.length>=6)break;if(id==='edda')continue;if(id==='ilse'){if(pool.length<=4)pool.push('ilse','edda');continue}pool.push(id)}
   pool.forEach((id,i)=>{const r=RES.find(x=>x.id===id);cast[id]={room:rooms[i],a:two(r.a.length),b:two(r.b.length)}});
+  if(cast.ilse){const I=cast.ilse,E=cast.edda;E.a=I.a.slice();E.b=I.b.slice();
+    if(Math.abs(I.room-E.room)!==2){const nb=[I.room-2,I.room+2].filter(n=>n>=701&&n<=706),o=pool.find(id=>id!=='ilse'&&nb.includes(cast[id].room));
+      if(o){const r=cast[o].room;cast[o].room=E.room;E.room=r}}}
   pool.sort((x,y)=>cast[x].room-cast[y].room);
   const n=DIFF[diff].n();
-  const ids=shuf(pool).slice(0,n),sids=shuf(pool).slice(0,2);
+  let ids=shuf(pool).slice(0,n);const sids=shuf(pool).slice(0,2);
+  if(ids.includes('ilse')&&ids.includes('edda')){const alt=pool.find(x=>!ids.includes(x)&&!TWIN[x]);ids=ids.filter(x=>x!=='edda');if(alt)ids.push(alt)}
   return {diff,day:1,hour:0,me:0,bite:false,evid:[],here:null,wrong:0,modal:'intro',flash:'',talk:[],asked:{},hallLine:pick(HALL),entry:'',busy:false,shut:{},seen:0,cast,
     res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0};
 }
@@ -381,12 +414,32 @@ const OBJ={
  jules:{q:'"Have you got anything from home? From the shop?"',name:'the pressed flowers',
   ok:T=>`They hold up a little frame of pressed flowers. "From ${T.b}. Mum made these, back in ${T.a}."`,okObs:T=>`On the back, in marker: \u201c${T.b}, ${T.a}.\u201d The flowers are brittle and perfect.`,
   odd:v=>`"From ${v.b}," they say. "In ${v.a}." They hold the frame against their chest, picture side in.`,oddObs:T=>`The back says ${T.b}, ${T.a}. When they turn it round, the flowers have been crushed into a brown smear.`,
-  s3:'They hold out a fistful of fresh petals, crushed and wet. They smell wonderful. Far too wonderful.',sec:' A bag is packed by the door, with a coat folded on top.'}
+  s3:'They hold out a fistful of fresh petals, crushed and wet. They smell wonderful. Far too wonderful.',sec:' A bag is packed by the door, with a coat folded on top.'},
+ pip:{q:'"Have you got a picture of your dog?"',name:'the dog drawing',
+  ok:T=>`He holds up a crayon drawing of a dog. "That’s ${T.a}. He’s at Gran’s till ${T.b}."`,okObs:T=>`Across the top, in wobbly capitals: \u201c${T.a.toUpperCase()}\u201d. Underneath: \u201cHOME ${T.b.toUpperCase()}\u201d.`,
+  odd:v=>`"That’s ${v.a}. He comes home ${v.b}." He doesn’t look at the drawing.`,oddObs:T=>`Across the top, in wobbly capitals: \u201c${T.a.toUpperCase()}\u201d. Underneath: \u201cHOME ${T.b.toUpperCase()}\u201d.`,
+  s3:'The page is crayon pressed so hard it tore, all one colour, red. "That’s everyone," he says.',sec:' Behind him, the other bed hasn’t been slept in.'},
+ ilse:{q:'"Have you got anything from home? From when you were small?"',name:'the twins’ baby photo',
+  ok:T=>`She holds up a photo of two babies in one pram. "${T.b}. Mother named us after ${T.a}."`,okObs:T=>`On the back: \u201cI. & E., ${T.b}\u201d, and two times, eleven minutes apart.`,
+  odd:v=>`"That’s us in ${v.b}. Named after ${v.a}." She keeps her thumb over one of the babies.`,oddObs:T=>`On the back: \u201cI. & E., ${T.b}\u201d, and two times, eleven minutes apart.`,
+  s3:'There is only one baby in the photo now. "That one’s me," she says, and points at the empty half of the pram.',sec:' On the chair behind her is a cardigan that isn’t her colour.'},
+ edda:{q:'"Have you got anything from home? From when you were small?"',name:'the twins’ baby photo',
+  ok:T=>`She holds up a photo of two babies in one pram. "Ilse’s on the left. ${T.b}. Named after ${T.a}."`,okObs:T=>`On the back: \u201cI. & E., ${T.b}\u201d, and two times, eleven minutes apart.`,
+  odd:v=>`"${v.b}. Named after ${v.a}." She holds it upside down and doesn’t notice.`,oddObs:T=>`On the back: \u201cI. & E., ${T.b}\u201d, and two times, eleven minutes apart.`,
+  s3:'There is only one baby in the photo now. "Ilse went away," she says, smiling. "I’m both of us now."',sec:' On the table, a pill organiser with most of the week still full.'},
+ wren:{q:'"Show me something with your name on it."',name:'the lease',
+  ok:T=>`They unfold a lease. "Previous address, ${T.a}. I took it for the ${T.b}."`,okObs:T=>`WREN CALDER, previous address ${T.a}. A note in the margin: \u201c${T.b}!\u201d`,
+  odd:v=>`"I came from ${v.a}. For the ${v.b}." They keep the lease folded.`,oddObs:T=>`Through the paper you can just read \u201c${T.a}\u201d.`,
+  s3:'Every line of the lease is blank. They hold it up proudly. "All mine now."',sec:' The signature on the lease has been traced over, twice, in different pens.'},
+ abe:{q:'"Show me your radio log."',name:'the radio log',
+  ok:T=>`He opens a battered logbook. "${cap(T.b)} years of him. ${cap(T.a)}. Every night."`,okObs:T=>`Page after page of the same call sign, with \u201c${T.a}\u201d pencilled beside it. ${cap(T.b)} years of dates.`,
+  odd:v=>`"That’s ${v.a}. ${cap(v.b)} years." He doesn’t open it.`,oddObs:T=>`The spine is labelled \u201c${T.a}\u201d.`,
+  s3:'Every page is the same word, written smaller and smaller: SEVEN SEVEN SEVEN.',sec:' Behind him, a scanner hisses, and a voice says "…floor seven…"'}
 };
 /* ---------- cliff notes: what the notebook keeps, instead of every word ---------- */
 /** Each neighbour's story, as a note: {a} and {b} are the details that can change. */
 const SB={marta:'Proposed to by {a} on the ferry to {b}',theo:'{a} has lived with him {b} years',ruth:'First recital: {a}, aged {b}',danny:'From {a}; mom mails {b}',gus:'Kept the {a} running since {b}',
- noor:'Scar on {a} wrist, bike crash aged {b}',lev:'Cab driver {a} years; last fare to {b}',priya:'Sister {a} marrying in {b}',otto:'Winds the clock at {a} station, {b} years',jules:'Grew up over the flower shop in {a}, called {b}'};
+ noor:'Scar on {a} wrist, bike crash aged {b}',lev:'Cab driver {a} years; last fare to {b}',priya:'Sister {a} marrying in {b}',otto:'Winds the clock at {a} station, {b} years',jules:'Grew up over the flower shop in {a}, called {b}',pip:'Dog {a}, at Gran’s till {b}',ilse:'Born in {b}; named after {a}',edda:'Born in {b}; named after {a}',wren:'Moved from {a} for the {b}',abe:'Radios {a} nightly, {b} years'};
 const sbFor=(id,ai,bi)=>{const r=info(id);return SB[id].replace('{a}',r.a[ai]).replace('{b}',r.b[bi])};
 /** Secrets, briefly: hands, eyes, their cover story, and what the neighbours hear. */
 const SECB={marta:{h:'fingertips stained orange-brown ("cooking")',lie:'says she never left her room',hd:'glass clinking, pills rattling'},
@@ -398,7 +451,12 @@ const SECB={marta:{h:'fingertips stained orange-brown ("cooking")',lie:'says she
  lev:{h:'paper cuts, smells of tinned fish',lie:'says he took one crate, like everyone',hd:'cardboard tearing, tins being stacked'},
  priya:{e:'tired, pupils fine; two toothbrushes behind her',lie:'says she lives alone',hd:'two low voices, one a man’s'},
  otto:{h:'split, bruised knuckles',lie:'says he sleeps like the dead',hd:'tapping on the pipes, answered from below'},
- jules:{h:'purple stamp ink on one hand',lie:'says they aren’t going anywhere',hd:'someone trying the stairwell door, 4 a.m.'}};
+ jules:{h:'purple stamp ink on one hand',lie:'says they aren’t going anywhere',hd:'someone trying the stairwell door, 4 a.m.'},
+ pip:{h:'felt-tip all over his hands',lie:'says his mum is “just asleep”',hd:'a kid crying, talking to no one'},
+ ilse:{h:'two wedding rings, one too small',lie:'says both twins were asleep',hd:'a twin going between the two doors'},
+ edda:{h:'cold, blue fingertips',lie:'says she slept “beautifully”',hd:'gasping, then counting to ten'},
+ wren:{h:'pale band where a ring was',lie:'says they don’t know the noises yet',hd:'someone fiddling with the residents’ board'},
+ abe:{h:'burned, shiny fingertips (“hobby”)',lie:'says he slept like a log',hd:'static and numbers through the wall'}};
 const FLAG='⚑';
 /** Fallback for any note without its own short form: keep a leading label, then the first sentence, trimmed. */
 function cliff(t){
@@ -435,7 +493,7 @@ function answer(p,k){
   if(k==='press'){
     if(s)return {say:pick(['There’s nothing to tell. Isn’t that nice? Nothing at all.','I’m not hiding anything. Ask me anything you like. I don’t mind.','You look tired. You should rest. I’m fine. Everyone’s fine.']),obs:'They don’t get angry. They don’t get anything.',note:'Pressed: perfectly calm, almost pleasant.',brief:`Pressed: perfectly calm, not bothered ${FLAG}`};
     if(p.sec&&!p.conf){
-      if(rnd()<.6){const t=confess(p);return {say:t,obs:`${first(p.id)} ${SEC[p.id].what}. That explains some of it.`,note:'Confessed: '+t,brief:`Confessed: ${SEC[p.id].what}`}}
+      if(rnd()<.6||p.id==='pip'){const t=confess(p);return {say:t,obs:`${first(p.id)} ${SEC[p.id].what}. That explains some of it.`,note:'Confessed: '+t,brief:`Confessed: ${SEC[p.id].what}`}}
       const t=pick(['Get away from my door.','I don’t have to tell you anything. You’re not the police.','Come back when you trust me. I don’t trust you.']);
       return {say:t,obs:'Their face goes red. Their hand tightens on the door.',note:`Pressed: got angry and shut the door. "${t}"`,brief:'Pressed: got angry, shut the door',slam:true};
     }
@@ -455,6 +513,8 @@ function answer(p,k){
         t=`Through the wall to ${info(sick[0].id).room}: ${snd}`;brief=`Heard from ${info(sick[0].id).room}: ${{'a wet sound, like someone wringing out a towel, for hours.':'wet wringing sound, for hours','knuckles cracking. Hundreds of them, slowly.':'knuckles cracking, hundreds','humming. The same three notes until it got light.':'humming the same three notes','someone laughing very quietly at nothing.':'quiet laughing at nothing'}[snd]} ${FLAG}`;addEv({t:'heard',about:sick[0].id,src:p.id,text:snd.replace(/\.$/,'')})}
       else t=pick(['Just the vent rattling. I lay there listening to it.','Couldn’t sleep. I was listening for anything. There wasn’t anything.','Somebody’s TV, then quiet. I think it came from down the hall.','Rain on the window. Sirens a long way off.']);
     }
+    if(p.id==='abe'&&!(p.sec&&!p.conf&&!s)){const n0=present().filter(x=>x.inf||x.mim).length,n=s?0:n0,w=['nobody','one person','two people','three or more'][Math.min(3,n)];
+      t+=` And on the band last night, the hazmat team said ${w} on seven ${n===1?'is':'are'} showing symptoms.`;brief=(brief||'Last night: nothing unusual')+` · radio: ${w} sick on seven`}
     return {say:t,note:t,brief:brief||'Last night: nothing unusual'};
   }
   if(k==='hands'){
@@ -503,7 +563,12 @@ const EXCUSE={marta:['I was only fetching water from the stairwell tap. The kett
  lev:['I’m counting the doors. Making sure everyone’s in. Somebody has to.','counting doors, making sure everyone’s in'],
  priya:['There’s one bar of signal by the window at the end. I have a call at three.','after phone signal by the end window'],
  otto:['The radiator stopped ticking. I came out to listen to the pipes.','listening to the pipes'],
- jules:['Candles. I was going to knock and borrow candles. Do you have any?','wanted to borrow candles']};
+ jules:['Candles. I was going to knock and borrow candles. Do you have any?','wanted to borrow candles'],
+ pip:['I’m looking for my mum. Have you seen her? She’s got a green coat.','looking for his mum'],
+ ilse:['I was going to Edda’s. I go every night. Is that a crime now?','going to her sister’s'],
+ edda:['I needed air. My chest. It’s nothing. It’s nothing.','needed air for her chest'],
+ wren:['I got lost. I’m new. All these doors look the same in the dark.','got lost, all the doors look the same'],
+ abe:['The aerial. I was checking my aerial in the stairwell window.','checking his radio aerial']};
 const XODD=[[' It’s warmer out here, isn’t it? So much warmer.','said the hall felt warm'],[' I wasn’t scared. I don’t really get scared any more.','says they don’t get scared any more']];
 const XINF=[null,null,[['I was going to see who was awake.','going to see who was awake'],['The walls are louder out here. I wanted to hear them properly.','wanted to hear the walls'],['I was standing. Just standing. It’s nice, in the dark.','just standing in the dark']],
  [['I was waiting for you. You took such a long time.','waiting for me'],['Shh. I was listening to you breathe.','listening to me breathe']]];
@@ -583,7 +648,12 @@ const PEEK={
   lev:'Lev is in his armchair with the radio on low, doing a crossword in pen and arguing with it.',
   priya:'Priya is at her table with a laptop, reading her speech out loud to nobody and crossing lines out.',
   otto:'Otto is at his bench under a lamp, a watch open in front of him, one eye screwed shut behind a loupe.',
-  jules:'Jules is watering a row of sad pot plants on the windowsill, talking to each one by name.'},
+  jules:'Jules is watering a row of sad pot plants on the windowsill, talking to each one by name.',
+  pip:'Pip is in a blanket fort on the floor, reading a comic by torchlight and doing all the voices.',
+  ilse:'Ilse is at the window with a crossword, reading the clues aloud to the wall her sister is behind.',
+  edda:'Edda is in her chair with a hot-water bottle, tapping on the wall to her sister: two knocks, then one.',
+  wren:'Wren is sitting on a mattress in an almost empty room, surrounded by boxes they haven’t opened.',
+  abe:'Abe is at a desk of radios with headphones on, tapping out a message with one finger and smiling.'},
  sec:{marta:['Marta is at her table with a first-aid kit open in front of her, counting pills out of little brown bottles into neat rows.','counting pills out of a first-aid kit'],
   theo:['Theo is on his knees at the vent grille, holding a saucer of milk up to the slats and whispering into the dark.','at your vent with a saucer of milk, whispering into it'],
   ruth:['Ruth is bent double, coughing into her sleeve. Crumpled tissues all over the floor. She looks awful, and completely ordinary.','coughing your lungs out, with tissues everywhere'],
@@ -593,7 +663,12 @@ const PEEK={
   priya:['Priya is at the table with a tall man you have never seen. He isn’t on the list. They’re sharing one plate of crackers.','sharing a plate with a man who isn’t on the list'],
   otto:['Otto is on his knees at the radiator, tapping it with a spoon. Short, long, short. He presses his ear to the pipe and waits.','tapping on your radiator pipe with a spoon'],
   jules:['Jules is at the table with a rubber stamp and a pile of official-looking letters, practising one signature over and over.','forging a clearance letter, practising the signature'],
-  noor:['There’s only an eye. Hers. She’s at her own peephole, watching the hall. Watching you.','at your own peephole, watching the hall']},
+  noor:['There’s only an eye. Hers. She’s at her own peephole, watching the hall. Watching you.','at your own peephole, watching the hall'],
+  pip:['Pip is laying two places at the table. He talks to the empty chair, then answers for it in a grown-up voice.','laying a place for someone who isn’t there'],
+  ilse:['Ilse is putting on a cardigan that isn’t hers, then practising her sister’s smile in a hand mirror.','putting on your sister’s cardigan, practising her smile'],
+  edda:['Edda is at the table cutting a pill in half with a bread knife, very carefully, one hand on her chest.','cutting a pill in half, holding your chest'],
+  wren:['Wren is at the table tracing a signature onto a letter, over and over, against the window.','tracing someone else’s signature'],
+  abe:['Abe is hunched over a scanner, writing fast. A voice crackles: "…seven. Floor seven…"','listening in on the hazmat radio, writing it down']},
  inf:[null,
   [F=>`${F} is standing in the middle of the room, doing nothing at all. Whatever ${F} was busy with lies forgotten on the table.`,'standing in the middle of your room, doing nothing'],
   [F=>`${F} is standing in the corner with their face to the wall, swaying a little, like someone asleep on a train.`,'standing in the corner with your face to the wall'],
@@ -690,16 +765,25 @@ const TOLD={
  lev:'He drove a cab for {a} years. Says his last fare asked for {b}. He tells it like a joke.',
  priya:'Her sister {a} is getting married in {b}. She’s been writing the speech for months.',
  otto:'He winds the big clock at {a} station every Sunday. Has done for {b} years.',
- jules:'They grew up over their mum’s flower shop in {a}. It was called {b}.'
+ jules:'They grew up over their mum’s flower shop in {a}. It was called {b}.',
+ pip:'His dog’s called {a}. It’s at his gran’s till {b}. He tells everyone, twice.',
+ ilse:'She’s the elder twin, by eleven minutes. Born in {b}, named after {a}.',
+ edda:'She’s the younger twin. Born in {b}. Their mother named them after {a}.',
+ wren:'',
+ abe:'He talks to {a} on his radio every night. Has done for {b} years.'
 };
 function aboutAns(p,tid){
   const T=P(tid),r=info(tid),s=p.inf,n=first(tid),dr=[0,.3,.5,.6][s];
   const ai=s&&rnd()<dr?1:0,bi=s&&rnd()<dr?1:0;
-  let story=TOLD[tid].replace('{a}',r.a[ai]).replace('{b}',r.b[bi]);
-  if(!s&&rnd()<.12)story+=` …I think. Or was it ${r.b[1]}? No. ${cap(r.b[0])}. I’m sure.`;
-  addEv({t:'told',about:tid,src:p.id,a:ai,b:bi});
+  const stranger=tid==='wren'||p.id==='wren';
+  let story=tid==='wren'?`${n}? Moved in the day before they sealed us. Nobody knows a thing about them.`:p.id==='wren'?`I only moved in the day before. I don’t really know ${n}.`:TOLD[tid].replace('{a}',r.a[ai]).replace('{b}',r.b[bi]);
+  if(!stranger&&!s&&p.id!=='pip'&&rnd()<.12)story+=` …I think. Or was it ${r.b[1]}? No. ${cap(r.b[0])}. I’m sure.`;
+  if(!stranger)addEv({t:'told',about:tid,src:p.id,a:ai,b:bi});
   let op,ob;const doubt=/I think\. Or was it/.test(story);
-  if(T.mim&&!s&&rnd()<.6){ob=`small things wrong since day three ${FLAG}`;op=pick([`${n} said good morning to me on the stairs, by my first name. ${n} has never once known my name.`,`${n} came by to borrow sugar. ${n} doesn’t take sugar. ${n} told me so last week, at length.`,`I heard ${n} laughing on the phone. It was ${n}’s laugh. Every time, exactly the same.`]);addEv({t:'heard',about:tid,src:p.id,text:'aren’t yourself: small things wrong since day three',said:true})}
+  if(TWIN[p.id]===tid&&!s){if(T.inf||T.mim){ob=`her own twin says she isn’t her sister any more ${FLAG}`;op='That isn’t my sister. Don’t ask me how I know. Eleven minutes, and I’d know.'}
+    else{ob='her twin says she’s fine, “I’d know”';op='She’s fine. Frightened. I’d know if she wasn’t. I always know.'}}
+  else if(p.id==='pip'&&!s&&(T.inf>=2||T.mim)){ob=`Pip says they don’t blink any more ${FLAG}`;op=pick([`${n} doesn’t blink any more. I counted to a hundred.`,`${n} used to say hi. Now ${n} just smiles at me. For too long.`])}
+  else if(T.mim&&!s&&tid!=='wren'&&rnd()<.6){ob=`small things wrong since day three ${FLAG}`;op=pick([`${n} said good morning to me on the stairs, by my first name. ${n} has never once known my name.`,`${n} came by to borrow sugar. ${n} doesn’t take sugar. ${n} told me so last week, at length.`,`I heard ${n} laughing on the phone. It was ${n}’s laugh. Every time, exactly the same.`]);addEv({t:'heard',about:tid,src:p.id,text:'aren’t yourself: small things wrong since day three',said:true})}
   else if(s>=1&&T.inf)op=pick([`${n} is lovely. Leave ${n} be.`,`${n}? Fine. Same as always. Calmer, if anything. It suits them.`]);
   else if(s>=2||(s===1&&rnd()<.4)){op=rnd()<.65?pick([`${n} worries me. Up all night. If I were you, I’d call ${n} in.`,`Between us? ${n} isn’t right. Hasn’t been for days.`]):`${n}’s alright, I suppose.`;
     if(/call|isn’t right/.test(op))addEv({t:'heard',about:tid,src:p.id,text:'aren’t right, and should be called in',lie:true,said:true})}
@@ -708,7 +792,7 @@ function aboutAns(p,tid){
   else if(T.sec&&!T.conf&&rnd()<.5)op=`${n}’s hiding something. But I don’t think it’s that. ${n} looks scared, not strange.`;
   else op=pick([`${n}’s alright. Frightened, like the rest of us.`,`Haven’t seen much of ${n}. That’s normal for ${n}, though.`]);
   if(!ob)ob=[[/is lovely|Same as always/,'says they’re fine, calmer than usual'],[/worries me|isn’t right/,'says they’re not right: call them in'],[/alright, I suppose/,'alright, I suppose'],[/didn’t blink/,`stared through them, didn’t blink ${FLAG}`],[/voice has gone strange/,`voice too calm, like a recording ${FLAG}`],[/Up at all hours/,'up at all hours, not moving'],[/hiding something/,'hiding something, but not sick'],[/Frightened, like/,'fine, just frightened'],[/Haven’t seen much/,'keeps to themselves, as usual']].reduce((a,[re,t])=>a||(re.test(op)?t:''),'')||cliff(op);
-  const brief=`Story: ${sbFor(tid,ai,bi)}${doubt?' (unsure of it)':''} · ${ob}`;
+  const brief=`${stranger?'Doesn’t know them':`Story: ${sbFor(tid,ai,bi)}${doubt?' (unsure of it)':''}`} · ${ob}`;
   const say=`${story} ${op}`;
   return {brief,q:`"What do you know about ${n} in ${r.room}? What’s ${n}’s story?"`,say,obs:s>=2&&rnd()<.5?'They answer quickly, as if they’d been waiting for you to ask.':'',note:`${story} ${op}`,noteTo:tid};
 }
@@ -769,7 +853,12 @@ const WALK={
  lev:{walk:'Something heavy is dragged along the hall carpet, slowly. A door clicks shut. Then it starts again.',seen:'Lev, in a cardigan, dragging a ration crate along the hall toward his door, stopping every few steps to listen.'},
  priya:{walk:'A door opens down the hall. Two sets of footsteps, whispering, go to the bathroom and back.',seen:'Priya, holding the bathroom door open for a tall man you have never seen before. He isn’t on the list.'},
  otto:{walk:'Tapping in the hall. Short, long, short, on the radiator pipe. Then silence, waiting.',seen:'Otto, kneeling at the hall radiator in his dressing gown, tapping it with a spoon, then pressing his ear to the pipe.'},
- jules:{walk:'Careful footsteps go past your door to the stairwell. The handle rattles once, twice, three times. Then they come back.',seen:'Jules, in a coat with a bag on one shoulder, trying the stairwell door, then folding a letter back into a pocket.'}
+ jules:{walk:'Careful footsteps go past your door to the stairwell. The handle rattles once, twice, three times. Then they come back.',seen:'Jules, in a coat with a bag on one shoulder, trying the stairwell door, then folding a letter back into a pocket.'},
+ pip:{walk:'Small bare feet patter up and down the hall. Someone very short tries every door handle, softly.',seen:'Pip, in pyjamas, trying each door handle in turn and whispering "Mum?" into the dark.'},
+ ilse:{walk:'A door opens, footsteps cross the hall, another door opens. Then back. Then again.',seen:'One of the Varga twins in a cardigan, going from one twin’s door to the other’s. You can’t tell which.'},
+ edda:{walk:'Slow, heavy breathing goes past your door, stops, and goes on. Someone is counting under their breath.',seen:'Edda, one hand on the wall and one on her chest, walking slowly to the stairwell window for air.'},
+ wren:{walk:'Someone stops at the residents’ board by the stairwell. A sticky label peels off, slowly.',seen:'Wren at the residents’ board with a torch, peeling the name label off their door number and staring at it.'},
+ abe:{walk:'A long wire scrapes along the floor outside, and a radio hisses somewhere in the stairwell.',seen:'Abe at the stairwell window, feeding a copper wire out into the night, headphones round his neck.'}
 };
 /* none: chance nobody comes to your door. see: chance a look out of your own peephole catches someone. */
 const NIGHT={none:.4,see:.25};
@@ -957,10 +1046,11 @@ function nightFall(id,pre){
   }else m.push('You called no one. The phone sat beside you all night.');
   const inf=present().filter(x=>x.inf||x.mim),nw=new Set();
   inf.forEach(x=>{const n=info(x.id).room;
-    wallN(n).forEach(y=>{if(!y.inf&&!y.mim&&rnd()<(.2+.1*(x.inf||2))*dk().spread*PACE.spread)nw.add(y)});
-    const a=across(n);if(a&&!a.inf&&!a.mim&&rnd()<.12*dk().spread*PACE.spread)nw.add(a);
+    wallN(n).forEach(y=>{if(!y.inf&&!y.mim&&twinOK(y)&&rnd()<(.2+.1*(x.inf||2))*dk().spread*PACE.spread)nw.add(y)});
+    const a=across(n);if(a&&!a.inf&&!a.mim&&twinOK(a)&&rnd()<.12*dk().spread*PACE.spread)nw.add(a);
   });
   inf.forEach(x=>{if(!x.mim&&rnd()<dk().grow*PACE.grow)x.inf=Math.min(3,x.inf+1)});
+  if([...nw].some(y=>y.id==='ilse')&&[...nw].some(y=>y.id==='edda'))nw.forEach(y=>{if(y.id==='edda')nw.delete(y)});
   nw.forEach(y=>y.inf=1);
   const live=present().filter(x=>x.inf),s3=live.filter(x=>x.inf===3),s2=live.filter(x=>x.inf>=2);
   if(s3.length)m.push(`Something dark has seeped out from under door ${info(pick(s3).id).room}. It hasn’t dried.`);
@@ -971,9 +1061,9 @@ function nightFall(id,pre){
   if(st.me>0){st.me+=PACE.meGrow;const s=meS();
     if(st.me>=100)return finish('exposed',m,'slow');
     if(s)m.push(['','You wake up scratching your wrist. You don’t remember starting.','You slept wonderfully. Deep and warm. That should worry you more than it does.','You woke up standing at your door with your hand on the chain. You don’t know how long you were there.'][s]);}
-  if(PACE.waves.includes(st.day+1)&&rnd()<dk().wave){const c=present().filter(x=>!x.inf&&!x.mim);if(c.length){pick(c).inf=1;
+  if(PACE.waves.includes(st.day+1)&&rnd()<dk().wave){const c=present().filter(x=>!x.inf&&!x.mim&&twinOK(x));if(c.length){pick(c).inf=1;
     m.push(pick(['The stairwell door was standing open this morning. Nobody admits to opening it.','There’s a long smear on the stairwell handrail, as if someone came up the stairs in the dark, holding on.','Somebody new was in the hall last night. You heard footsteps you didn’t know.']))}}
-  if(!st.mimic&&st.day+1===MIMIC_DAY){const c=present().filter(x=>!x.inf);if(c.length){const w=pick(c);w.mim=MIMIC_DAY;st.mimic=w.id;
+  if(!st.mimic&&st.day+1===MIMIC_DAY){const c=present().filter(x=>!x.inf&&twinOK(x));if(c.length){const w=pick(c);w.mim=MIMIC_DAY;st.mimic=w.id;
     m.push('A note is taped to your door, in pencil, pressed so hard it tore: “Something came up the stairwell last night. It is wearing one of us. It got the face right. Check the photos.”')}}
   if(st.food>0){st.food--;st.hungry=0}else{st.hungry=st.day+1;m.push('There’s nothing left to eat. Your hands shake on the chain. You lose the first hour of the day just getting up.')}
   if(rnd()<SUP.findFood){st.food++;m.push('A ration pack was left outside your door in the night. No note.')}
@@ -1002,10 +1092,10 @@ const ANN={
  11:['Hello? Is this on?','Seventh floor, the office is closing. We’ve been told to go home. I don’t know who’ll be reading this tomorrow.','Lock your doors. After this, don’t trust the intercom. It won’t be us.','Make your last call count.'],
  12:['…','(Someone breathes close to the microphone. Then a voice, very calm.) Good morning, seventh floor.','The order lifts tomorrow. Everyone is invited downstairs.','Everything is wonderful. Please open your doors.','We are so looking forward to meeting you.']
 };
-const PAPER={lev:['the back of an old street map','MAP'],priya:['a sheet of green ledger paper','LEDGER'],otto:['a watch-repair ticket','No. 0447'],jules:['a florist’s gift card with a lily printed on it',''],marta:['a page torn from a prescription pad','Rx'],theo:['a curl of till receipt, dusty with flour','CALLOWAY BAKERY'],ruth:['a strip of music manuscript paper',''],danny:['a page ripped out of a spiral notebook',''],gus:['a square of blue graph paper, in pencil',''],noor:['a corner of sketch paper with a tiny eye doodled on it','']};
+const PAPER={lev:['the back of an old street map','MAP'],priya:['a sheet of green ledger paper','LEDGER'],otto:['a watch-repair ticket','No. 0447'],jules:['a florist’s gift card with a lily printed on it',''],marta:['a page torn from a prescription pad','Rx'],theo:['a curl of till receipt, dusty with flour','CALLOWAY BAKERY'],ruth:['a strip of music manuscript paper',''],danny:['a page ripped out of a spiral notebook',''],gus:['a square of blue graph paper, in pencil',''],noor:['a corner of sketch paper with a tiny eye doodled on it',''],pip:['a page torn out of a colouring book',''],ilse:['lavender notepaper with a pressed violet',''],edda:['the back of a pharmacy leaflet','PHARMACY'],wren:['a torn corner of a moving box','THIS WAY UP'],abe:['a radio log sheet ruled into columns','LOG']};
 /* Everyone has their own handwriting. The sick, and liars covering themselves, often borrow someone else's paper. */
-const HAND={marta:'small, neat joined-up writing',theo:'big blocky capitals, pressed hard into the paper',ruth:'tall, looping script',danny:'fast capitals, all leaning forward',gus:'square capitals, like labels on a blueprint',noor:'tiny, careful print',lev:'an old-fashioned, shaky hand',priya:'very even, tidy print',otto:'minute, spidery letters',jules:'round, bubbly letters'};
-const HANDF={marta:['italic','Georgia, serif',0],theo:['bold','Impact,"Arial Black",sans-serif',1],ruth:['italic','"Segoe Script","Brush Script MT",cursive',0],danny:['bold','"Archivo Narrow",sans-serif',1],gus:['','"Special Elite",monospace',1],noor:['italic','"Archivo Narrow",sans-serif',0],lev:['','"Special Elite",monospace',0],priya:['','"Archivo Narrow",sans-serif',0],otto:['italic','"Courier New",monospace',0],jules:['','"Comic Sans MS","Chalkboard SE",cursive',0]};
+const HAND={marta:'small, neat joined-up writing',theo:'big blocky capitals, pressed hard into the paper',ruth:'tall, looping script',danny:'fast capitals, all leaning forward',gus:'square capitals, like labels on a blueprint',noor:'tiny, careful print',lev:'an old-fashioned, shaky hand',priya:'very even, tidy print',otto:'minute, spidery letters',jules:'round, bubbly letters',pip:'wobbly crayon capitals, some of them backwards',ilse:'upright old-fashioned copperplate',edda:'old-fashioned copperplate, leaning left',wren:'a careful, changeable hand, as if still deciding',abe:'neat block capitals, like a telegram'};
+const HANDF={marta:['italic','Georgia, serif',0],theo:['bold','Impact,"Arial Black",sans-serif',1],ruth:['italic','"Segoe Script","Brush Script MT",cursive',0],danny:['bold','"Archivo Narrow",sans-serif',1],gus:['','"Special Elite",monospace',1],noor:['italic','"Archivo Narrow",sans-serif',0],lev:['','"Special Elite",monospace',0],priya:['','"Archivo Narrow",sans-serif',0],otto:['italic','"Courier New",monospace',0],jules:['','"Comic Sans MS","Chalkboard SE",cursive',0],pip:['bold','"Comic Sans MS","Chalkboard SE",cursive',1],ilse:['italic','Georgia, serif',0],edda:['italic','"Times New Roman",serif',0],wren:['','"Archivo Narrow",sans-serif',0],abe:['','"Courier New",monospace',1]};
 const SLIP={borrow:.7,spite:.5,day:.45};
 const SPITE=['was out in the hall after curfew. I saw them through the gap. Call them in.','coughs all night through the wall. It’s them. Please.','was at the ration crates at dawn, touching everything. Call them in.'];
 const TELL=['hasn’t blinked in two days. I counted.','smiles at the wall when they think nobody’s looking.','shook my hand yesterday. It was cold as a fish.','stopped coughing, and started humming.','asked me what day it was. Twice.'];
@@ -1061,7 +1151,7 @@ function drawMorning(t){
   shape([[282,470],[518,470]],{closed:false,lw:4,stroke:'rgba(255,214,130,.8)',seed:830,amp:.4});
   cx.globalCompositeOperation='lighter';glow(400,478,170,'rgba(255,200,120,A)',.25);cx.globalCompositeOperation='source-over';
   // the slip, half under the door
-  if(M.slip){const pc={marta:'#eef0f4',theo:'#f4efe2',ruth:'#efe9d8',danny:'#f2f2ea',gus:'#dfe6ee',noor:'#ece4cc',lev:'#e8dca8',priya:'#e4efe2',otto:'#e0cfa4',jules:'#f8f6f0'}[M.slip.by];
+  if(M.slip){const pc={marta:'#eef0f4',theo:'#f4efe2',ruth:'#efe9d8',danny:'#f2f2ea',gus:'#dfe6ee',noor:'#ece4cc',lev:'#e8dca8',priya:'#e4efe2',otto:'#e0cfa4',jules:'#f8f6f0',pip:'#fbf8ee',ilse:'#ece6f4',edda:'#f0f0f6',wren:'#d8c4a0',abe:'#eef2e6'}[M.slip.by];
     shape([[360,462],[440,458],[446,492],[352,496]],{fill:pc,lw:2.5,seed:840});cx.globalAlpha=.5;shape([[368,476],[430,473]],{closed:false,lw:1.5,stroke:'#3a3a5a',seed:841});cx.globalAlpha=1;
     if(!reduced&&Math.sin(t*2)>.3){cx.globalCompositeOperation='lighter';glow(400,478,40,'rgba(255,240,200,A)',.15);cx.globalCompositeOperation='source-over'}}
   // the intercom on the wall
@@ -1082,7 +1172,7 @@ function drawSlip0(s,t){
   const by=s.by;cx.save();cx.translate(400,250);cx.rotate(-.03);cx.scale(.66,.66);
   if(by==='theo'){shape([[-110,-200],[110,-200],[110,200],[-110,200]],{fill:'#f4efe2',lw:3,seed:870});txt('CALLOWAY BAKERY',0,-176,15,'#555');txt('- - - - - - - - - - - -',0,-156,12,'#777');
     cx.fillStyle='rgba(255,255,255,.5)';cx.beginPath();cx.ellipse(60,150,40,20,.3,0,6.29);cx.fill();wrapTxt(s.text,-90,-130,180,24,'17px "Special Elite", monospace','#2a2a2a')}
-  else{const W=270,H=170,pc={marta:'#eef0f4',ruth:'#efe9d8',danny:'#f2f2ea',gus:'#dfe6ee',noor:'#ece4cc',lev:'#e8dca8',priya:'#e4efe2',otto:'#e0cfa4',jules:'#f8f6f0'}[by];
+  else{const W=270,H=170,pc={marta:'#eef0f4',ruth:'#efe9d8',danny:'#f2f2ea',gus:'#dfe6ee',noor:'#ece4cc',lev:'#e8dca8',priya:'#e4efe2',otto:'#e0cfa4',jules:'#f8f6f0',pip:'#fbf8ee',ilse:'#ece6f4',edda:'#f0f0f6',wren:'#d8c4a0',abe:'#eef2e6'}[by];
     shape([[-W,-H],[W,-H],[W,H],[-W,H]],{fill:pc,lw:3,seed:871,amp:by==='danny'?3:1});
     if(by==='marta'){txt('Rx',-W+36,-H+34,30,'#2a3a6a');shape([[-W+20,-H+62],[W-20,-H+62]],{closed:false,lw:1.5,stroke:'#2a3a6a',seed:872});wrapTxt(s.text,-W+40,-H+82,2*W-80,34,'italic 26px "Segoe Script","Brush Script MT",cursive','#1e2a6a')}
     if(by==='ruth'){cx.globalAlpha=.55;for(let g=0;g<3;g++)for(let k=0;k<5;k++)shape([[-W+16,-H+30+g*104+k*9],[W-16,-H+30+g*104+k*9]],{closed:false,lw:1,seed:873+g*5+k});cx.globalAlpha=1;wrapTxt(s.text,-W+30,-H+40,2*W-60,52,'italic 26px "Segoe Script","Brush Script MT",cursive','#2a1a1a')}
@@ -1142,7 +1232,12 @@ const HOME={marta:'took the first ferry of the morning and rode it there and bac
  lev:'drove his old cab out to the coast with the windows down and didn’t pick up a single fare',
  priya:'gave her speech a month late, to a full room. It was better for the wait',
  otto:'fixed the clock at the end of the hall. It has kept perfect time ever since',
- jules:'walked out with every plant from the windowsill in one cardboard box. They all made it'};
+ jules:'walked out with every plant from the windowsill in one cardboard box. They all made it',
+ pip:'was met at the checkpoint by his gran, and by the dog, who knocked him flat',
+ ilse:'went to the seaside with her sister and bought two of everything, like always',
+ edda:'went to the seaside with her sister and bought two of everything, like always',
+ wren:'signed a new lease the same week, under their own name this time',
+ abe:'got on a plane to meet the voice on the radio at last. They talked for nine hours'};
 function fate(x){
   const F=first(x.id),won=st.end.why==='final',sec=x.sec?(x.conf?` What ${F} told you through the chain stayed between the two of you.`:` Nobody ever found out that ${F} ${SEC[x.id].what}.`):'';
   if(x.out){if(x.mim)return `What the van took on day ${x.outDay} was not ${F}. The real ${F} has never been found.`;
@@ -1421,7 +1516,12 @@ const BODY=(()=>{const raw={
   lev:{legs:330,torso:140,neck:32,sw:26,hip:20,arm:200,coat:'#4a4036',buttons:4,cap:1,wrinkle:1,bags:1,fl:1.15,chin:1.25,fw:.9,lean:10,tilt:.12,frown:2},
   priya:{legs:220,torso:145,neck:44,sw:25,hip:24,arm:190,coat:'#232a30',collar:'#e8e2d4',fw:1.35,fl:.85,es:1.35,mw:1.3},
   otto:{legs:150,torso:110,neck:70,sw:24,hip:22,arm:175,coat:'#3a3428',buttons:3,loupe:1,lean:16,tilt:.22,wrinkle:1,fing:14},
-  jules:{legs:280,torso:140,neck:46,sw:20,hip:18,arm:215,apron:'#8a6a3a',knee:-14,fl:1.08,tilt:-.14}};
+  jules:{legs:280,torso:140,neck:46,sw:20,hip:18,arm:215,apron:'#8a6a3a',knee:-14,fl:1.08,tilt:-.14},
+  pip:{legs:130,torso:92,neck:18,sw:20,hip:16,arm:128,hs:1.35,es:1.2,fl:.95},
+  ilse:{legs:200,torso:135,neck:62,sw:22,hip:26,arm:178,coat:'#7a6a8a',buttons:4,wrinkle:1,tilt:-.14,lean:-6},
+  edda:{legs:200,torso:135,neck:62,sw:22,hip:26,arm:178,coat:'#5a6a7a',buttons:4,wrinkle:1,tilt:.14,lean:6},
+  wren:{legs:255,torso:165,neck:38,sw:24,hip:20,arm:205,coat:'#5a5a4a',fl:1.12,fw:.9,lean:-8},
+  abe:{legs:195,torso:150,neck:20,sw:36,hip:30,arm:192,belly:10,coat:'#3a4a3a',cap:1,wrinkle:1,bags:1,hs:.9,frown:1}};
   for(const id in raw){const q=raw[id];for(const k in BODY_NORM)if(q[k]!==undefined)q[k]+=(BODY_NORM[k]-q[k])*BODY_PULL;q.tilt=(q.tilt||0)*BODY_TILT}
   return raw})();
 const bodyOf=id=>BODY[id]||{};
@@ -1761,7 +1861,7 @@ function puppet(p,t,dt){
   if(s===3&&t>A.tn){A.tw=t;A.tn=t+1.4+rnd()*3;A.td=rnd()<.5?-1:1}
   /* --- draw --- */
   const q=bodyFor(p),hsz=Math.pow(q.hs||1,.6),fw=v.hw*(q.fw||1),fl=v.hh*.95*(q.fl||1),nk=Math.max(0,(q.neck||26)-26)*.9;
-  const br=reduced?0:Math.sin(t*1.8),hx=405+(q.lean||0)*1.2,hy=214-nk*.55+br*2.2,ty=214+v.hh+16+br*1.5+nk*.45,sw=v.hw*1.95*((q.sw||26)/26)/hsz;
+  const br=reduced?0:Math.sin(t*1.8),kid=p.id==='pip'?78:0,hx=405+(q.lean||0)*1.2,hy=214+kid-nk*.55+br*2.2,ty=214+kid+v.hh+16+br*1.5+nk*.45,sw=v.hw*1.95*((q.sw||26)/26)/hsz;
   const tilt=(reduced?0:Math.sin(t*.55)*.035)+(q.tilt||0)*.6+(s===3&&t-A.tw<.14?A.td*.17:0);
   const headT=()=>{cx.translate(hx,hy+fl*.8*hsz);cx.rotate(tilt);cx.translate(0,-fl*.8*hsz);cx.scale(hsz,hsz)};
   cx.save();headT();hairBack7(v,fw,fl);cx.restore();
@@ -1984,6 +2084,23 @@ function drawObj(p,t){
       else for(let k=0;k<4;k++)shape(ell(310+k*60,240+N(k)*40,40,22,14),{fill:'rgba(90,60,30,.7)',stroke:null,smooth:true,amp:6,seed:1650+k});
       txt(`${TB} \u2014 ${TA}`,400,370,15,'#4a3a2a')}
   }
+  if(id==='pip'){shape([[230,60],[570,60],[570,420],[230,420]],{fill:'#fbf8ee',lw:3,seed:1660});
+    if(v==='s3')for(let k=0;k<40;k++)shape([[240+N(k*2.1)*320+60,80+N(k*1.3)*160+160],[240+N(k*3.7)*320+60,80+N(k*4.1)*160+160]],{closed:false,lw:9,stroke:'#b0202a',seed:1661+k});
+    else{shape(ell(400,250,90,46,18),{fill:'#a0703a',lw:4,smooth:true,amp:4,seed:1662});shape(ell(320,205,40,36,14),{fill:'#a0703a',lw:4,smooth:true,amp:4,seed:1663});
+      shape([[298,180],[284,232],[306,222]],{fill:'#6a4420',lw:3,seed:1664});[[340,290],[370,296],[430,296],[460,290]].forEach(([x,y],i)=>shape([[x,y],[x-4,y+54]],{closed:false,lw:9,stroke:'#a0703a',seed:1665+i}));
+      shape([[488,240],[530,200]],{closed:false,lw:8,stroke:'#a0703a',seed:1669});cx.fillStyle='#1a140c';cx.beginPath();cx.arc(312,198,5,0,6.29);cx.fill();
+      txt(TA.toUpperCase(),400,100,30,'#2a5ab0');txt('HOME '+TB.toUpperCase(),400,390,22,'#2a8a3a')}}
+  if(id==='ilse'||id==='edda'){shape([[250,70],[550,70],[550,410],[250,410]],{fill:'#e8e0cc',lw:4,seed:1670});shape([[276,96],[524,96],[524,330],[276,330]],{fill:'#bcb39a',lw:2.5,seed:1671});
+    shape([[300,240],[500,240],[470,300],[330,300]],{fill:'#4a4a52',lw:3,seed:1672});shape([[300,240],[320,180],[480,180],[500,240]],{fill:'#5a5a62',lw:3,seed:1673});
+    [[360,212],[440,212]].forEach(([x,y],i)=>{if(v!=='s3'||i===0)shape(ell(x,y,26,24,12),{fill:'#e8d2c0',lw:2.5,smooth:true,seed:1674+i})});
+    txt(`I. & E., ${TB}`,400,370,18,'#4a3a2a')}
+  if(id==='wren'){shape([[240,50],[560,50],[560,440],[240,440]],{fill:'#efeadc',lw:3,seed:1680});txt('TENANCY AGREEMENT',400,90,20,'#2a2a2a');
+    if(v!=='s3'){txt('WREN CALDER',400,150,26,'#1a1a3a');txt('Previous address: '+TA,400,200,15,'#2a2a2a');for(let k=0;k<6;k++)shape([[270,240+k*28],[530,240+k*28]],{closed:false,lw:1.5,stroke:'rgba(40,40,40,.4)',seed:1681+k});
+      shape([[300,410],[340,392],[372,414],[410,388],[450,410]],{closed:false,lw:2.5,stroke:'#1a2a6a',smooth:true,seed:1690})}
+    else for(let k=0;k<9;k++)shape([[270,130+k*32],[530,130+k*32]],{closed:false,lw:1.5,stroke:'rgba(40,40,40,.35)',seed:1691+k})}
+  if(id==='abe'){shape([[160,80],[640,80],[640,400],[160,400]],{fill:'#3a2a1a',lw:4,seed:1700});shape([[176,92],[396,96],[396,392],[176,388]],{fill:'#ece4cc',lw:2.5,seed:1701});shape([[404,96],[624,92],[624,388],[404,392]],{fill:'#ece4cc',lw:2.5,seed:1702});
+    if(v==='s3'){for(let k=0;k<12;k++){txt('SEVEN SEVEN SEVEN',290,112+k*24,Math.max(6,16-k),'#2a2a2a');txt('SEVEN SEVEN SEVEN',514,112+k*24,Math.max(6,16-k),'#2a2a2a')}}
+    else{txt(TA,290,120,12,'#5a3a1a');for(let k=0;k<10;k++){txt(`${2+k}/${(k%9)+1}  LF${40+k}  5/9`,290,150+k*22,12,'#2a2a2a');txt(`${12+k}/${(k%9)+1}  LF${50+k}  5/9`,514,150+k*22,12,'#2a2a2a')}txt(cap(TB)+' years',514,120,12,'#5a3a1a')}}
   closeFx(t,bx,by);drawMyHand(t,bx,by);
 }
 /* ---------- night views ---------- */
@@ -2073,7 +2190,7 @@ function drawPeek(t,dt){
   if(!A.l)resetA();const P0=G.peep,p=P(P0.id),id=P0.id,sc=P0.sc,X=400,Y=235,R=205,el=t-P0.t,turned=P0.seen&&el>1.6,sd=1300;
   fit(true);cx.fillStyle='#000';cx.fillRect(-800,-800,2400,2100);
   cx.save();cx.beginPath();cx.arc(X,Y,R,0,6.29);cx.clip();
-  const wall={marta:'#8a7a5c',theo:'#6f7f6a',ruth:'#7a6a7e',danny:'#5f6f86',gus:'#77705a',noor:'#8c8474',lev:'#7a6e60',priya:'#6a7a78',otto:'#5e6070',jules:'#6e7a5a'}[id];
+  const wall={marta:'#8a7a5c',theo:'#6f7f6a',ruth:'#7a6a7e',danny:'#5f6f86',gus:'#77705a',noor:'#8c8474',lev:'#7a6e60',priya:'#6a7a78',otto:'#5e6070',jules:'#6e7a5a',pip:'#7a8aa0',ilse:'#8a7a8e',edda:'#7a8a8e',wren:'#8a8676',abe:'#6a7466'}[id];
   if(sc==='door'){cx.fillStyle='#120d08';cx.fillRect(0,0,800,500);cx.save();cx.translate(X,Y+20);cx.scale(1.75,1.75);cx.translate(-405,-230);puppet(p,t,dt);cx.restore()}
   else if(id==='noor'&&sc==='sec'){cx.fillStyle='#0d0a07';cx.fillRect(0,0,800,500);const bl=t%4.1<.14?.08:1,gx=clamp((A.mouse?A.mouse.x:400)-400,-40,40)*.4;
     shape(ell(X,Y,170,95*bl,28),{fill:'#e6dcc4',lw:4,smooth:true,seed:sd});if(bl>.5){shape(ell(X+gx,Y,62,62,24),{fill:'#4a3020',lw:3,smooth:true,seed:sd+1});cx.fillStyle=INK;cx.beginPath();cx.arc(X+gx,Y,26,0,6.29);cx.fill();cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(X+gx+14,Y-16,7,0,6.29);cx.fill()}
@@ -2135,6 +2252,13 @@ function drawPeek(t,dt){
       for(let k=0;k<4;k++){shape([[426+k*24,226],[442+k*24,226],[440,226+0],[428+k*24,226]],{fill:'#8a5a3a',lw:1.5,seed:1990+k});shape([[428+k*24,226],[440+k*24,226],[438+k*24,240],[430+k*24,240]],{fill:'#a8603a',lw:1.5,seed:1994+k});shape(ell(434+k*24,220,8,8,10),{fill:'#5a8a3a',lw:1.5,smooth:true,seed:1998+k})}
       if(sc==='sec'){person(p,400,330,1.15,F);table(400,380,110);for(let k=0;k<4;k++)shape([[330+k*22,318-k*2],[362+k*22,316-k*2],[364+k*22,334-k*2],[332+k*22,336-k*2]],{fill:'#f2eee0',lw:1.6,seed:2010+k});cx.fillStyle='rgba(96,40,130,.8)';cx.beginPath();cx.arc(452,326,8,0,6.29);cx.fill()}
       else if(!still){person(p,420,380,1.2,{pose:'stand',arms:'reach',back:!turned,stare:turned});if(!reduced){cx.fillStyle='rgba(160,200,230,.7)';for(let k=0;k<4;k++)cx.fillRect(500+k*3,238+((t*80+k*20)%30),2,4)}}}
+    if(['pip','ilse','edda','wren','abe'].includes(id)){
+      if(sc==='sec'){person(p,400,330,id==='pip'?.9:1.15,F);table(400,380,110);shape([[350,318],[450,318],[452,334],[348,334]],{fill:{pip:'#e8e0c8',ilse:'#8a6a9a',edda:'#e8e2d4',wren:'#f2eee0',abe:'#3a3a3a'}[id],lw:2,seed:sd+70})}
+      else if(!still){if(id==='wren')for(let k=0;k<4;k++)shape([[150+k*60,360-k*6],[200+k*60,360-k*6],[200+k*60,410],[150+k*60,410]],{fill:'#a8865a',lw:2.5,seed:sd+71+k});
+        if(id==='abe'){shape([[470,300],[560,300],[560,350],[470,350]],{fill:'#2a2a2a',lw:2.5,seed:sd+76});cx.fillStyle='#8adf6a';cx.fillRect(480,312,16,6)}
+        if(id==='pip'){shape([[300,410],[400,250],[500,410]],{fill:'#8a5a6a',lw:3,seed:sd+77});shape([[370,410],[400,330],[430,410]],{fill:'#2a1a1a',lw:2,seed:sd+78})}
+        else if(id!=='abe'){shape([[352,250],[448,250],[452,370],[348,370]],{fill:'#5a4a3a',lw:3,seed:sd+79});shape([[340,340],[460,340],[460,372],[340,372]],{fill:'#6a5644',lw:3,seed:sd+80})}
+        if(id!=='pip')person(p,id==='abe'?420:400,350,1.1,F)}}
     // the infected, out of place in their own rooms
     if(sc==='pause')person(p,400,400,1.3,{pose:'stand',arms:'down'});
     if(sc==='wall')person(p,262,312,.95,{pose:'stand',arms:'down',back:true,sway:reduced?0:Math.sin(t*.9)*.05});
