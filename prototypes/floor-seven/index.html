@@ -259,7 +259,7 @@ const PH=()=>1+(Math.min(st.day,DAYS)-1)*4/(DAYS-1);
 const PACE={spread:.38,grow:.42,meGrow:3,waves:[4,8]};  // waves: mornings a new case can start on a clean floor (chance: DIFF.wave)
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ME={id:'me',room:707,name:'You',job:'Floor warden',v:{skin:'#c99a78',shirt:'#3c4048'}};
+const ME={id:'me',room:707,name:'You',job:'Floor warden',v:{skin:'#c99a78',shirt:'#3c4048',hair:'#3a2c22',hs:'short',hw:60,hh:72,jaw:.84,eye:1,lid:.26,mouth:23,iris:'#4a3626'}};
 /* Each game casts six of the pool into rooms 701-706 and picks which story details are true.
    info() hands back the resident with this game's room and story values in [true, drifted] order. */
 const _ic=new Map();let _is=null;
@@ -585,7 +585,7 @@ function scareWatch(e){
   const r=$('panel').getBoundingClientRect();if(!r.height)return;
   if(e.clientY>=r.top-4){G.low=now();return}
   if(!G.low||e.clientY>r.top-SCARE.lift)return;G.low=0;
-  if(!cut()||st.batt<=0||st.here||st.modal||st.busy||st.night||st.morn||G.tv||G.self||G.peep||G.jump||!$('book').hidden)return;
+  if(!cut()||st.batt<=0||st.here||st.modal||st.busy||st.night||st.morn||G.tv||G.self||G.home||G.peep||G.jump||!$('book').hidden)return;
   if(st.scared===st.day||rnd()>=SCARE.chance)return;
   const [x,y]=toLocal(e);jumpScare(x,y);
 }
@@ -883,7 +883,7 @@ function startNight(rep){
   const ts=TIMES.slice().sort(()=>rnd()-.5).slice(0,ev.length).sort((a,b)=>TIMES.indexOf(a)-TIMES.indexOf(b));
   ev.forEach((e,i)=>e.time=ts[i]);
   if(rep){const at=ev.findIndex(e=>TIMES.indexOf(e.time)>2);ev.splice(at<0?ev.length:at,0,{k:'van',who:rep,time:'2:00 am'})}
-  st.night={rep,ev,i:0,ph:'wait',out:'',morn:[],t0:now()};nightSfx(ev[0]);G.self=0;G.tv=null;resetA();render();
+  st.night={rep,ev,i:0,ph:'wait',out:'',morn:[],t0:now()};nightSfx(ev[0]);G.self=0;G.home=null;G.tv=null;resetA();render();
 }
 /** Once a night: your eye to your own peephole. Sometimes someone is out there: a secret-keeper sneaking about, or one of the sick, standing. */
 function lookOut(){
@@ -1093,7 +1093,7 @@ function nightFall(id,pre){
     m.push(`A supply crate was left at the stairwell door in the night, stamped FLOOR 7. <b>${CRATE.n} rations. There are seven of you.</b>`)}
   if(st.death&&!st.death.v&&st.day+1>=st.death.d)deathFall(m);
   if(st.meet&&st.meet.d===st.day+1)m.push('A notice is taped to the stairwell door: <b>FLOOR MEETING, in the hall, this afternoon.</b> Bring a chair. Attendance is requested by the Residents’ Office.');
-  st.day++;st.hour=st.hungry===st.day?1:0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
+  st.day++;st.hour=st.hungry===st.day?1:0;st.asked={};st.here=null;st.flash='';G.self=0;G.home=null;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
   const ni=present().filter(x=>x.inf||x.mim).length,nh=present().length-ni;
   if(ni&&ni>=nh)return finish('overrun',m);
   if(st.day>DAYS)return finish('final',m);
@@ -2179,6 +2179,61 @@ function drawMyHand(t,bx,by){
   cx.restore();
 }
 function drawSelf(t){fit(true);drawHands({id:'me',inf:meS()},t)}
+/* ---------- your own room, 707: the mirror, your day-one photo, your journal ---------- */
+/* lag: seconds your reflection is behind you, by how sick you are (99: it never does it). hold: seconds it keeps looking at you after you look away. */
+const HOME7={lag:[0,.35,.75,99],hold:[0,.5,1.4,99],extra:[0,0,.18,0]};
+const HOMESAY={blink:['You blink, and watch it blink back.','You blink, and watch it blink back.','It blinks back. It did blink back, didn’t it?','You blink. When you open your eyes it is already looking at you. It never closed them.'],
+ away:['You look away, at the door. Out of the corner of your eye, so does it.','You look away. Out of the corner of your eye, it’s still turning.','You look away. It doesn’t, not at first. You’re sure it doesn’t.','You look away. It keeps looking at you. It is smiling a little.']};
+function goHome(){if(st.here||st.modal||st.busy||st.night)return;G.home={t:now(),b:-9,a:-9,say:''};G.door=G.peep=null;sfx.steps(2,0,.3);render()}
+function homeAct(k){if(!G.home)return;const t=now(),s=meS();if(k==='blink')G.home.b=t;else G.home.a=t;G.home.say=HOMESAY[k][s];render()}
+/** Your reflection: your face as it is today, behind you by as much as you have let in. */
+function drawHome(t){fit(true);const H=G.home,s=meS(),L=flick(t);
+  cx.fillStyle='#3b3a33';cx.fillRect(-800,-800,2400,2100);
+  shape([[-400,380],[1200,380],[1200,900],[-400,900]],{fill:'#2c2620',sub:60,seed:700});
+  shape([[560,300],[790,300],[790,380],[560,380]],{fill:'#4a3a28',lw:4,seed:701});                        // desk
+  shape([[600,262],[700,256],[706,300],[598,302]],{fill:'#6a2f2a',lw:3.5,seed:702});                     // journal
+  shape([[650,258],[652,300]],{closed:false,lw:2,stroke:'#2a1410',seed:703});
+  // the photo from the residents' board, pinned to the wall: you, on day one
+  cx.save();cx.translate(150,190);cx.rotate(-.06);shape([[-58,-74],[58,-74],[58,74],[-58,74]],{fill:'#e8dfc8',lw:3,seed:704});
+  shape([[-48,-64],[48,-64],[48,46],[-48,46]],{fill:'#7a7464',stroke:null,seed:705});
+  const v=info('me').v;cx.save();cx.translate(0,-6);cx.scale(.55,.55);hairBack7(v,v.hw,v.hh*.95);face7(v,{},v.hw,v.hh*.95,{s:0,D:0,look:[0,0],pr:3.6,bk:0});cx.restore();
+  cx.fillStyle='#3a3226';cx.font='13px "Special Elite",monospace';cx.textAlign='center';cx.fillText('707 · DAY 1',0,64);cx.restore();
+  cx.fillStyle='#b03030';cx.beginPath();cx.arc(150,120,5,0,6.29);cx.fill();
+  // the mirror
+  const mx=405,my=235,mw=140,mh=160;
+  shape([[mx-mw-16,my-mh-16],[mx+mw+16,my-mh-16],[mx+mw+16,my+mh+16],[mx-mw-16,my+mh+16]],{fill:'#5c4a30',lw:5,seed:706});
+  const glass=[[mx-mw,my-mh],[mx+mw,my-mh],[mx+mw,my+mh],[mx-mw,my+mh]];
+  shape(glass,{fill:'#262a28',stroke:null,seed:707});
+  cx.save();clipTo(glass,{seed:707});
+  const sk=skinOf({id:'me',inf:s}),vv={...v,skin:sk};
+  shape([[mx-130,my+mh+10],[mx-120,my+120],[mx-40,my+90],[mx+40,my+90],[mx+120,my+120],[mx+130,my+mh+10]],{fill:v.shirt,lw:4,smooth:true,seed:708});
+  // blink: yours now, its own late by HOME7.lag; at stage 2 it sometimes blinks when you didn't
+  const bt=H.b+HOME7.lag[s],bk=Math.max(0,1-Math.abs(t-bt-.07)/.09);
+  if(s===2&&t>(H.x||0)){H.x=t+3+rnd()*4;if(rnd()<.5)H.eb=t}
+  const ebk=s===2&&H.eb?Math.max(0,1-Math.abs(t-H.eb-.07)/.09):0;
+  // look away: it turns after you, HOME7.hold late; at stage 3 it never turns
+  const since=t-H.a,away=since>HOME7.hold[s]&&since<HOME7.hold[s]+1.8&&s<3?-.9:0;
+  H.lx=(H.lx||0)+(away-(H.lx||0))*.12;
+  const fw=v.hw,fl=v.hh*.95;cx.save();cx.translate(mx,my-10+Math.sin(t*1.8)*2);
+  if(s===3)cx.rotate(Math.sin(t*.4)*.05);
+  hairBack7(vv,fw,fl);face7(vv,{},fw,fl,{s,D:dread(),look:[H.lx,0],look2:[H.lx*.6,0],pr:3.6,bk:Math.max(bk,ebk),grin:s===3&&since<3});cx.restore();
+  cx.globalAlpha=.12;shape([[mx-mw,my-mh],[mx-mw+90,my-mh],[mx-mw+10,my+mh],[mx-mw,my+mh]],{fill:'#fff',stroke:null,seed:709});cx.globalAlpha=1;
+  cx.restore();shape(glass,{lw:4,seed:707});
+  cx.fillStyle=`rgba(0,0,0,${.28-L*.2})`;cx.fillRect(-800,-800,2400,2100);
+}
+/** The journal: what you did each day, in your own hand. Only what you saw happen. */
+function journalHTML(){const rows=[],D=st.death&&st.death.v;
+  for(let d=1;d<=st.day;d++){const l=[];
+    if(D&&D.d===d)l.push(`${esc(info(D.id).name)} was found dead in ${info(D.id).room}.${D.seen?' I went in and looked.':''}`);
+    if(st.meet&&st.meet.d===d&&st.meet.seat)l.push(st.meet.topic?`Floor meeting. I asked them: “${esc(TOPIC[st.meet.topic].l)}”.`:'Floor meeting. I said nothing.');
+    const c=st.crate&&st.crate.d===d?st.crate:null;if(c)l.push('A supply crate came up.');
+    if(d<st.day){const id=(st.calls||[])[d-1];
+      if(id===undefined)l.push('…');
+      else if(!id)l.push('I called no one.');
+      else{const p=P(id);l.push(`I called in ${esc(info(id).name)}, ${info(id).room}. ${p.mim?'Positive. It wasn’t them.':p.pos?'Positive.':p.caught?`Clean, but they were held for ${esc(first(D.id))}.`:'Clean. I was wrong.'}`)}}
+    else l.push(`Today. ${HOURS-st.hour} hour${HOURS-st.hour===1?'':'s'} left before curfew.`);
+    rows.push(`<li><b>Day ${d}</b><span>${l.join(' ')}</span></li>`)}
+  return `<h2>Your journal</h2><p>Your own handwriting. It gets worse further down the page.</p><ul class="crate">${rows.reverse().join('')}</ul><p class="hint">${st.wrong?`Wrong calls so far: ${st.wrong}.`:'No wrong calls yet.'}</p><button class="go" data-close="1">Close the journal</button>`}
 /* ---------- object close-ups ---------- */
 function txt(s,x,y,px,col,rot,al){cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.font=`${px}px "Special Elite", monospace`;cx.fillStyle=col||INK;cx.textAlign=al||'center';cx.textBaseline='middle';cx.fillText(s,0,0);cx.restore()}
 function drawObj(p,t){
@@ -2610,8 +2665,8 @@ function frame(){
   if(cv.width>1&&st){
     if(cx.reset)cx.reset();else{cx.restore();cx.save()}cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
     const p=st.here&&P(st.here);
-    if(st.night)drawNight(t,dt);else if(st.morn)drawMorning(t);else if(p)drawRoom(p,t,dt);else if(G.tv)drawNews(t);else if(G.self)drawSelf(t);else if(G.peep)drawPeek(t,dt);else drawHall(t);
-    const sk=st.night?'n'+st.night.i+st.night.ph:st.morn?'m'+st.morn.step:p?'r'+p.id:G.tv?'tv':G.self?'s':G.peep?'p':'h';
+    if(st.night)drawNight(t,dt);else if(st.morn)drawMorning(t);else if(p)drawRoom(p,t,dt);else if(G.tv)drawNews(t);else if(G.self)drawSelf(t);else if(G.home)drawHome(t);else if(G.peep)drawPeek(t,dt);else drawHall(t);
+    const sk=st.night?'n'+st.night.i+st.night.ph:st.morn?'m'+st.morn.step:p?'r'+p.id:G.tv?'tv':G.self?'s':G.home?'o':G.peep?'p':'h';
     if(sk!==G.scene){G.scene=sk;G.fadeT=t}
     if(G.jump&&!st.here)drawJump(t);
     placeBubble();
@@ -2627,7 +2682,7 @@ cv.addEventListener('pointermove',e=>{const [x,y]=toLocal(e);
 cv.addEventListener('pointerleave',()=>{G.hover=null});
 document.addEventListener('pointermove',scareWatch);document.addEventListener('pointerdown',scareWatch);
 cv.addEventListener('pointerdown',e=>{if(st.here||G.self){const [x,y]=toLocal(e);A.mouse={x,y,at:now()}}});
-cv.addEventListener('click',e=>{if(st.here||st.modal||G.tv||G.self||st.night||G.peep||st.morn)return;const [x,y]=toLocal(e),id=doorAt(x,y);if(id&&canApproach(id)){G.door=id;render()}});
+cv.addEventListener('click',e=>{if(st.here||st.modal||G.tv||G.self||G.home||st.night||G.peep||st.morn)return;const [x,y]=toLocal(e),id=doorAt(x,y);if(id&&canApproach(id)){G.door=id;render()}});
 
 /* ================= UI ================= */
 /* Your notes rot as you do: the same seed each render, so a note stays wrong the same way. */
@@ -2749,6 +2804,10 @@ function render(){
     $('panel').innerHTML=`<div class="who"><b>Your own hands</b><span>Room 707 · under your own flashlight</span></div>
     <p class="say">${esc(SELF[meS()][st.bite?1:0])}</p>
     <div class="row"><span class="hint">Move the light over your hands.</span>${st.dose>0?'<button class="slim" data-dose="1">Take your dose</button>':''}<button class="go slim" data-unself="1">Put the light down</button></div>`;
+  }else if(G.home){
+    $('panel').innerHTML=`<div class="who"><b>Your room</b><span>707 · the mirror, your photo from day one, your journal</span></div>
+    <p class="say">${esc(G.home.say||'The mirror over the sink. Your photo from the residents’ board, pinned beside it. Look as long as you like.')}</p>
+    <div class="row"><button class="slim" data-hact="blink">Blink<small>at the mirror</small></button><button class="slim" data-hact="away">Look away<small>at the door</small></button><button class="slim" data-journal="1">Your journal</button><button class="slim" data-self="1" ${st.hour>=HOURS?'disabled':''}>Check your hands<small>1 hr</small></button>${st.dose>0?'<button class="slim" data-dose="1">Take your dose</button>':''}<button class="go slim" data-unhome="1">Back to the hall</button></div>`;
   }else if(G.peep){const k=G.peep.id,r=info(k);
     $('panel').innerHTML=`<div class="who"><b>Room ${r.room}</b><span>${esc(r.name)} · through the peephole, the wrong way round</span><span class="acts"><button data-unpeek="1">Step away</button></span></div>
     <p class="say">${esc(G.peep.text)}</p>
@@ -2763,7 +2822,7 @@ function render(){
     <div class="row"><span class="hint">${T.i+1} of ${T.segs.length}</span><button class="go" data-tvnext="1">${lastS?'Turn it off':'Keep watching'}</button></div>`;
   }else{deliverSlip();
     $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to the cold emergency light. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
-    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span>${crateToday()&&['open','hand'].includes(crateToday().state)?`<button class="slim go" data-crate="1">Supply crate<small>${crateToday().n} left</small></button>`:''}${meetOn()&&!st.meet.done?`<button class="slim go" data-meet="1">Floor meeting<small>1 hr</small></button>`:''}${deathOn()&&!st.death.v.seen?`<button class="slim go" data-scene="1">Examine ${info(st.death.v.id).room}<small>1 hr</small></button>`:''}<button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
+    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span>${crateToday()&&['open','hand'].includes(crateToday().state)?`<button class="slim go" data-crate="1">Supply crate<small>${crateToday().n} left</small></button>`:''}${meetOn()&&!st.meet.done?`<button class="slim go" data-meet="1">Floor meeting<small>1 hr</small></button>`:''}${deathOn()&&!st.death.v.seen?`<button class="slim go" data-scene="1">Examine ${info(st.death.v.id).room}<small>1 hr</small></button>`:''}<button class="slim" data-home="1">Your room<small>707</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
   }
   const total=Object.values(st.notes).reduce((a,n)=>a+n.length,0);
   if(!$('book').hidden)st.seen=total;
@@ -2805,6 +2864,7 @@ function drawModal(){
     <div class="picks">${present().map(x=>`<button class="warn" data-report="${x.id}">${info(x.id).room} · ${esc(info(x.id).name)}</button>`).join('')}</div>
     <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
   if(st.modal==='meet')h=meetHTML();
+  if(st.modal==='journal')h=journalHTML();
   if(st.modal==='scene'){const D=deathOn();h=`<h2>Room ${info(D.id).room} · ${esc(info(D.id).name)}</h2><p>You go in with the torch. The team has been and gone. Nobody has tidied.</p>
     <ul class="crate">${D.cl.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ul><p class="hint">It’s all in ${esc(first(D.id))}’s file now, under Heard.</p><button class="go" data-close="1">Back to the hall</button>`}
   if(st.modal==='crate'){const c=crateToday()||{n:0,state:'gone',res:{},got:{}},me=!c.me&&c.n>0&&['open','hand'].includes(c.state)?`<button data-cme="1">Take one for yourself<small>you have ${st.food}</small></button>`:'';
@@ -2829,12 +2889,12 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext],[data-crate],[data-chand],[data-cwatch],[data-cleave],[data-cgive],[data-cme],[data-cdone],[data-scene],[data-meet],[data-mtopic]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext],[data-crate],[data-chand],[data-cwatch],[data-cleave],[data-cgive],[data-cme],[data-cdone],[data-scene],[data-meet],[data-mtopic],[data-home],[data-hact],[data-journal],[data-unhome]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
-  if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.tv=null;G.peep=G.door=null;render()}
-  else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
+  if(d.diff){const fd=foundEndings();try{localStorage.setItem('floor7.diff',d.diff);localStorage.removeItem(SAVE)}catch(err){}st=fresh(d.diff);st.found=fd;st.modal='';G.self=0;G.home=null;G.tv=null;G.peep=G.door=null;render()}
+  else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.home=null;G.peep=G.door=null;resetA();render()}
   else if(d.back){A.view=null;render()}
   else if(d.verb){G.verb=d.verb;render()}
   else if(d.crate){st.modal='crate';G.door=G.peep=null;render()}
@@ -2845,6 +2905,10 @@ document.addEventListener('click',e=>{
   else if(d.cwatch)crateWatch();
   else if(d.scene)examineScene();
   else if(d.meet)meetStart();
+  else if(d.home)goHome();
+  else if(d.hact)homeAct(d.hact);
+  else if(d.journal){st.modal='journal';render()}
+  else if(d.unhome){G.home=null;G.self=0;render()}
   else if(d.mtopic)meetAsk(d.mtopic);
   else if(d.cleave){const c=crateToday();if(c){c.state='left';st.modal='';st.flash='You leave the crate where it is. Let them sort it out. You’ll hear about it in the morning.';render()}}
   else if(d.endnext){st.end.ph=d.endnext;sfx.page();render();$('modal').scrollTop=0}
@@ -2875,7 +2939,7 @@ document.addEventListener('click',e=>{
   else if('report' in d){const r=d.report||null;watchNews(()=>startNight(r))}
   else if(d.close){st.modal='';render()}
   else if(d.mark){const o=['','c','u','s'];st.mark[d.mark]=o[(o.indexOf(st.mark[d.mark]||'')+1)%4];render()}
-  else if(d.new){const fd=foundEndings();st=fresh();st.found=fd;G.self=0;G.peep=G.door=null;render()}
+  else if(d.new){const fd=foundEndings();st=fresh();st.found=fd;G.self=0;G.home=null;G.peep=G.door=null;render()}
 });
 function setBook(open){const b=$('book');b.hidden=!open;sfx.page();$('nbtn').setAttribute('aria-expanded',open);if(open){render();$('nclose').focus({preventScroll:true})}else{render();$('nbtn').focus({preventScroll:true})}}
 $('nbtn').addEventListener('click',()=>setBook($('book').hidden));
@@ -2884,8 +2948,8 @@ $('sbtn').addEventListener('click',e=>{e.stopPropagation();setSound(!SND.on)});
 $('nclose').addEventListener('click',()=>setBook(false));
 document.addEventListener('keydown',e=>{
   if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey)return setSound(!SND.on);
-  if(e.key==='Escape'){if(!$('book').hidden){if(G.nb){G.nb=null;return render()}return setBook(false)}if(G.self&&!st.modal){G.self=0;return render()}if(G.tv&&!st.modal)return newsOff();if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
-  if(/^[1-6]$/.test(e.key)&&!st.here&&!st.modal&&!G.self&&!st.night&&$('book').hidden&&!e.target.closest?.('input,textarea')&&!G.peep&&!G.tv&&!st.morn){const id=(st.res.find(r=>info(r.id).room===700+(+e.key))||{}).id;if(!id)return;if(G.door===id){if(st.hour<HOURS)enter(id)}else if(canApproach(id)){G.door=id;render()}}
+  if(e.key==='Escape'){if(!$('book').hidden){if(G.nb){G.nb=null;return render()}return setBook(false)}if(G.self&&!st.modal){G.self=0;return render()}if(G.home&&!st.modal){G.home=null;return render()}if(G.tv&&!st.modal)return newsOff();if(G.pick){G.pick=false;return render()}if(G.peep||G.door){G.peep=G.door=null;return render()}if(st.here&&!st.modal&&!st.busy){if(A.view)A.view=null;else st.here=null;render()}return}
+  if(/^[1-6]$/.test(e.key)&&!st.here&&!st.modal&&!G.self&&!G.home&&!st.night&&$('book').hidden&&!e.target.closest?.('input,textarea')&&!G.peep&&!G.tv&&!st.morn){const id=(st.res.find(r=>info(r.id).room===700+(+e.key))||{}).id;if(!id)return;if(G.door===id){if(st.hour<HOURS)enter(id)}else if(canApproach(id)){G.door=id;render()}}
 });
 const barObs=new ResizeObserver(()=>{BARH=$('panel').offsetHeight});barObs.observe($('panel'));
 
