@@ -1531,8 +1531,9 @@ function bulletin(){
   return out;
 }
 /** Turn the TV on. From the curfew sheet, turning it off brings the sheet back. */
-function watchNews(){if(st.newsDay===st.day)return;st.newsDay=st.day;const back=st.modal==='curfew';st.modal='';G.tv={segs:bulletin(),i:0,t0:now(),cut:now(),back};G.door=G.peep=null;sfx.crackle(1);render()}
-function newsOff(){const T=G.tv;G.tv=null;if(T&&T.back)st.modal='curfew';sfx.click();render()}
+/** The nine o’clock news plays by itself once you’re locked in, then the night goes on. */
+function watchNews(then){st.newsDay=st.day;st.modal='';G.tv={segs:bulletin(),i:0,t0:now(),cut:now(),then};G.door=G.peep=null;sfx.crackle(1);render()}
+function newsOff(){const T=G.tv;G.tv=null;sfx.click();if(T&&T.then)return T.then();render()}
 function newsNext(){const T=G.tv;if(!T)return;if(T.i>=T.segs.length-1)return newsOff();
   if(T.segs[T.i+1].h!==T.segs[T.i].h)T.cut=now();T.i++;T.t0=now();sfx.click();render()}
 /** The set in the dark, with the studio on the screen. */
@@ -2385,7 +2386,7 @@ function render(){
   const h=st.hour>=HOURS;
   if(h&&!SND.cur&&!st.night)sfx.buzz();SND.cur=h;
   const ne=st.night&&st.night.ev[st.night.i];
-  $('stat').innerHTML=`<span>${ne?'Night':'Day'} <b>${Math.min(st.day,DAYS)} of ${DAYS}</b></span><span><b>${ne?ne.time:h?'8:00 pm, curfew':`${st.hour+2}:00 pm`}</b></span>${ne?'':`<span>${HOURS-st.hour} hours left</span>`}<span>You feel <span class="feel s${meS()}">${FEEL[meS()]}</span></span>${ne?'':`<span title="Rations: you eat one each morning">Rations <b>${st.food}</b></span><span title="Doses of medicine">Dose <b>${st.dose}</b></span><span title="Torch battery">Torch <b>${st.batt}%</b></span>`}${cut()?'<span class="cutb"><b>Power out</b></span>':st.cut&&st.cut.d===st.day&&st.hour<st.cut.from&&!ne?`<span class="cutb soon">Power cut at ${st.cut.from+2}:00</span>`:''}`;
+  $('stat').innerHTML=`<span>${ne?'Night':'Day'} <b>${Math.min(st.day,DAYS)} of ${DAYS}</b></span><span><b>${ne?ne.time:G.tv?'9:00 pm, curfew':h?'8:00 pm, curfew':`${st.hour+2}:00 pm`}</b></span>${ne||G.tv?'':`<span>${HOURS-st.hour} hours left</span>`}<span>You feel <span class="feel s${meS()}">${FEEL[meS()]}</span></span>${ne?'':`<span title="Rations: you eat one each morning">Rations <b>${st.food}</b></span><span title="Doses of medicine">Dose <b>${st.dose}</b></span><span title="Torch battery">Torch <b>${st.batt}%</b></span>`}${cut()?'<span class="cutb"><b>Power out</b></span>':st.cut&&st.cut.d===st.day&&st.hour<st.cut.from&&!ne?`<span class="cutb soon">Power cut at ${st.cut.from+2}:00</span>`:''}`;
   const p=st.here&&P(st.here);
   cv.setAttribute('aria-label',p?`${info(p.id).name} watching you through the chained door gap`:'The seventh-floor hallway with six numbered doors');
   if(ne){
@@ -2431,7 +2432,7 @@ function render(){
     <div class="row"><span class="hint">${T.i+1} of ${T.segs.length}</span><button class="go" data-tvnext="1">${lastS?'Turn it off':'Keep watching'}</button></div>`;
   }else{deliverSlip();
     $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to the cold emergency light. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
-    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}${st.newsDay!==st.day?'<button class="slim" data-tv="1">Watch the news<small>free</small></button>':''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span><button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
+    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span><button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
   }
   const total=Object.values(st.notes).reduce((a,n)=>a+n.length,0);
   if(!$('book').hidden)st.seen=total;
@@ -2458,7 +2459,7 @@ function drawModal(){
       <li>Frightened people run out of patience. The infected never seem to mind.</li>
       <li>You have everyone’s photo from the residents’ board, taken on day one. Hold it up at the door: it costs nothing, and faces change.</li>
       <li>You eat a ration every morning. Give one away and a frightened neighbour will tell you what they know. The sick don’t care about food. Your one dose pushes an infection back a stage, theirs or yours.</li>
-      <li>After curfew you can watch the nine o’clock news on your TV. It gets worse each night, and its health advice is worth hearing.</li>
+      <li>Once you lock up, the nine o’clock news comes on by itself. It gets worse each night, and its health advice is worth hearing.</li>
       <li>Later in the quarantine the power gets cut. In the dark, every action drains your torch, and with a dead torch you can’t examine anyone.</li>
       <li>The peepholes were put in backwards. Two looks a day, and they still work after curfew.</li>
       <li>Each morning, listen to the intercom and check under your door. Notes are unsigned. The paper suggests who wrote them, but the sick and the guilty borrow paper. Handwriting doesn’t lie: ask a neighbour to write their name and compare.</li>
@@ -2470,7 +2471,6 @@ function drawModal(){
     ${sv?`<button class="go" data-cont="1">Continue · ${esc(DIFF[sv.diff]?DIFF[sv.diff].t:'Standard')}, day ${Math.min(sv.day,DAYS)}</button><p class="etone">Or start a new week</p>`:'<p class="etone">Choose your week</p>'}
     <div class="choice">${Object.entries(DIFF).map(([k,D])=>`<button class="${k===st.diff?'pick':''}" data-diff="${k}">${esc(D.t)}<small>${esc(D.d)}</small></button>`).join('')}</div>`}
   if(st.modal==='curfew')h=`<h2>Curfew, day ${st.day}</h2><p>Who do you report to the hazmat team tonight? Then lock up. The night is long, and people knock.</p>
-    ${st.newsDay!==st.day?'<button data-tv="1">Watch the nine o’clock news first (free)</button>':''}
     <div class="picks">${present().map(x=>`<button class="warn" data-report="${x.id}">${info(x.id).room} · ${esc(info(x.id).name)}</button>`).join('')}</div>
     <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
   if(st.modal==='morning')h=`<h2>Morning, day ${st.day}</h2>${st.morning.map(l=>`<p>${l}</p>`).join('')}<button class="go" data-close="1">Open your door</button>`;
@@ -2498,7 +2498,6 @@ document.addEventListener('click',e=>{
   else if(d.verb){G.verb=d.verb;render()}
   else if(d.endnext){st.end.ph=d.endnext;sfx.page();render();$('modal').scrollTop=0}
   else if(d.look)lookOut();
-  else if(d.tv)watchNews();
   else if(d.tvnext)newsNext();
   else if(d.tvoff)newsOff();
   else if(d.photo)showPhoto();
@@ -2522,7 +2521,7 @@ document.addEventListener('click',e=>{
   else if(d.ev)ask('confront',{i:+d.ev,m:d.m});
   else if(d.unpick){G.pick=false;render()}
   else if(d.curfew){st.modal='curfew';render()}
-  else if('report' in d){st.modal='';startNight(d.report||null)}
+  else if('report' in d){const r=d.report||null;watchNews(()=>startNight(r))}
   else if(d.close){st.modal='';render()}
   else if(d.mark){const o=['','c','u','s'];st.mark[d.mark]=o[(o.indexOf(st.mark[d.mark]||'')+1)%4];render()}
   else if(d.new){const fd=foundEndings();st=fresh();st.found=fd;G.self=0;G.peep=G.door=null;render()}
