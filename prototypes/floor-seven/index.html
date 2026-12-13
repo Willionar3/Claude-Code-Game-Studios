@@ -247,7 +247,8 @@ const Q={
  obj:{q:'"Show me something."',l:'Show me…'},
  press:{q:'"You’re hiding something. I can see it on you."',l:'Press them'},
  about:{q:'',l:'Ask about…'},
- confront:{q:'"I want to read you something."',l:'Confront'}
+ confront:{q:'"I want to read you something."',l:'Confront'},
+ where:{q:'"Where were you last night?"',l:'Where were you?'}
 };
 /* The questions, grouped by what they are for. */
 const QG=[['Talk','',['story','night','about']],['Examine','',['hands','eyes','obj']],['Push','costs patience',['press','confront']]];
@@ -354,7 +355,7 @@ function fresh(diff){
   let ids=shuf(pool).slice(0,n);const sids=shuf(pool).slice(0,2);
   if(ids.includes('ilse')&&ids.includes('edda')){const alt=pool.find(x=>!ids.includes(x)&&!TWIN[x]);ids=ids.filter(x=>x!=='edda');if(alt)ids.push(alt)}
   return {diff,day:1,hour:0,me:0,bite:false,evid:[],here:null,wrong:0,modal:'intro',flash:'',talk:[],asked:{},hallLine:pick(HALL),entry:'',busy:false,shut:{},seen:0,cast,
-    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0,del:CRATE.days.map(([a,b])=>rnd()<.5?a:b),crate:null};
+    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0,del:CRATE.days.map(([a,b])=>rnd()<.5?a:b),crate:null,death:{d:DEATH.days[0]+Math.floor(rnd()*(DEATH.days[1]-DEATH.days[0]+1)),v:null}};
 }
 function tipFor(p){
   const S=SEC[p.id];if(!S.tip)return '';
@@ -480,6 +481,7 @@ function objAns(p){
 }
 function answer(p,k){
   if(k==='obj')return objAns(p);
+  if(k==='where')return whereAns(p);
   const r=info(p.id),s=p.inf;
   if(k==='story'){
     const sw=[0,.35,.6,.9][s];
@@ -493,6 +495,8 @@ function answer(p,k){
   }
   if(k==='press'){
     if(s)return {say:pick(['There’s nothing to tell. Isn’t that nice? Nothing at all.','I’m not hiding anything. Ask me anything you like. I don’t mind.','You look tired. You should rest. I’m fine. Everyone’s fine.']),obs:'They don’t get angry. They don’t get anything.',note:'Pressed: perfectly calm, almost pleasant.',brief:`Pressed: perfectly calm, not bothered ${FLAG}`};
+    {const KD=deathOn();if(KD&&KD.k===p.id&&KD.c==='fight'&&!KD.told&&rnd()<.5){p.conf=true;KD.told=true;const V=first(KD.id),t=`${V} knew. They found out I ${SEC[p.id].what.replace(/^is /,'was ').replace(/^has /,'had ')}, and they were going to tell you. I only pushed them. They hit the radiator. I only pushed them.`;
+      return {say:t,obs:'They are crying. They don’t shut the door.',note:'Confessed: '+t,brief:`Confessed: killed ${V} in a fight ${FLAG}`}}}
     if(p.sec&&!p.conf){
       if(rnd()<.6||p.id==='pip'){const t=confess(p);return {say:t,obs:`${first(p.id)} ${SEC[p.id].what}. That explains some of it.`,note:'Confessed: '+t,brief:`Confessed: ${SEC[p.id].what}`}}
       const t=pick(['Get away from my door.','I don’t have to tell you anything. You’re not the police.','Come back when you trust me. I don’t trust you.']);
@@ -520,7 +524,9 @@ function answer(p,k){
   }
   if(k==='hands'){
     let o,tell=false,kind='normal',b='';
-    if(s&&rnd()<[0,.35,.7,1][s]){tell=true;const i=Math.floor(rnd()*3);kind=['hinge','dough','nail'][i];o=['The knuckles bend a little too far, as if there were an extra hinge.','The skin is warm and soft, like proving dough. It holds your thumbprint.','A fingernail lifts when they flex. They don’t seem to notice.'][i];b=['knuckles bend too far','warm, doughy skin that holds a print','a nail lifts, and they don’t notice'][i]+' '+FLAG}
+    const KD=deathOn();
+    if(KD&&KD.k===p.id&&KD.c==='fight'&&!s){o='The knuckles of the right hand are split and swollen, a day or two old. "The door," they say. "I caught it on the door."';b=`split knuckles (“caught it on the door”) ${FLAG}`}
+    else if(s&&rnd()<[0,.35,.7,1][s]){tell=true;const i=Math.floor(rnd()*3);kind=['hinge','dough','nail'][i];o=['The knuckles bend a little too far, as if there were an extra hinge.','The skin is warm and soft, like proving dough. It holds your thumbprint.','A fingernail lifts when they flex. They don’t seem to notice.'][i];b=['knuckles bend too far','warm, doughy skin that holds a print','a nail lifts, and they don’t notice'][i]+' '+FLAG}
     else if(p.sec&&SEC[p.id].hands){kind=SEC[p.id].hk;o=SEC[p.id].hands;b=SECB[p.id].h}
     else if(!s&&rnd()<.12){kind='rash';o='A red rash across the back of one hand. "It’s the sanitizer," they say. It might be.';b='rash on one hand (“sanitizer”)'}
     else o=pick(['Chapped from bleach. They’re shaking a little, and embarrassed about it.','Ordinary hands. Cold. A bitten thumbnail.','Rough and dry. They wipe them on their trousers when you let go.']);
@@ -799,7 +805,7 @@ function aboutAns(p,tid){
   return {brief,q:`"What do you know about ${n} in ${r.room}? What’s ${n}’s story?"`,say,obs:s>=2&&rnd()<.5?'They answer quickly, as if they’d been waiting for you to ask.':'',note:`${story} ${op}`,noteTo:tid};
 }
 /* ---------- pressure: how far you can push someone before they shut the door ---------- */
-const PR={story:6,night:8,hands:18,eyes:20,obj:10,press:32,confront:24,about:6};
+const PR={story:6,night:8,hands:18,eyes:20,obj:10,press:32,confront:24,about:6,where:8};
 const prMul=p=>p.mim?.15:p.inf?[1,.6,.15,.1][p.inf]:p.sec&&!p.conf?1.3:1;
 function pressure(p,k,x,a){
   const was=p.pr||0,gain=(PR[k]+(x&&x.m==='wrong'?12:0))*prMul(p);
@@ -1044,7 +1050,10 @@ function nightFall(id,pre){
     m.push(`The hazmat van came for ${esc(info(id).name)} at 2 a.m.`);
     if(p.mim)m.push(`Lab result: <b>positive</b>. It wasn’t ${first(id)}. The team found the real ${first(id)} in the bathtub of ${info(id).room}, days gone. Whatever they carried out fought the whole way down the stairs.`);
     else if(p.pos)m.push(`Lab result: <b>positive</b>, stage ${p.inf}. You heard what the van sounded like when they got the doors shut.`);
+    else if(deathOn()&&st.death.v.k===id&&st.death.v.c==='fight'){p.caught=true;st.death.v.solved=true;
+      m.push(`Lab result: <b>negative</b>. ${first(id)} was clean. But in ${info(id).room} the team found a shirt with ${first(st.death.v.id)}’s blood on the cuff. The police came up behind the van. ${first(id)} is being held for ${first(st.death.v.id)}’s death.`)}
     else{m.push(`Lab result: <b>negative</b>. ${first(id)} was clean. They won’t be back before the order lifts.`);st.wrong++}
+    if(p.pos&&deathOn()&&st.death.v.k===id){st.death.v.solved=true;m.push(`In ${info(id).room} the team found ${first(st.death.v.id)}’s door chain, screws and all. It had kept it.`)}
   }else m.push('You called no one. The phone sat beside you all night.');
   const inf=present().filter(x=>x.inf||x.mim),nw=new Set();
   inf.forEach(x=>{const n=info(x.id).room;
@@ -1082,6 +1091,7 @@ function nightFall(id,pre){
   st.res.forEach(x=>{if(x.hungry===st.day+1)x.pr=Math.max(x.pr||0,CRATE.hungryPr)});
   if(crateDays().includes(st.day+1)){st.crate={d:st.day+1,n:CRATE.n,state:'open',got:{},res:{},me:false};
     m.push(`A supply crate was left at the stairwell door in the night, stamped FLOOR 7. <b>${CRATE.n} rations. There are seven of you.</b>`)}
+  if(st.death&&!st.death.v&&st.day+1>=st.death.d)deathFall(m);
   st.day++;st.hour=st.hungry===st.day?1:0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
   const ni=present().filter(x=>x.inf||x.mim).length,nh=present().length-ni;
   if(ni&&ni>=nh)return finish('overrun',m);
@@ -1231,6 +1241,93 @@ function crateGive(id){const c=crateToday(),p=P(id);if(!c||c.state!=='hand'||c.n
 function crateWatch(){const c=crateToday();if(!c||c.state!=='open'||st.hour+CRATE.watchHrs>HOURS)return;st.hour+=CRATE.watchHrs;
   const ev=crateSim(c);c.seen=ev;ev.forEach(e=>(st.notes[e.id]=st.notes[e.id]||[]).push({d:st.day,k:'crate',t:`Watching the crate: ${e.t}`,s:e.s}));
   crateClose(c,'watched');sfx.steps(4,0,.5);render()}
+/* ---------- a death on the floor: one healthy neighbour is found dead one morning, and you work out why ---------- */
+/* days: the mornings it can happen between. old: youngest age for a natural death. trail: chance the wet trail ends at the right door. */
+const DEATH={days:[6,10],old:60,trail:.7};
+const ageOf=id=>+((RES.find(r=>r.id===id).job.match(/(\d+)/)||[0,0])[1]);
+/* What a healthy killer drops in the struggle. Each points back at who they are, if you know them. */
+const DROP={marta:'a roll of surgical tape, the hospital kind',theo:'flour on the door handle, and a few grey cat hairs',ruth:'a balled-up tissue and a cough-sweet wrapper',
+ danny:'a padlock key on a shoelace, from the roof door',gus:'a brass key tag stamped BOILER',noor:'a torn sketchbook page: a drawing of this door',
+ lev:'a sealed ration tin with another unit’s number on it',priya:'a man’s leather glove, far too big for anyone on the floor',otto:'a jeweller’s loupe, cracked across',
+ jules:'two rose petals and a smear of purple ink',ilse:'a cardigan button, sewn on with green thread',edda:'the lid of a heart-pill bottle',
+ wren:'a moving-box label, with CALDER crossed out',abe:'a coil of thin copper wire, the kind you string up as an aerial'};
+/* What a natural death leaves behind, when the one who died was hiding something. */
+const LAST={marta:'The missing first-aid kit is under the bed, half used. She had been treating herself, and not well.',
+ otto:'A pipe key, and a notebook of tapped messages to his brother on six. The last one says: chest hurts, don’t worry.',
+ lev:'Behind the wardrobe, nine ration packs, untouched. He was saving them. He hadn’t been eating.',
+ ilse:'Her sister’s cardigan over the chair. She had been answering the door as Edda, doing it for both of them.',
+ edda:'A heart-pill bottle with two pills left, and a calendar where she had been halving them.',
+ abe:'The radio is still on, very quietly, on the hazmat team’s channel. He was listening when it happened.'};
+const deathOn=()=>st.death&&st.death.v;
+const endOf=(from,to)=>to<from?'701':'706';
+/** Pick who dies and why, the night it happens. Returns null when the floor has no one it could happen to yet. */
+function deathPlan(){
+  const ok=present().filter(x=>!x.inf&&!x.mim&&x.id!=='pip'),opts=[];
+  const sick=present().filter(x=>x.inf>=2||x.mim);
+  if(sick.length&&ok.length)opts.push('sick');
+  const hot=ok.filter(x=>x.sec&&!x.conf);
+  if(hot.some(k=>ok.some(v=>v.id!==k.id)))opts.push('fight');
+  const old=ok.filter(x=>ageOf(x.id)>=DEATH.old);
+  if(old.length)opts.push('natural');
+  if(!opts.length)return null;
+  const c=opts.includes(st.death.force)?st.death.force:pick(opts);let k=null,v;  // force: a test hook, never set in play
+  if(c==='sick'){k=pick(sick);const nb=wallN(info(k.id).room).filter(x=>ok.includes(x));v=nb.length&&rnd()<.6?pick(nb):pick(ok)}
+  else if(c==='fight'){k=pick(hot.filter(h=>ok.some(v=>v.id!==h.id)));v=pick(ok.filter(x=>x.id!==k.id))}
+  else{const s=old.filter(x=>x.sec&&!x.conf&&LAST[x.id]);v=s.length&&rnd()<.7?pick(s):pick(old)}
+  return {c,k:k&&k.id,id:v.id};
+}
+/** The morning it happens: the body, what the scene holds, and the neighbour who comes to tell you. */
+function deathFall(m){
+  const D=deathPlan();if(!D){if(st.death.d<DAYS-1)st.death.d++;return}
+  const v=P(D.id),V=first(D.id),vr=info(D.id).room,K=D.k&&first(D.k),kr=D.k&&info(D.k).room;
+  D.d=st.day+1;v.out=true;v.dead=D.d;v.outDay=D.d;v.pos=false;st.death.v=D;
+  const others=present().filter(x=>x.id!==D.k&&!x.inf&&!x.mim);
+  if(D.c==='sick'){const tr=rnd()<DEATH.trail?D.k:(pick(present().filter(x=>x.id!==D.k))||P(D.k)).id;
+    D.cl=['The chain was pulled out of the frame from the hall side. The screws are bent inward.','Long wet smears on the floor, from the door to the bed. Too long for footprints.',
+      `The wet trail goes back out into the hall and fades at ${info(tr).room}’s door.`,'No sign of a struggle. Whatever it was, they let it get close.'];
+    D.sb=['Chain pulled out from the hall side',`Wet trail fades at ${info(tr).room}’s door ${FLAG}`,'No struggle: they let it close']}
+  else if(D.c==='fight'){D.cl=['The chain is off and hanging. They opened the door to someone they knew.','A lamp on the floor and a chair on its side. A struggle, a short one.',
+      `By the door: ${DROP[D.k]}.`,'A smear of blood on the door edge, at knuckle height. Whoever did this hurt their hand.'];
+    D.sb=['Chain off: opened to someone they knew',`Dropped by the door: ${DROP[D.k]} ${FLAG}`,'Blood at knuckle height: killer hurt a hand']}
+  else{D.cl=['The chain is still on, from the inside. The team had to cut it to get in.',`${V} is in the chair by the window, a cold cup of tea beside them. No marks. No mess.`,
+      v.sec&&LAST[D.id]?LAST[D.id]:'An empty heart-pill bottle by the cup. The pharmacy hasn’t delivered since the seal.','Nobody did this. The floor just took one more.'];
+    D.sb=['Chained from the inside','No marks, no struggle','Nobody came in: a natural death']}
+  m.push(`<b>${esc(info(D.id).name)} in ${vr} is dead.</b> They were found at first light, ${{sick:'the door hanging open on a torn chain',fight:'the door shut but unchained, a lamp on the floor',natural:'the door still chained from the inside'}[D.c]}. The team took ${V} down the stairs under a sheet. You can examine ${vr} today.`);
+  const nb=wallN(vr).filter(x=>others.includes(x)),w=others.find(x=>x.id==='noor')||pick(nb.length?nb:others);
+  if(w){const W=first(w.id),dir=D.k?endOf(vr,kr):'';
+    const t=D.c==='natural'?`Nobody went near ${vr} all night. I’d have heard. I don’t sleep any more. ${V} coughed around midnight, and then nothing.`
+      :w.id==='noor'?`I saw someone at ${vr} around three. I couldn’t see a face. They ${D.c==='sick'?'walked like they were trying to remember how':'were quick, and they kept looking over their shoulder'}. After, they went toward the ${dir} end.`
+      :D.c==='sick'?`About three I heard ${V}’s chain go. Not unhooked. Pulled. Then something dragging, and footsteps going toward the ${dir} end.`
+      :`Raised voices from ${vr} after midnight. Two of them, keeping it low. Then a thump, the door, and someone walking fast toward the ${dir} end.`;
+    D.w=w.id;m.push(`${W} knocked on your door before you were dressed: “${t}”`);
+    (st.notes[D.id]=st.notes[D.id]||[]).push({d:D.d,k:'scene',t:`${W} came to tell me: “${t}”`,s:`${W}: ${D.c==='natural'?'nobody went near the door':`someone went toward the ${dir} end`}`,src:w.id})}
+}
+function examineScene(){const D=deathOn();if(!D||D.seen||st.hour>=HOURS)return;st.hour++;D.seen=true;
+  const n=(st.notes[D.id]=st.notes[D.id]||[]);D.cl.forEach((t,i)=>{if(i&&i<=D.sb.length)n.push({d:st.day,k:'scene',t,s:D.sb[i-1]})});
+  st.modal='scene';G.door=G.peep=null;sfx.steps(3,0,.4);render()}
+/** "Where were you?" The killer, the infected, the neighbours through the wall, and everyone else. */
+function whereAns(p){const D=deathOn(),V=first(D.id),vr=info(D.id).room,q=`"Where were you the night ${V} died?"`,s=p.inf||p.mim;
+  if(D.k===p.id&&D.c==='sick'){const t=pick([`Right here. I’m always right here. I could hear ${V} breathing through the wall. And then I couldn’t.`,'Out in the hall for a while. Just standing. It’s nice out there, in the dark. I don’t think I went in.']);
+    return {q,say:t,note:t,brief:`Where: ${t.startsWith('Right')?`heard ${V} breathing, “then I couldn’t”`:'stood in the dark hall, “don’t think I went in”'} ${FLAG}`}}
+  if(D.w===p.id&&D.c!=='natural')return {q,say:p.id==='noor'?'I told you this morning. I was at my peephole. I saw them go.':'I told you this morning. I was awake. I heard all of it.',note:'Stood by what they told me this morning.',brief:`Where: awake, ${p.id==='noor'?'saw':'heard'} it (told me this morning)`};
+  if(D.k===p.id){const t=pick(['Asleep. All night. Why is everyone asking me that?','In bed. Where else would I be? I didn’t hear anything.']);
+    return {q,say:t,obs:'They keep one hand behind the door the whole time.',note:t+' They kept one hand behind the door the whole time.',brief:'Where: “asleep”, defensive, hid one hand'}}
+  if(s){const t=pick(['Asleep. Wonderfully. I didn’t hear a thing. Isn’t it awful?','I was very still all night. It was lovely. Poor thing.']);return {q,say:t,note:t,brief:`Where: slept “wonderfully” ${FLAG}`}}
+  if(wallN(vr).includes(p)){const t={sick:`In bed. About three I heard ${V}’s chain go. Not unhooked. Pulled. I didn’t get up. I should have got up.`,
+      fight:`In bed. There was shouting from ${vr} after midnight, two voices, then a thump. I thought it was a television.`,
+      natural:`In bed. ${V} coughed around midnight. Then it went quiet, and I was glad of the quiet. God.`}[D.c];
+    return {q,say:t,note:t,brief:`Where: in bed next door; ${{sick:'heard the chain pulled at 3',fight:'heard two voices, a thump',natural:'heard a cough, then quiet'}[D.c]}`}}
+  if(p.sec&&!p.conf)return {q,say:'In my room. Mostly.',obs:'They don’t say where the rest of the night was.',note:'“In my room. Mostly.” They didn’t say where the rest of the night was.',brief:'Where: “in my room, mostly”'};
+  const t=pick(['In bed by ten. I didn’t hear anything from that end.','Up with a candle, reading. Nothing came past my door.','Asleep. I sleep like the dead. Sorry. That came out wrong.']);
+  return {q,say:t,note:t,brief:'Where: in bed, heard nothing'};
+}
+/** What the case file and the paper say about the one who died, and who did it. */
+function deathFate(x){const D=deathOn(),F=first(x.id),vr=info(x.id).room;
+  if(D.c==='natural')return `Found dead in ${vr} on day ${x.dead}. Heart failure, the coroner wrote, weeks later. Nobody did it. ${x.sec?'What they had been hiding was still in the room when it was cleared.':'Nobody had known how ill they were.'}`;
+  const K=first(D.k);
+  if(D.c==='fight')return `Found dead in ${vr} on day ${x.dead}. ${P(D.k).caught?`${K} was held for it and pleaded guilty. An accident, they said. A push, and the radiator.`:`It was ${K}. Nobody else ever found out.`}`;
+  return `Found dead in ${vr} on day ${x.dead}. ${K}, or what ${K} had become, did it. ${D.solved?'You sent it down the stairs for that.':'Nobody ever said so out loud.'}`;
+}
 /* ---------- endings: decided by how the week went, not just whether you survived ---------- */
 const ENDINGS=[
  {id:'clean',t:'Not one innocent',tone:'good',hint:'Win without reporting a single innocent.',x:()=>'Every call you made was right. The sick went in the van, the frightened went home, and you walk out clean. The intercom says nothing as you go. It doesn’t need to.'},
@@ -1282,8 +1379,14 @@ const HOME={marta:'took the first ferry of the morning and rode it there and bac
  edda:'went to the seaside with her sister and bought two of everything, like always',
  wren:'signed a new lease the same week, under their own name this time',
  abe:'got on a plane to meet the voice on the radio at last. They talked for nine hours'};
-function fate(x){
+/** A killer's fate carries one more sentence, unless the van already took them for it. */
+function fate(x){const KD=deathOn(),F=first(x.id);
+  return fate1(x)+(KD&&KD.k===x.id&&KD.c!=='natural'&&!x.caught?` ${x.mim?'It':F} killed ${first(KD.id)}${KD.c==='fight'?' in a fight':''}, and ${KD.solved||KD.told?'you found out':'you never knew'}.`:'')}
+function fate1(x){
   const F=first(x.id),won=st.end.why==='final',sec=x.sec?(x.conf?` What ${F} told you through the chain stayed between the two of you.`:` Nobody ever found out that ${F} ${SEC[x.id].what}.`):'';
+  const KD=deathOn();
+  if(x.dead)return deathFate(x);
+  if(x.caught)return `Taken in on day ${x.outDay}, on your call. Clean. Held for ${first(KD.id)}’s death, and pleaded guilty. An accident, ${F} said. You believed them, mostly.`;
   if(x.out){if(x.mim)return `What the van took on day ${x.outDay} was not ${F}. The real ${F} has never been found.`;
     return x.pos?`Taken in on day ${x.outDay}, on your call. The lab confirmed it within the hour. You were right, and it doesn’t feel like much.`
       :`Taken in on day ${x.outDay}, on your call. Clean, three tests running. Released nineteen days later. ${F} moved out of the Calloway before the month was out, and never said goodbye.`}
@@ -1300,7 +1403,7 @@ const HEAD={good:'Floor seven walks out',bitter:'Seventh floor cleared, not with
   witch:'Seven residents detained, all test clean',overrun:'No answer from floor seven',bystander:'No answer from floor seven',
   gap:'Floor warden taken to the ward',door:'Floor warden taken to the ward',slow:'Floor warden taken to the ward'};
 function endHTML(){
-  const e=st.end,E=ENDINGS.find(x=>x.id===e.id)||ENDINGS[ENDINGS.length-1],wrongOne=st.res.find(x=>x.out&&!x.pos),d=Math.min(st.day,DAYS+1);
+  const e=st.end,E=ENDINGS.find(x=>x.id===e.id)||ENDINGS[ENDINGS.length-1],wrongOne=st.res.find(x=>x.out&&!x.pos&&!x.dead&&!x.caught),d=Math.min(st.day,DAYS+1);
   if(e.ph==='film'){const when=e.why==='final'?`Day ${DAYS+1} · 7:00 am · The order lifts`:e.why==='overrun'?`Day ${d} · morning`:`Day ${Math.min(st.day,DAYS)}`;
     return `<div class="film ${E.tone}"><p class="f1">${when}</p><p class="f2 etone ${E.tone}">${TONE[E.tone]}</p><h2 class="f3">${esc(E.t)}</h2><p class="f4">${esc(E.x(wrongOne))}</p><button class="f5" data-endnext="paper">Read the morning paper</button></div>`}
   if(e.ph==='paper'){const hd=HEAD[E.tone==='bad'?E.id:E.tone]||HEAD.carriers;
@@ -1663,7 +1766,7 @@ function bulletin(){
   const add=(h,lines)=>lines.forEach(l=>out.push({h,w:l[0],t:l[1]}));
   if(d>=DAYS){add('EVERYONE IS FINE',[[1,'Good evening. Dale went home. Dale is fine.'],[1,'Everyone is fine.'],[1,'The order lifts in the morning. We’ll all be together soon.'],[1,'Open the door, seventh floor. It’s so warm out here.'],[1,'(She smiles into the camera and doesn’t move again. The picture stays on her until the screen goes to snow.)']]);return out}
   add(`DAY ${d} OF THE ORDER`,[[[0,1,0][tier],[`Good evening. This is Channel Four at nine. Day ${d} of the stay-home order, and the city is, mostly, staying home.`,`Good evening. Day ${d}. We’ll keep it short tonight. Some of our staff couldn’t come in.`,`Good evening. If you’re watching this, keep your door locked. Day ${d}.`][tier]]]);
-  const gone=st.res.filter(x=>x.out),pos=gone.filter(x=>x.pos).length;
+  const gone=st.res.filter(x=>x.out&&!x.dead),pos=gone.filter(x=>x.pos).length;
   if(gone.length&&rnd()<.6)add('ASH STREET',[[1,`At the Calloway building on Ash Street, the hazmat team has now taken ${gone.length===1?'one resident':gone.length+' residents'} off the seventh floor.`],[0,pos===gone.length?'All of them tested positive.':pos?`${pos} tested positive. The rest are being held anyway.`:'So far, every test has come back negative.']]);
   const pool=NEWS[tier].map((x,i)=>[x,tier+':'+i]).filter(x=>!seen.includes(x[1]));
   for(let k=0;k<(tier?2:3)&&pool.length;k++){const j=Math.floor(rnd()*pool.length),[x,id]=pool.splice(j,1)[0];seen.push(id);add(x.h,x.s)}
@@ -2478,14 +2581,14 @@ function rot(text,seed){
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
 /* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
-const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw','crate']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark','scare']],['heard','Heard',['about','slip']]];
+const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw','crate','where']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark','scare']],['heard','Heard',['about','slip','scene']]];
 const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole, or an ear to the door',night:'Nights and after curfew',heard:'What others say about them'};
 const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
-const NLAB={listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',crate:'the supply crate',scare:'ran into me in the dark',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+const NLAB={scene:'the scene, and witnesses',where:'where were you',listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',crate:'the supply crate',scare:'ran into me in the dark',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
 /* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
 function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
 function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
-function stamps(x){return `${x.out?`<span class="stamp ${x.pos?'':'neg'}">Removed day ${x.outDay} · ${x.pos?'positive':'negative'}</span>`:''}
+function stamps(x){return `${x.dead?`<span class="stamp neg">Found dead day ${x.dead}</span>`:x.out?`<span class="stamp ${x.pos?'':'neg'}">Removed day ${x.outDay} · ${x.pos?'positive':x.caught?'negative · held for the death':'negative'}</span>`:''}
     ${x.conf?`<span class="stamp neg">Confessed: ${esc(SEC[x.id].what)}</span>`:''}
     ${st.named&&st.named[x.id]?(N=>N.bad?`<span class="stamp">Attacked me · night ${N.d}</span>`:N.clear?`<span class="stamp neg">Swore nobody is sick · night ${N.d}</span>`:`<span class="stamp">Named sick by ${esc(first(N.by))} · night ${N.d}</span>`)(st.named[x.id]):''}
     ${st.shut&&st.shut[x.id]===st.day&&!x.out?'<span class="stamp">Door shut on you today</span>':''}`}
@@ -2528,7 +2631,7 @@ function verbsFor(p){
     return {l:Q[k].l,attr:`data-q="${k}"`,off:done||none||dark,tag:done?'asked':none?'no evidence':dark?'torch is dead':free?'free':'',title:none?'You have nothing on them yet. Their story, or what others heard, counts.':''}};
   const left=HOURS-st.hour,hrs=`1 hr each · ${left} hour${left===1?'':'s'} left today`;
   const V=[
-   {k:'ask',l:'Ask',sub:'their story, last night, others',opts:['story','night','about'].map(q),hint:hrs},
+   {k:'ask',l:'Ask',sub:'their story, last night, others',opts:['story','night','about'].concat(deathOn()?['where']:[]).map(q),hint:hrs},
    {k:'look',l:'Look',sub:'hands, eyes, things, photo',opts:['hands','eyes','obj'].map(q).concat([{l:'Photo',attr:'data-photo="1"',off:torchDead(),tag:torchDead()?'torch is dead':'free',title:'Everyone’s photo from the residents’ board, taken on day one'}]),hint:hrs},
    {k:'push',l:'Push',sub:'press, confront · costs patience',opts:['press','confront'].map(q),hint:hrs+' · uses up their patience'},
    {k:'give',l:'Give',sub:'ration, dose, pen',opts:[
@@ -2601,7 +2704,7 @@ function render(){
     <div class="row"><span class="hint">${T.i+1} of ${T.segs.length}</span><button class="go" data-tvnext="1">${lastS?'Turn it off':'Keep watching'}</button></div>`;
   }else{deliverSlip();
     $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to the cold emergency light. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
-    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span>${crateToday()&&['open','hand'].includes(crateToday().state)?`<button class="slim go" data-crate="1">Supply crate<small>${crateToday().n} left</small></button>`:''}<button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
+    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span>${crateToday()&&['open','hand'].includes(crateToday().state)?`<button class="slim go" data-crate="1">Supply crate<small>${crateToday().n} left</small></button>`:''}${deathOn()&&!st.death.v.seen?`<button class="slim go" data-scene="1">Examine ${info(st.death.v.id).room}<small>1 hr</small></button>`:''}<button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
   }
   const total=Object.values(st.notes).reduce((a,n)=>a+n.length,0);
   if(!$('book').hidden)st.seen=total;
@@ -2642,6 +2745,8 @@ function drawModal(){
   if(st.modal==='curfew')h=`<h2>Curfew, day ${st.day}</h2><p>Who do you report to the hazmat team tonight? Then lock up. The night is long, and people knock.</p>
     <div class="picks">${present().map(x=>`<button class="warn" data-report="${x.id}">${info(x.id).room} · ${esc(info(x.id).name)}</button>`).join('')}</div>
     <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
+  if(st.modal==='scene'){const D=deathOn();h=`<h2>Room ${info(D.id).room} · ${esc(info(D.id).name)}</h2><p>You go in with the torch. The team has been and gone. Nobody has tidied.</p>
+    <ul class="crate">${D.cl.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ul><p class="hint">It’s all in ${esc(first(D.id))}’s file now, under Heard.</p><button class="go" data-close="1">Back to the hall</button>`}
   if(st.modal==='crate'){const c=crateToday()||{n:0,state:'gone',res:{},got:{}},me=!c.me&&c.n>0&&['open','hand'].includes(c.state)?`<button data-cme="1">Take one for yourself<small>you have ${st.food}</small></button>`:'';
     if(c.state==='open')h=`<h2>The supply crate</h2><p>A crate by the stairwell door, stamped FLOOR 7. <b>${c.n} rations</b> inside, and seven of you on the floor. Whoever doesn’t eat today will feel it tomorrow.</p>
       <div class="choice"><button data-chand="1">Hand them out<small>go door to door, you choose · free</small></button><button data-cwatch="1" ${st.hour+CRATE.watchHrs>HOURS?'disabled':''}>Watch the crate<small>hide by the stairwell and see who comes · ${CRATE.watchHrs} hr</small></button><button data-cleave="1">Leave it<small>let them sort it out themselves</small></button></div>${me}<button data-close="1">Back to the hall</button>`;
@@ -2652,11 +2757,11 @@ function drawModal(){
   if(st.modal==='morning')h=`<h2>Morning, day ${st.day}</h2>${st.morning.map(l=>`<p>${l}</p>`).join('')}<button class="go" data-close="1">Open your door</button>`;
   if(st.modal==='end'&&eph!=='file')h=endHTML();
   else if(st.modal==='end'){
-    const e=st.end,E=ENDINGS.find(x=>x.id===e.id)||ENDINGS[ENDINGS.length-1],ps=present(),nh=ps.filter(x=>!x.inf&&!x.mim).length,wrongOne=st.res.find(x=>x.out&&!x.pos),fd=foundEndings();
+    const e=st.end,E=ENDINGS.find(x=>x.id===e.id)||ENDINGS[ENDINGS.length-1],ps=present(),nh=ps.filter(x=>!x.inf&&!x.mim).length,wrongOne=st.res.find(x=>x.out&&!x.pos&&!x.dead&&!x.caught),fd=foundEndings();
     const win=E.tone!=='bad';
     h=`<p class="etone ${E.tone}">${TONE[E.tone]} · ending ${ENDINGS.indexOf(E)+1} of ${ENDINGS.length} · ${esc(dk().t)}</p><h2>${esc(E.t)}</h2>${e.m.map(l=>`<p>${l}</p>`).join('')}<p>${esc(E.x(wrongOne))}</p>
     <p><b>${win?'You held the floor.':'You lost the floor.'}</b> Clean neighbours who walked out: ${win?nh:0} of 6. Wrong calls: ${st.wrong}.</p>
-    <div class="scroll"><table><thead><tr><th>Room</th><th>Neighbour</th><th>Truth</th><th>Secret</th></tr></thead><tbody>${st.res.map(x=>`<tr><td>${info(x.id).room}</td><td>${esc(info(x.id).name)}</td><td>${x.mim?(x.out?`Removed day ${x.outDay}. Not ${esc(first(x.id))}: something wearing them`:`Not ${esc(first(x.id))}. Something wearing them since day ${x.mim}`):x.out?`Removed day ${x.outDay}, ${x.pos?'infected':'clean'}`:x.inf?`Infected, stage ${x.inf}`:'Clean'}</td><td>${x.sec?esc(SEC[x.id].what)+(x.conf?' (confessed)':''):'None'}</td></tr>`).join('')}<tr><td>707</td><td>You</td><td>${e.why==='exposed'?'Turned':meS()?`Infected, stage ${meS()}`:'Clean'}${st.bite?' (bitten)':''}</td><td>None</td></tr></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Room</th><th>Neighbour</th><th>Truth</th><th>Secret</th></tr></thead><tbody>${st.res.map(x=>`<tr><td>${info(x.id).room}</td><td>${esc(info(x.id).name)}</td><td>${(x.mim?(x.out?`Removed day ${x.outDay}. Not ${esc(first(x.id))}: something wearing them`:`Not ${esc(first(x.id))}. Something wearing them since day ${x.mim}`):(x.dead?`Found dead day ${x.dead}, ${{sick:'killed by something on the floor',fight:'killed in a fight',natural:'natural causes'}[st.death.v.c]}`:x.out?`Removed day ${x.outDay}, ${x.pos?'infected':'clean'}`:x.inf?`Infected, stage ${x.inf}`:'Clean'))+(deathOn()&&st.death.v.k===x.id&&st.death.v.c!=='natural'?` · killed ${esc(first(st.death.v.id))}${x.caught?' (held)':''}`:'')}</td><td>${x.sec?esc(SEC[x.id].what)+(x.conf?' (confessed)':''):'None'}</td></tr>`).join('')}<tr><td>707</td><td>You</td><td>${e.why==='exposed'?'Turned':meS()?`Infected, stage ${meS()}`:'Clean'}${st.bite?' (bitten)':''}</td><td>None</td></tr></tbody></table></div>
     <details class="found"><summary>Endings found: ${fd.length} of ${ENDINGS.length}</summary><ul>${ENDINGS.map(x=>fd.includes(x.id)?`<li class="${x.tone}${x.id===E.id?' now':''}"><b>${esc(x.t)}</b><span>${esc(x.hint)}</span></li>`:`<li class="locked"><b>? ? ?</b><span>${esc(x.hint)}</span></li>`).join('')}</ul></details>
     <button class="go" data-new="1">New quarantine</button>`;
   }
@@ -2664,7 +2769,7 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext],[data-crate],[data-chand],[data-cwatch],[data-cleave],[data-cgive],[data-cme],[data-cdone]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext],[data-crate],[data-chand],[data-cwatch],[data-cleave],[data-cgive],[data-cme],[data-cdone],[data-scene]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
@@ -2678,6 +2783,7 @@ document.addEventListener('click',e=>{
   else if(d.cme){const c=crateToday();if(c&&!c.me&&c.n>0){c.me=true;c.n--;st.food++;sfx.page();render()}}
   else if(d.cdone){const c=crateToday();if(c){crateClose(c,'given');st.modal='';st.flash=c.n>0?`You put the crate away with ${c.n} still in it, for whoever comes.`:'The crate is empty. You fold it flat and leave it by the stairwell.';render()}}
   else if(d.cwatch)crateWatch();
+  else if(d.scene)examineScene();
   else if(d.cleave){const c=crateToday();if(c){c.state='left';st.modal='';st.flash='You leave the crate where it is. Let them sort it out. You’ll hear about it in the morning.';render()}}
   else if(d.endnext){st.end.ph=d.endnext;sfx.page();render();$('modal').scrollTop=0}
   else if(d.look)lookOut();
