@@ -163,7 +163,7 @@ body.ending #stat,body.ending #panel,body.ending #nbtn{visibility:hidden}
 .paper .lede{font-style:italic;font-size:16px}
 .fates{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.4}
 .fates li{border-top:1px solid #b5ab88;padding-top:7px}.fates b{display:block;font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a2e34}
-.crate{list-style:none;margin:0;padding:0;display:grid;gap:8px}.crate li{display:flex;flex-direction:column;gap:4px;border-top:1px solid #b5ab88;padding-top:7px;font-size:15px}.crate li b{font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a2e34}.crate li button{align-self:flex-start}
+.seats{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.seats span{border:1px solid #b5ab88;padding:3px 7px;font-size:13px;display:flex;flex-direction:column;align-items:center}.seats span b{font-size:11px;opacity:.7}.seats .door{border-style:dashed;opacity:.6;justify-content:center}.crate{list-style:none;margin:0;padding:0;display:grid;gap:8px}.crate li{display:flex;flex-direction:column;gap:4px;border-top:1px solid #b5ab88;padding-top:7px;font-size:15px}.crate li b{font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a2e34}.crate li button{align-self:flex-start}
 .fates li.you{border-top:2px solid #1c1810}
 .paper button{background:#2a2414;color:var(--paper);border-color:#2a2414}
 
@@ -355,7 +355,7 @@ function fresh(diff){
   let ids=shuf(pool).slice(0,n);const sids=shuf(pool).slice(0,2);
   if(ids.includes('ilse')&&ids.includes('edda')){const alt=pool.find(x=>!ids.includes(x)&&!TWIN[x]);ids=ids.filter(x=>x!=='edda');if(alt)ids.push(alt)}
   return {diff,day:1,hour:0,me:0,bite:false,evid:[],here:null,wrong:0,modal:'intro',flash:'',talk:[],asked:{},hallLine:pick(HALL),entry:'',busy:false,shut:{},seen:0,cast,
-    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0,del:CRATE.days.map(([a,b])=>rnd()<.5?a:b),crate:null,death:{d:DEATH.days[0]+Math.floor(rnd()*(DEATH.days[1]-DEATH.days[0]+1)),v:null}};
+    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0,del:CRATE.days.map(([a,b])=>rnd()<.5?a:b),crate:null,meet:{d:MEET.days[0]+Math.floor(rnd()*(MEET.days[1]-MEET.days[0]+1))},death:{d:DEATH.days[0]+Math.floor(rnd()*(DEATH.days[1]-DEATH.days[0]+1)),v:null}};
 }
 function tipFor(p){
   const S=SEC[p.id];if(!S.tip)return '';
@@ -1092,6 +1092,7 @@ function nightFall(id,pre){
   if(crateDays().includes(st.day+1)){st.crate={d:st.day+1,n:CRATE.n,state:'open',got:{},res:{},me:false};
     m.push(`A supply crate was left at the stairwell door in the night, stamped FLOOR 7. <b>${CRATE.n} rations. There are seven of you.</b>`)}
   if(st.death&&!st.death.v&&st.day+1>=st.death.d)deathFall(m);
+  if(st.meet&&st.meet.d===st.day+1)m.push('A notice is taped to the stairwell door: <b>FLOOR MEETING, in the hall, this afternoon.</b> Bring a chair. Attendance is requested by the Residents’ Office.');
   st.day++;st.hour=st.hungry===st.day?1:0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
   const ni=present().filter(x=>x.inf||x.mim).length,nh=present().length-ni;
   if(ni&&ni>=nh)return finish('overrun',m);
@@ -1322,6 +1323,64 @@ function whereAns(p){const D=deathOn(),V=first(D.id),vr=info(D.id).room,q=`"Wher
   return {q,say:t,note:t,brief:'Where: in bed, heard nothing'};
 }
 /** What the case file and the paper say about the one who died, and who did it. */
+/* ---------- the floor meeting: one afternoon everyone sits in the hall, and you watch ---------- */
+/* days: the mornings it can be called on. pair: chance two of the changed sit together. echo: chance the impostor repeats the last speaker. */
+const MEET={days:[4,8],pair:.7,echo:.7};
+/* What you can put to the floor. hits: whose secret it touches. */
+const TOPIC={
+ chain:{q:'Nobody opens their door after curfew. Not to anyone. Agreed?',l:'Doors stay shut after curfew',hits:['danny','gus','noor','otto','jules','abe','theo'],
+  yes:['Yes. I don’t care who it sounds like.','Agreed. I don’t open it for my own mother.','Fine by me. I sleep with a chair against mine anyway.'],
+  no:['And if someone needs help in the night? We just listen?','What if it’s a fire? Be sensible.'],
+  push:['Why? What are you expecting to hear out there?','You can’t make rules about my door.']},
+ hands:{q:'From tomorrow, I check everyone’s hands. Every day.',l:'Daily hand checks',hits:['ruth','ilse','wren','marta'],
+  yes:['Good. Check mine first, I’ve nothing to hide.','Yes. It’s the only thing that tells.','Do it. I’d rather know.'],
+  no:['Every day? That’s a lot of touching, for a sickness.','You’ll wear your torch out doing that.'],
+  push:['I’m not a suspect. I’m not doing that.','Who made you the doctor?']},
+ food:{q:'All the rations go in one place, and I hand them out.',l:'One store for the rations',hits:['lev','pip','priya','edda','marta'],
+  yes:['Yes. Fair shares. Somebody’s been taking two.','Good. I don’t want to fight anyone for a tin.'],
+  no:['And who checks the warden?','I’d rather keep mine where I can see it.'],
+  push:['No. I look after my own.','Why do you need to know what’s in my room?']}};
+const meetOn=()=>st.meet&&st.meet.d===st.day;
+/** Who sits where. The changed drift together; the twins never sit apart; a secret takes the chair by the stairwell. */
+function meetSeats(){const ps=present().map(p=>p.id),bad=ps.filter(id=>{const p=P(id);return p.inf>=2||p.mim}),out=[],left=ps.slice().sort(()=>rnd()-.5);
+  const take=id=>{const i=left.indexOf(id);if(i>=0){left.splice(i,1);out.push(id)}};
+  while(left.length){const id=left[0];take(id);
+    if(TWIN[id])take(TWIN[id]);
+    if(bad.includes(id)&&rnd()<MEET.pair){const o=bad.find(x=>x!==id&&left.includes(x));if(o)take(o)}}
+  const hid=out.filter(id=>{const p=P(id);return p.sec&&!p.conf&&!p.inf&&!p.mim&&!TWIN[id]});
+  if(hid.length&&rnd()<.6){const h=pick(hid);out.splice(out.indexOf(h),1);out.push(h)}
+  return out}
+function meetStart(){if(!meetOn()||st.meet.done||st.hour>=HOURS)return;st.hour++;const M=st.meet;M.seat=meetSeats();M.ph='seat';M.done=true;
+  const obs=[],bad=id=>{const p=P(id);return p&&(p.inf>=2||p.mim)};
+  M.seat.forEach((id,i)=>{const n=M.seat[i+1];if(!n)return;
+    if(TWIN[id]===n)obs.push({id,t:`${first(id)} and ${first(n)} sit together, as always, sharing one blanket.`,s:`Sat with ${first(n)}, as always`});
+    else if(bad(id)&&bad(n)){obs.push({id,t:`${first(id)} and ${first(n)} sit close together, knees touching. Neither seems to notice.`,s:`Sat pressed close to ${first(n)} ${FLAG}`},{id:n,hide:1,t:`${first(n)} and ${first(id)} sit close together, knees touching. Neither seems to notice.`,s:`Sat pressed close to ${first(id)} ${FLAG}`})}});
+  const last=M.seat[M.seat.length-1],lp=P(last);
+  if(lp&&lp.sec&&!lp.conf&&!lp.inf&&!lp.mim)obs.push({id:last,t:`${first(last)} takes the chair nearest the stairwell door, and keeps looking at it.`,s:'Sat by the stairwell door, watching it'});
+  M.obs=obs;obs.forEach(o=>(st.notes[o.id]=st.notes[o.id]||[]).push({d:st.day,k:'meet',t:o.t,s:o.s}));
+  st.modal='meet';G.door=G.peep=null;sfx.steps(5,0,.5);render()}
+/** Put one question to the floor. Everyone answers in seat order, and the way they answer is the clue. */
+function meetAsk(k){const M=st.meet,T=TOPIC[k];if(!M||M.ph!=='seat'||!T)return;M.topic=k;M.ph='done';const out=[];let prev=null;
+  M.seat.forEach(id=>{const p=P(id);if(!p||p.out)return;let say,s,obs='';
+    if(p.inf===3){say='';obs=`${first(id)} says nothing. They stare at the stairwell door the whole time, smiling a little.`;s=`Said nothing, stared at the stairwell ${FLAG}`}
+    else if(p.mim&&prev&&rnd()<MEET.echo){say=prev.say;obs=`A beat after ${first(prev.id)}, in nearly the same voice.`;s=`Repeated ${first(prev.id)}’s words ${FLAG}`}
+    else if(p.mim||p.inf===2||(p.inf===1&&rnd()<.4)){say=pick(['Yes. Of course. Whatever you think is best.','Agreed. Completely. Lovely idea.','Yes. Yes. Everyone should.']);obs='They agree before you finish asking.';s=`Agreed before I finished asking ${FLAG}`}
+    else if(p.sec&&!p.conf&&T.hits.includes(id)){if(rnd()<.5){say=pick(T.push);s=`Pushed back hard on ${T.l.toLowerCase()}`}else{say='';obs=`${first(id)} goes quiet and won’t look at you.`;s=`Went quiet at ${T.l.toLowerCase()}`}}
+    else if(id==='pip'){say=pick(['Okay. If you say so.','Can I sit next to you, though?']);s='Went along with it, quietly'}
+    else if(rnd()<.65){say=pick(T.yes);s=`Agreed with ${T.l.toLowerCase()}`}
+    else{say=pick(T.no);s=`Doubted ${T.l.toLowerCase()}, gave a reason`}
+    const t=(say?`“${say}”`:'')+(obs?(say?' ':'')+obs:'');out.push({id,say,t,s});if(say)prev={id,say};
+    (st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'meet',t:`Floor meeting, “${T.l}”: ${t}`,s})});
+  M.ans=out;M.done=true;sfx.page();render()}
+function meetHTML(){const M=st.meet;
+  const seats=`<p class="seats">${M.seat.map(id=>`<span><b>${info(id).room}</b>${esc(first(id))}</span>`).join('')}<span class="door">stairwell</span></p>`;
+  if(M.ph==='seat')return `<h2>Floor meeting</h2><p>Chairs from every unit, in a line down the hall. Everyone came. Nobody takes their coat off.</p>${seats}
+    ${M.obs.length?`<ul class="crate">${M.obs.filter(o=>!o.hide).map(o=>`<li><span>${esc(o.t)}</span></li>`).join('')}</ul>`:'<p class="hint">Nothing odd in where they sit. Not yet.</p>'}
+    <p>They’re waiting for you to say something. Put one question to the floor:</p>
+    <div class="choice">${Object.entries(TOPIC).map(([k,T])=>`<button data-mtopic="${k}">${esc(T.q)}<small>${esc(T.l)}</small></button>`).join('')}</div><button data-close="1">Say nothing. Chairs back inside</button>`;
+  return `<h2>Floor meeting</h2><p class="hint">You: “${esc(TOPIC[M.topic].q)}”</p>${seats}
+    <ul class="crate">${M.ans.map(a=>`<li><b>${info(a.id).room} · ${esc(info(a.id).name)}</b><span>${esc(a.t)}</span></li>`).join('')}</ul>
+    <p class="hint">It’s in everyone’s file now, under Talk.</p><button class="go" data-close="1">Chairs back inside</button>`}
 function deathFate(x){const D=deathOn(),F=first(x.id),vr=info(x.id).room;
   if(D.c==='natural')return `Found dead in ${vr} on day ${x.dead}. Heart failure, the coroner wrote, weeks later. Nobody did it. ${x.sec?'What they had been hiding was still in the room when it was cleared.':'Nobody had known how ill they were.'}`;
   const K=first(D.k);
@@ -2581,10 +2640,10 @@ function rot(text,seed){
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
 /* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
-const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw','crate','where']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark','scare']],['heard','Heard',['about','slip','scene']]];
+const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw','crate','where','meet']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark','scare']],['heard','Heard',['about','slip','scene']]];
 const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole, or an ear to the door',night:'Nights and after curfew',heard:'What others say about them'};
 const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
-const NLAB={scene:'the scene, and witnesses',where:'where were you',listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',crate:'the supply crate',scare:'ran into me in the dark',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+const NLAB={meet:'the floor meeting',scene:'the scene, and witnesses',where:'where were you',listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',crate:'the supply crate',scare:'ran into me in the dark',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
 /* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
 function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
 function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
@@ -2704,7 +2763,7 @@ function render(){
     <div class="row"><span class="hint">${T.i+1} of ${T.segs.length}</span><button class="go" data-tvnext="1">${lastS?'Turn it off':'Keep watching'}</button></div>`;
   }else{deliverSlip();
     $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to the cold emergency light. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
-    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span>${crateToday()&&['open','hand'].includes(crateToday().state)?`<button class="slim go" data-crate="1">Supply crate<small>${crateToday().n} left</small></button>`:''}${deathOn()&&!st.death.v.seen?`<button class="slim go" data-scene="1">Examine ${info(st.death.v.id).room}<small>1 hr</small></button>`:''}<button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
+    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span>${crateToday()&&['open','hand'].includes(crateToday().state)?`<button class="slim go" data-crate="1">Supply crate<small>${crateToday().n} left</small></button>`:''}${meetOn()&&!st.meet.done?`<button class="slim go" data-meet="1">Floor meeting<small>1 hr</small></button>`:''}${deathOn()&&!st.death.v.seen?`<button class="slim go" data-scene="1">Examine ${info(st.death.v.id).room}<small>1 hr</small></button>`:''}<button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
   }
   const total=Object.values(st.notes).reduce((a,n)=>a+n.length,0);
   if(!$('book').hidden)st.seen=total;
@@ -2745,6 +2804,7 @@ function drawModal(){
   if(st.modal==='curfew')h=`<h2>Curfew, day ${st.day}</h2><p>Who do you report to the hazmat team tonight? Then lock up. The night is long, and people knock.</p>
     <div class="picks">${present().map(x=>`<button class="warn" data-report="${x.id}">${info(x.id).room} · ${esc(info(x.id).name)}</button>`).join('')}</div>
     <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
+  if(st.modal==='meet')h=meetHTML();
   if(st.modal==='scene'){const D=deathOn();h=`<h2>Room ${info(D.id).room} · ${esc(info(D.id).name)}</h2><p>You go in with the torch. The team has been and gone. Nobody has tidied.</p>
     <ul class="crate">${D.cl.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ul><p class="hint">It’s all in ${esc(first(D.id))}’s file now, under Heard.</p><button class="go" data-close="1">Back to the hall</button>`}
   if(st.modal==='crate'){const c=crateToday()||{n:0,state:'gone',res:{},got:{}},me=!c.me&&c.n>0&&['open','hand'].includes(c.state)?`<button data-cme="1">Take one for yourself<small>you have ${st.food}</small></button>`:'';
@@ -2769,7 +2829,7 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext],[data-crate],[data-chand],[data-cwatch],[data-cleave],[data-cgive],[data-cme],[data-cdone],[data-scene]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext],[data-crate],[data-chand],[data-cwatch],[data-cleave],[data-cgive],[data-cme],[data-cdone],[data-scene],[data-meet],[data-mtopic]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
@@ -2784,6 +2844,8 @@ document.addEventListener('click',e=>{
   else if(d.cdone){const c=crateToday();if(c){crateClose(c,'given');st.modal='';st.flash=c.n>0?`You put the crate away with ${c.n} still in it, for whoever comes.`:'The crate is empty. You fold it flat and leave it by the stairwell.';render()}}
   else if(d.cwatch)crateWatch();
   else if(d.scene)examineScene();
+  else if(d.meet)meetStart();
+  else if(d.mtopic)meetAsk(d.mtopic);
   else if(d.cleave){const c=crateToday();if(c){c.state='left';st.modal='';st.flash='You leave the crate where it is. Let them sort it out. You’ll hear about it in the morning.';render()}}
   else if(d.endnext){st.end.ph=d.endnext;sfx.page();render();$('modal').scrollTop=0}
   else if(d.look)lookOut();
