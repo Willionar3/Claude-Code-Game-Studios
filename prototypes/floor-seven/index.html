@@ -163,6 +163,7 @@ body.ending #stat,body.ending #panel,body.ending #nbtn{visibility:hidden}
 .paper .lede{font-style:italic;font-size:16px}
 .fates{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.4}
 .fates li{border-top:1px solid #b5ab88;padding-top:7px}.fates b{display:block;font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a2e34}
+.crate{list-style:none;margin:0;padding:0;display:grid;gap:8px}.crate li{display:flex;flex-direction:column;gap:4px;border-top:1px solid #b5ab88;padding-top:7px;font-size:15px}.crate li b{font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a2e34}.crate li button{align-self:flex-start}
 .fates li.you{border-top:2px solid #1c1810}
 .paper button{background:#2a2414;color:var(--paper);border-color:#2a2414}
 
@@ -353,7 +354,7 @@ function fresh(diff){
   let ids=shuf(pool).slice(0,n);const sids=shuf(pool).slice(0,2);
   if(ids.includes('ilse')&&ids.includes('edda')){const alt=pool.find(x=>!ids.includes(x)&&!TWIN[x]);ids=ids.filter(x=>x!=='edda');if(alt)ids.push(alt)}
   return {diff,day:1,hour:0,me:0,bite:false,evid:[],here:null,wrong:0,modal:'intro',flash:'',talk:[],asked:{},hallLine:pick(HALL),entry:'',busy:false,shut:{},seen:0,cast,
-    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0};
+    res:pool.map(id=>({id,inf:ids.includes(id)?1:0,sec:sids.includes(id),conf:false,out:false,outDay:0,pos:false})),notes:{},mark:{},morning:[],end:null,food:SUP.food,dose:SUP.dose,batt:SUP.batt,cut:null,freeQ:0,hungry:0,del:CRATE.days.map(([a,b])=>rnd()<.5?a:b),crate:null};
 }
 function tipFor(p){
   const S=SEC[p.id];if(!S.tip)return '';
@@ -547,6 +548,7 @@ function enter(id){
   if(p.inf===3&&rnd()<.5){sfx.knock(3,0,.3);G.shake={id,t:now()};st.flash=`${info(id).room} stays shut. You can hear breathing on the other side, slow and wet, right against the door.`;return render()}
   st.here=id;st.talk=[];st.flash='';sfx.knock(2,0,.22,.7);sfx.chain(.55);
   st.entry=`${first(id)} opens the door as far as the chain allows. The room behind smells of ${pick(['bleach','old coffee','radiator dust','something sweet, like fruit going over'])}.`;
+  if(p.hungry===st.day&&!p.inf&&!p.mim)st.entry+=' They look hungry, and short with you.';
   if(st.spied&&st.spied[id]===st.day)st.entry+=` "Were you looking through my door just now? I saw the light change under it."`;
   G.peep=null;G.door=null;resetA();A.rev=now();render();
 }
@@ -1072,6 +1074,14 @@ function nightFall(id,pre){
     m.push(`A notice is taped to the stairwell door: <b>power to the seventh floor will be cut from ${f+2}:00 to ${f+2+SUP.cutLen}:00 pm today.</b> Keep a torch by you.`)}
   st.freeQ=0;
   st.res.forEach(x=>x.pr=(x.pr||0)*.4);
+  {const c=crateToday();if(c&&c.state==='hand')crateClose(c,'given');if(c&&(c.state==='open'||c.state==='left')){const ev=crateSim(c);crateClose(c,'left');
+    const hoard=ev.filter(e=>e.k==='hoard'),none=ev.filter(e=>e.k==='past'||e.k==='mim'),late=ev.filter(e=>e.k==='none');
+    m.push(`The supply crate by the stairwell is empty now.${hoard.length?` ${hoard.map(e=>first(e.id)).join(' and ')} took more than one, and somebody saw.`:''}${late.length?` ${late.map(e=>first(e.id)).join(' and ')} got there after it was gone.`:''}${none.length?` ${none.map(e=>info(e.id).room).join(' and ')} never came for theirs.`:''}`);
+    ev.forEach(e=>{if(e.k==='hoard'||e.k==='none')(st.notes[e.id]=st.notes[e.id]||[]).push({d:st.day,k:'crate',t:e.t,s:e.s});
+      if(e.k==='past'||e.k==='mim')(st.notes[e.id]=st.notes[e.id]||[]).push({d:st.day,k:'crate',t:`Never came to the crate for their ration.`,s:`Never came for their ration ${FLAG}`})})}}
+  st.res.forEach(x=>{if(x.hungry===st.day+1)x.pr=Math.max(x.pr||0,CRATE.hungryPr)});
+  if(crateDays().includes(st.day+1)){st.crate={d:st.day+1,n:CRATE.n,state:'open',got:{},res:{},me:false};
+    m.push(`A supply crate was left at the stairwell door in the night, stamped FLOOR 7. <b>${CRATE.n} rations. There are seven of you.</b>`)}
   st.day++;st.hour=st.hungry===st.day?1:0;st.asked={};st.here=null;st.flash='';G.self=0;st.hallLine=pick(meS()>=2&&rnd()<.6?HALL_SICK:HALL);
   const ni=present().filter(x=>x.inf||x.mim).length,nh=present().length-ni;
   if(ni&&ni>=nh)return finish('overrun',m);
@@ -1187,6 +1197,40 @@ function drawSlip0(s,t){
   cx.restore();
   txt('No name. Just the paper.',400,66,16,'#b8ac88');
 }
+/* ---------- the supply crate: not enough for everyone, and the sick aren't hungry ---------- */
+/* days: two windows, one delivery in each. n: rations in the crate. hungryPr: patience a skipped neighbour starts the next day on. */
+const CRATE={days:[[4,5],[8,9]],n:4,hungryPr:45,watchHrs:1};
+const crateDays=()=>st.del||(st.del=CRATE.days.map(([a,b])=>rnd()<.5?a:b));
+const crateToday=()=>st.crate&&st.crate.d===st.day?st.crate:null;
+/** How one neighbour takes a ration from your hand. ok:false means they hand it back. */
+function crateReact(p){
+  const F=first(p.id),s=p.inf||0,sec=p.sec&&!p.conf;
+  if(p.mim)return {ok:true,t:`"Thank you. That’s very kind." ${F} takes it in both hands and sets it down on the shelf by the door, unopened, squared to the edge.`,s:`Took a ration, set it down unopened ${FLAG}`};
+  if(s>=2||s===1&&rnd()<.5)return {ok:false,t:pick([`"I’m not hungry." ${F} smiles. "I haven’t been hungry for days. Give mine to someone who is."`,`${F} looks at the ration as if they’ve never seen one. "Oh. No. I don’t need that any more."`]),s:`Turned down food: “not hungry for days” ${FLAG}`};
+  if(sec&&p.id==='lev')return {ok:true,t:`"Only one?" Lev’s eyes go to the crate. "Could you spare two? For later. You never know." He takes it fast.`,s:'Asked for two rations, “for later”'};
+  if(sec&&p.id==='pip')return {ok:true,t:'"Can I have one for Mum as well?" Pip holds out both hands. "She’s asleep. She’ll be hungry when she wakes up."',s:'Asked for a second ration, “for Mum”'};
+  return {ok:true,t:pick([`${F} nearly cries. "Thank you. Thank you. I was rationing crackers."`,`${F} tears it open right there at the chain and eats half of it standing up.`,`"You’re a saint." ${F} holds it against their chest like it might be taken back.`]),s:'Took a ration, starving and grateful'};
+}
+/** Who takes what when nobody hands it out. Each entry: {id,k,t}. Changes the crate as it goes. */
+function crateSim(c){
+  const out=[];
+  shufArr(present()).forEach(p=>{if(c.got[p.id])return;const F=first(p.id),s=p.inf||0;
+    if(p.mim){out.push({id:p.id,k:'mim',t:`${F} picks a ration up, turns it over twice, and puts it back exactly where it was.`,s:`At the crate: picked a ration up, put it back ${FLAG}`,flag:1})}
+    else if(s>=2||s===1&&rnd()<.5){out.push({id:p.id,k:'past',t:`${F} walks right past the crate without looking at it.`,s:`Walked past the food crate, didn’t look ${FLAG}`,flag:1})}
+    else if(c.n<=0){out.push({id:p.id,k:'none',t:`${F} gets there last. The crate is empty. They stand over it for a long time.`,s:'Got to the crate too late: nothing left'})}
+    else if(p.sec&&!p.conf&&p.id==='lev'&&c.n>1){const k=Math.min(3,c.n);c.n-=k;c.got[p.id]=1;out.push({id:p.id,k:'hoard',t:`Lev takes ${k===2?'two':'three'} rations and tucks them inside his coat, looking up and down the hall.`,s:`Took ${k===2?'two':'three'} rations from the crate, hid them in his coat`})}
+    else{c.n--;c.got[p.id]=1;out.push({id:p.id,k:'took',t:`${F} takes one ration and hurries back inside.`,s:'Took one ration from the crate'})}});
+  return out;
+}
+const shufArr=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/** Healthy neighbours left without food go into tomorrow hungry. */
+function crateClose(c,state){c.state=state;present().forEach(p=>{if(!c.got[p.id]&&!p.inf&&!p.mim)p.hungry=st.day+1})}
+function crateGive(id){const c=crateToday(),p=P(id);if(!c||c.state!=='hand'||c.n<=0||c.got[id]||c.res[id]||!p)return;
+  const r=crateReact(p);c.res[id]=r.t;if(r.ok){c.n--;c.got[id]=1;p.pr=Math.max(0,(p.pr||0)-30)}
+  (st.notes[id]=st.notes[id]||[]).push({d:st.day,k:'crate',t:`Offered a ration from the crate. ${r.t}`,s:r.s});sfx.page();render()}
+function crateWatch(){const c=crateToday();if(!c||c.state!=='open'||st.hour+CRATE.watchHrs>HOURS)return;st.hour+=CRATE.watchHrs;
+  const ev=crateSim(c);c.seen=ev;ev.forEach(e=>(st.notes[e.id]=st.notes[e.id]||[]).push({d:st.day,k:'crate',t:`Watching the crate: ${e.t}`,s:e.s}));
+  crateClose(c,'watched');sfx.steps(4,0,.5);render()}
 /* ---------- endings: decided by how the week went, not just whether you survived ---------- */
 const ENDINGS=[
  {id:'clean',t:'Not one innocent',tone:'good',hint:'Win without reporting a single innocent.',x:()=>'Every call you made was right. The sick went in the van, the frightened went home, and you walk out clean. The intercom says nothing as you go. It doesn’t need to.'},
@@ -1421,6 +1465,7 @@ function drawHall(t){
   cx.globalCompositeOperation='source-over';
   darkness(bp[0][0],bp[0][1]+60,60,520,.86);
   if(G.mp&&now()-G.mp.at<4&&!touch){cx.globalCompositeOperation='lighter';glow(G.mp.x,G.mp.y,130,'rgba(255,245,220,A)',.17);glow(G.mp.x,G.mp.y,50,'rgba(255,250,235,A)',.1);cx.globalCompositeOperation='source-over'}
+  {const c=crateToday();if(c&&['open','hand'].includes(c.state)){shape([[420,252],[462,252],[464,276],[418,276]],{fill:'#8a6a3a',lw:2.5,seed:2300});shape([[420,252],[430,244],[470,244],[462,252]],{fill:'#a08048',lw:2,seed:2301});shape([[462,252],[470,244],[472,268],[464,276]],{fill:'#6a5028',lw:2,seed:2302});txt('7',441,264,13,'#2a1a0a')}}
   if(L<.9){cx.fillStyle=`rgba(4,3,1,${(1-L)*.65})`;cx.fillRect(-800,-800,2400,2100)}
   if(cur){cx.fillStyle='rgba(120,8,14,.22)';cx.fillRect(-800,-800,2400,2100)}
   if(st.modal==='end'&&st.end)endScene(t);else ghost(t);
@@ -2433,10 +2478,10 @@ function rot(text,seed){
   return text.split(' ').map((w,j)=>u(j*1.7+3)<(s===3?.45:.22)?`<span class="rot">${ROT[Math.floor(u(j*2.9+11)*ROT.length)]}</span>`:esc(w)).join(' ');
 }
 /* ---------- the notebook: an evidence grid up front, a dossier per neighbour behind it ---------- */
-const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark','scare']],['heard','Heard',['about','slip']]];
+const NBC=[['talk','Talk',['story','confront','press','pr','asked','gift','hw','crate']],['hands','Hands',['hands']],['eyes','Eyes',['eyes','photo']],['obj','Item',['obj']],['peep','Peep',['peep','listen']],['night','Night',['night','dark','scare']],['heard','Heard',['about','slip']]];
 const NBL={talk:'Their story, and how they took the questions',hands:'Hands',eyes:'Eyes, under the light',obj:'What they showed me',peep:'Through the peephole, or an ear to the door',night:'Nights and after curfew',heard:'What others say about them'};
 const colOf=k=>(NBC.find(c=>c[2].includes(k))||NBC[0])[0];
-const NLAB={listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',scare:'ran into me in the dark',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
+const NLAB={listen:'ear to the door',hw:'handwriting',gift:'given something',photo:'against the photo',dark:'after curfew',crate:'the supply crate',scare:'ran into me in the dark',slip:'under my door',pr:'pushed too far',confront:'confronted',press:'pressed',asked:'asked about others'};
 /* Every version of their story you've heard, from them or from others. Only what you were told: nothing it shows is hidden truth. */
 function versions(id){const r=info(id);return (st.evid||[]).filter(e=>e.about===id&&(e.t==='story'||e.t==='told')).map(e=>({src:e.t==='told'?first(e.src):'Them, to you',d:e.d,a:r.a[e.a],b:r.b[e.b]}))}
 function clash(id){const v=versions(id);if(v.length<2)return null;const A=[...new Set(v.map(x=>x.a))],B=[...new Set(v.map(x=>x.b))];return A.length>1||B.length>1?{v,A,B}:null}
@@ -2556,7 +2601,7 @@ function render(){
     <div class="row"><span class="hint">${T.i+1} of ${T.segs.length}</span><button class="go" data-tvnext="1">${lastS?'Turn it off':'Keep watching'}</button></div>`;
   }else{deliverSlip();
     $('panel').innerHTML=`<p class="say">${esc(st.flash||(h?'The bulbs click over to the cold emergency light. Everyone has to be behind a locked door. The hazmat line is waiting.':st.hallLine))}</p>
-    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span><button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
+    <div class="row">${h?`${peeksLeft()>0?`<span class="hint">You can still look through ${peeksLeft()===PEEKS?'two peepholes':'one more peephole'} before you call. ${touch?'Tap':'Click'} a door.</span>`:''}<button class="go" data-curfew="1">Make the call<small>report one neighbour, or no one</small></button>`:`<span class="hint">${touch?'Tap a door.':'Click a door, or press 1 to 6.'} Peepholes: ${peeksLeft()} of ${PEEKS} left today.</span>${crateToday()&&['open','hand'].includes(crateToday().state)?`<button class="slim go" data-crate="1">Supply crate<small>${crateToday().n} left</small></button>`:''}<button class="slim" data-self="1">Check yourself<small>1 hr</small></button><button class="slim" data-curfew="1">End the day early</button>`}</div>`;
   }
   const total=Object.values(st.notes).reduce((a,n)=>a+n.length,0);
   if(!$('book').hidden)st.seen=total;
@@ -2597,6 +2642,13 @@ function drawModal(){
   if(st.modal==='curfew')h=`<h2>Curfew, day ${st.day}</h2><p>Who do you report to the hazmat team tonight? Then lock up. The night is long, and people knock.</p>
     <div class="picks">${present().map(x=>`<button class="warn" data-report="${x.id}">${info(x.id).room} · ${esc(info(x.id).name)}</button>`).join('')}</div>
     <button data-report="">Report no one</button>${st.hour<HOURS?'<button data-close="1">Not yet, back to the hall</button>':''}`;
+  if(st.modal==='crate'){const c=crateToday()||{n:0,state:'gone',res:{},got:{}},me=!c.me&&c.n>0&&['open','hand'].includes(c.state)?`<button data-cme="1">Take one for yourself<small>you have ${st.food}</small></button>`:'';
+    if(c.state==='open')h=`<h2>The supply crate</h2><p>A crate by the stairwell door, stamped FLOOR 7. <b>${c.n} rations</b> inside, and seven of you on the floor. Whoever doesn’t eat today will feel it tomorrow.</p>
+      <div class="choice"><button data-chand="1">Hand them out<small>go door to door, you choose · free</small></button><button data-cwatch="1" ${st.hour+CRATE.watchHrs>HOURS?'disabled':''}>Watch the crate<small>hide by the stairwell and see who comes · ${CRATE.watchHrs} hr</small></button><button data-cleave="1">Leave it<small>let them sort it out themselves</small></button></div>${me}<button data-close="1">Back to the hall</button>`;
+    else if(c.state==='hand')h=`<h2>Handing out rations</h2><p><b>${c.n} left.</b> Knock, and hold one out through the chain.</p>
+      <ul class="crate">${present().map(p=>`<li><b>${info(p.id).room} · ${esc(info(p.id).name)}</b>${c.res[p.id]?`<span>${esc(c.res[p.id])}</span>`:`<button data-cgive="${p.id}" ${c.n<=0?'disabled':''}>Give a ration</button>`}</li>`).join('')}</ul>${me}<button class="go" data-cdone="1">Done. Put the crate away</button>`;
+    else if(c.state==='watched')h=`<h2>From behind the stairwell door</h2><p>You wait an hour in the dark, watching through the gap.</p><ul class="crate">${(c.seen||[]).map(e=>`<li><b>${info(e.id).room} · ${esc(info(e.id).name)}</b><span>${esc(e.t)}</span></li>`).join('')}</ul><p>${c.n>0?`${c.n} left in the crate.`:'The crate is empty.'}</p><button class="go" data-close="1">Back to the hall</button>`;
+    else h=`<h2>The supply crate</h2><p>There’s nothing more to do with it today.</p><button class="go" data-close="1">Back to the hall</button>`}
   if(st.modal==='morning')h=`<h2>Morning, day ${st.day}</h2>${st.morning.map(l=>`<p>${l}</p>`).join('')}<button class="go" data-close="1">Open your door</button>`;
   if(st.modal==='end'&&eph!=='file')h=endHTML();
   else if(st.modal==='end'){
@@ -2612,7 +2664,7 @@ function drawModal(){
   const b=sh.querySelector('button');if(b)b.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext]');
+  const g=e.target.closest('[data-door],[data-q],[data-leave],[data-curfew],[data-report],[data-close],[data-mark],[data-new],[data-back],[data-self],[data-unself],[data-nc],[data-nn],[data-ev],[data-unpick],[data-ab],[data-knock],[data-peek],[data-unpeek],[data-undoor],[data-mnext],[data-diff],[data-cont],[data-nbv],[data-photo],[data-give],[data-dose],[data-hw],[data-listen],[data-tv],[data-tvnext],[data-tvoff],[data-look],[data-verb],[data-endnext],[data-crate],[data-chand],[data-cwatch],[data-cleave],[data-cgive],[data-cme],[data-cdone]');
   if(!g)return;const d=g.dataset;
   ambStart();
   if('nbv' in d){G.nb=d.nbv||null;G.nbSec=d.sec||null;if(!G.nbSec)$('book').scrollTop=0;render();return}
@@ -2620,6 +2672,13 @@ document.addEventListener('click',e=>{
   else if(d.cont){const sv=st.saved;st=Object.assign(fresh(sv.diff),sv,{busy:false});if(st.modal==='intro')st.modal='';if(st.night)st.night.t0=now();if(st.morn)st.morn.t=now()-60;G.self=0;G.peep=G.door=null;resetA();render()}
   else if(d.back){A.view=null;render()}
   else if(d.verb){G.verb=d.verb;render()}
+  else if(d.crate){st.modal='crate';G.door=G.peep=null;render()}
+  else if(d.chand){const c=crateToday();if(c&&c.state==='open'){c.state='hand';render()}}
+  else if(d.cgive)crateGive(d.cgive);
+  else if(d.cme){const c=crateToday();if(c&&!c.me&&c.n>0){c.me=true;c.n--;st.food++;sfx.page();render()}}
+  else if(d.cdone){const c=crateToday();if(c){crateClose(c,'given');st.modal='';st.flash=c.n>0?`You put the crate away with ${c.n} still in it, for whoever comes.`:'The crate is empty. You fold it flat and leave it by the stairwell.';render()}}
+  else if(d.cwatch)crateWatch();
+  else if(d.cleave){const c=crateToday();if(c){c.state='left';st.modal='';st.flash='You leave the crate where it is. Let them sort it out. You’ll hear about it in the morning.';render()}}
   else if(d.endnext){st.end.ph=d.endnext;sfx.page();render();$('modal').scrollTop=0}
   else if(d.look)lookOut();
   else if(d.tvnext)newsNext();
