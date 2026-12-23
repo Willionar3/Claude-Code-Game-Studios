@@ -48,6 +48,8 @@ On the first six looks: "i dont like any of those. Make it look different to dev
 
 On the five tweaks: "generate different hair options and remove the letters on his sweatshirt"
 
+On the hairstyles: "lets do the same hair in black, with no yellow thing"
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you.
 
 **Genre:** Cooking and shop sim (management-tycoon)
