@@ -68,11 +68,15 @@ On the length: "24 days per kitchen"
 
 On the paths: "also Cobb has his own section, so he doesnt come with. The player can choose which legion member they want to follow first. At the end, the player can choose what path they want to follow and continue the storyline with. I think that the hints the player gets can point towards any of the legion members, so the player gets to accuse and replace whatever legion member they want to"
 
+After play, on Chapter 2: "the game feels pretty boring, all 6 modes do"
+
+On the five numbered fixes, all of them in all six kitchens: "I like all 5" (1: cook with your hands, a different gesture in each kitchen. 2: three or four orders at once, almost no waiting, and a big finish each day. 3: streaks of perfect bowls that build the music, the crowd and the tips, with a big move for each kitchen. 4: pick one of three cards each morning. 5: customers tell you a mood, not a recipe, and you learn what each regular likes.)
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
 
-**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop; tap the grill to start meat and to take it off. No hotkeys: typing is only for the names at the start. Chapter 2 is taps only, and each kitchen has its own (see Chapter 2).
+**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop; tap the grill to start meat and to take it off. No hotkeys: typing is only for the names at the start. In Chapter 2 you cook with your hands: each kitchen has its own swipe, flick, spin or slam (see Chapter 2).
 
 **Question:** Is juggling customers and shrinking prep bins fun for 24 days? *(guessed)*
 
@@ -103,15 +107,21 @@ On the paths: "also Cobb has his own section, so he doesnt come with. The player
 ## Chapter 2: the Legion of Bowls
 Someone at the table sells recipes to MegaLeaf. You work 24 days in each member's kitchen, in any order you like; Dev comes with you.
 
-| Member | Bowl | What it does | The kitchen |
-|---|---|---|---|
-| Cobb | Salad | It wakes you up | Plant it, pick it, and serve it before it wilts |
-| Marisol Vega | Burrito bowl | It keeps you moving | The line never stops: fill each bowl as it passes |
-| Dot Kowalski | Soup | It makes you feel better | Stir, salt and thin every pot; good pots carry over to tomorrow and tip more |
-| Layla Haddad | Mezze bowl | It brings a table together | One big bowl for the table: everyone must reach what they like, and not what they hate |
-| Luo Min | Rice bowl | It gets you through the day | The right order, the right flame, and keep tossing |
-| Sora Mori | Ramen | It surprises you | Start each thing at the right second, so it all lands at once |
+| Member | Bowl | What it does | What your hands do | Big move |
+|---|---|---|---|---|
+| Cobb | Salad | It wakes you up | Swipe to plant, swipe across ripe beds to pick several at once, before they wilt | Sunburst: every bed is ripe |
+| Marisol Vega | Burrito bowl | It keeps you moving | Flick toppings into bowls that never stop moving | Hold the doors: the line stops |
+| Dot Kowalski | Soup | It makes you feel better | Stir in circles, shake salt, tip stock, pour to the line; good pots carry over to tomorrow and tip more | Whisper: every pot is perfect, everybody calms down |
+| Layla Haddad | Mezze bowl | It brings a table together | Load the big bowl and spin it, so what each guest wants stops in front of them | Everybody dance: everyone gets what they want |
+| Luo Min | Rice bowl | It gets you through the day | Hold the wok over the fire, flick the food up to flip it, and catch it | Dragon fire: cooks everything, burns nothing |
+| Sora Mori | Ramen | It surprises you | Throw each thing up so it all lands together, then slam the lid, on the beat for more | Freeze: the next lid catches everything |
 
+- One screen: everyone waits at a window over the worktop, two people at first and four later. Nobody waits long for the next customer.
+- Orders are feelings (wake, calm, cozy, joy) and a number of things. You choose what goes in. Later the hints go sideways, and a few are still riddles.
+- Every regular has one favorite, which works for any mood and doubles the tip, and one thing they cannot stand. You find out by serving them, and Dev writes it down.
+- Streaks: each perfect bowl in a row raises the tips, the music, the lights and the crowd. Five in a row readies the big move. One mistake or one walkout ends the streak.
+- Mornings, from day 2: pick one of three cards for the day. Every third morning they are cards you keep for the rest of that kitchen.
+- Last call: the end of every day is a rush with double tips.
 - Each kitchen: its own regulars, new ingredients on set days, an odd day every few days, four upgrades, and a test on day 24. Pass it for that member's vote. Fail and you go back to day 17, with your upgrades.
 - Each kitchen gives six clues, one about every member. None of them settles it.
 - With six votes you accuse whoever you like. They leave, you take their seat and kitchen, and that path's story goes on for 12 more days. Afterwards you can keep cooking, or go back and accuse someone else.
@@ -133,6 +143,7 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] Upgrades, reputation and saving after each day
 - [x] MegaLeaf's tricks, the cook-off and the scouting scene
 - [x] Chapter 2: six kitchens of 24 days, each with its own mechanic, story, regulars and upgrades, in the order you choose
+- [x] Chapter 2: hands-on cooking, several orders at once, streaks with a big move, morning cards, and customers who say how they feel
 - [x] Clues that can point at any of the six, a board to read them on, and an accusation that is yours to make
 - [x] Six paths, one for each seat you can take, of 12 days each
 

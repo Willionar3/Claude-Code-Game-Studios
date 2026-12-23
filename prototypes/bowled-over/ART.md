@@ -265,8 +265,6 @@ Nothing else has to change.
 | `piece_oldpot.png` | 240 x 180 | a bowl of the pot from 1961 |
 | `pot.png` | 520 x 460 | one of Dot's pots, from above, empty (the soup goes in the middle, 170 across) |
 | `platter.png` | 800 x 800 | Layla's big mezze bowl from above, eight empty wedges |
-| `wok.png` | 960 x 840 | the wok from above, its handle to the left |
-| `ramen_bowl.png` | 760 x 760 | Sora's ramen bowl from above, empty |
 | `bed.png` | 316 x 256 | a raised garden bed from above: dark soil in a wooden frame |
 | `tray2.png` | 252 x 208 | a shallow steel tray from above, for Marisol's line |
 | `bowl_small.png` | 340 x 340 | a small empty bowl from above, for the line |
@@ -282,8 +280,11 @@ Nothing else has to change.
 | `room_layla.png` | 2560 x 1440 | Layla's courtyard at dusk: arches, a fountain, strings of lights and long tables |
 | `room_luo.png` | 2560 x 1440 | Luo Min's kitchen studio at the TV station: a weather map, studio lights and a small audience |
 | `room_sora.png` | 2560 x 1440 | Sora's little theater, seen from the stage counter: red curtains, gold trim, rows of seats and a spotlight |
-| `top_cobb.png` | 2560 x 1440 | Cobb's greenhouse bench from above: planks on the left, a gravel bed for the planters on the right |
-| `top_dot.png` | 2560 x 1440 | Dot's stove from above: tiles on the left, a steel range for four pots on the right |
-| `top_layla.png` | 2560 x 1440 | Layla's table from above: a plum cloth, with a board for the dishes on the right |
-| `top_luo.png` | 2560 x 1440 | Luo Min's range from above: dark tiles, with steel trays on the right |
-| `top_sora.png` | 2560 x 1440 | Sora's stage table from above: dark velvet, with a prop tray for the burners on the right |
+| `wok_side.png` | 800 x 380 | the wok from the side, for tossing: the food sits in the dip at the top |
+| `lid.png` | 800 x 460 | Sora's silver lid, for slamming |
+| `ramen_side.png` | 800 x 360 | Sora's ramen bowl from the side |
+| `deck_cobb.png` | 2560 x 952 | Cobb's greenhouse bench from above: long planks and spilled soil |
+| `deck_dot.png` | 2560 x 952 | Dot's kitchen from above: a steel range along the top, pale tiles below |
+| `deck_layla.png` | 2560 x 952 | Layla's table from above, over the whole screen in play: a plum cloth |
+| `deck_luo.png` | 2560 x 952 | Luo Min's stove from the front: studio wall tiles, and a steel stove top |
+| `deck_sora.png` | 2560 x 952 | Sora's stage from the front: dark curtains, a spotlight and boards |
