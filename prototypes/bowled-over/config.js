@@ -192,6 +192,10 @@ window.CONFIG = {
   scare_patience: { value: 1.3, min: 0.5, max: 4, step: 0.05 }, // times longer they wait
   scare_tiles: { value: 12, min: 4, max: 24, step: 1 }, // squares of your kitchen he has to break to win
   scare_mend: { value: 2, min: 0, max: 12, step: 1 }, // squares put back before rounds two and three
+  rot_most: { value: 1, min: 0, max: 1.5, step: 0.05 }, // how broken the game looks at its worst
+  rot_creep: { value: 4, min: 1, max: 30, step: 1 }, // times a second the damage moves
+  rot_job: { value: 0.8, min: 0, max: 1.5, step: 0.05 }, // and by the end of the days you do his job
+  swat_reach: { value: 74, min: 20, max: 200, step: 2 }, // how near a swipe has to pass to his hand or arm to knock it away
   last_slow: { value: 30, min: 6, max: 120, step: 1 }, // round one: seconds before he takes a square for waiting
   last_slow_fed: { value: 12, min: 0, max: 60, step: 1 }, // and how much sooner if he was fed all day
   giant_hits: { value: 9, min: 2, max: 40, step: 1 }, // round two: throws that land before he falls apart

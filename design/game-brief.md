@@ -86,6 +86,8 @@ On what comes after: "i want an ending where you have to fight dev and either wi
 
 On the fights and endings: "1e, 3b, 4=one day of corruption. if you lose, chapter 1 plays through, but you know do devs job until the end of the chapter, and then the game restarts" (1e, the fight: three rounds, the last customer and his riddles, then the giant, then deleting him. 3b: losing sticks, with no second try. 4: one corrupted day comes before the fight.)
 
+After play, on the scary ending: "remove the jumpscares, and make the game look more corrupted. Also, make sure that the hand swatting is working properly" (this replaces the "few jump scares" of 4b: there are none now)
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
@@ -162,6 +164,7 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] A shop cat from day 3: sits on trays, chases Sir Crispin away, likes to be petted. Dev files it as a bug
 - [x] Regulars who sit down after a perfect bowl and talk; eight pairs slowly become friends, over four conversations each
 - [x] Dev's secret folder: ten hidden files, kept across saves. Send all ten and the game turns on you
+- [x] The rooms come apart: torn strips, melting, blocky patches, and holes with code in them, getting worse through the day. Never over the words or buttons, no jump scares, no flashing
 - [x] One corrupted day: he fills your trays, but serving his food makes him stronger. Throw it out and chop your own
 - [x] The fight, in three rounds with no health bars: his riddles, answered from the files; the giant, whose hands you swipe away and whose face you throw food at; and dragging the ten files into the trash
 - [x] Win: Chapter 1 starts again without him, and you do your own prep

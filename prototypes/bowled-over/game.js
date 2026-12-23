@@ -25,7 +25,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const events = [];
 
 // ---- Screen -----------------------------------------------------------------------------
-const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+const canvas = document.getElementById('game'); let ctx = canvas.getContext('2d'); // corrupt.js points it at another sheet for a moment
 let ratio = 1;
 function fit() {
   const s = Math.min(innerWidth / W, innerHeight / H), r = s * Math.min(2, devicePixelRatio || 1); ratio = Math.max(1, r);
