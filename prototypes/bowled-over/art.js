@@ -35,7 +35,7 @@ function mirror(p, cx = 0) { return p.concat(p.slice().reverse().filter(q => Mat
 
 // ---- The pen: wobbly ink of changing width, flat colour with one hard shadow --------------
 class Pen {
-  constructor(c, seed, sketch) { this.c = c; this.r = lcg(seed); this.sketch = sketch; c.lineJoin = c.lineCap = 'round'; }
+  constructor(c, seed) { this.c = c; this.r = lcg(seed); c.lineJoin = c.lineCap = 'round'; }
   wob(p, amp, closed) {
     const o = [], q = closed ? p.concat([p[0]]) : p; let L = 0; const seg = [];
     for (let i = 1; i < q.length; i++) { const l = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); seg.push(l); L += l; }
@@ -64,28 +64,23 @@ class Pen {
   // f fill, sh shadow colour, d shadow offset [dx,dy], w ink width (0 none), a wobble
   shape(pts, { f = '#fff', sh, d = [-7, -7], w = 4, a = 1.5, ink = INK, hi } = {}) {
     const c = this.c, p = this.wob(pts, a, true);
-    if (this.sketch) {
-      this.path(p); c.fillStyle = 'rgba(250,247,238,.93)'; c.fill();
-      if (w) { this.ink(this.wob(pts, 2.4, true), 1.6, '#5a6a86', true); this.ink(this.wob(pts, 3.2, true), 1.1, '#8d9ab3', true); }
-      return p;
-    }
     if (f) { this.path(p); c.fillStyle = sh || f; c.fill(); }
     if (sh) { c.save(); this.path(p); c.clip(); c.translate(d[0], d[1]); this.path(p); c.fillStyle = f; c.fill(); c.restore(); }
     if (hi) { c.save(); this.path(p); c.clip(); this.path(ell(...hi.e)); c.fillStyle = hi.c || 'rgba(255,255,255,.45)'; c.fill(); c.restore(); }
     if (w) this.ink(p, w, ink, true);
     return p;
   }
-  line(pts, { w = 3.5, ink = INK, a = 1.2, t = true } = {}) { this.sketch ? this.ink(this.wob(pts, 2, false), 1.6, '#5a6a86', false) : this.ink(this.wob(pts, a, false), w, ink, false, t); }
+  line(pts, { w = 3.5, ink = INK, a = 1.2, t = true } = {}) { this.ink(this.wob(pts, a, false), w, ink, false, t); }
   clip(pts, fn) { this.c.save(); this.path(pts); this.c.clip(); fn(); this.c.restore(); }
-  flat(pts, f) { if (this.sketch) return; this.path(pts); this.c.fillStyle = f; this.c.fill(); }
+  flat(pts, f) { this.path(pts); this.c.fillStyle = f; this.c.fill(); }
 }
 
 // ---- The register ------------------------------------------------------------------------
 const defs = {}, cache = {}, img = {};
-function def(name, w, h, note, fn, sketch) { defs[name] = { w, h, note, fn, sketch }; }
+function def(name, w, h, note, fn) { defs[name] = { w, h, note, fn }; }
 function render(name, k = 2) {
   const d = defs[name], cv = document.createElement('canvas'); cv.width = d.w * k; cv.height = d.h * k;
-  const c = cv.getContext('2d'); c.scale(k, k); d.fn(new Pen(c, hash(name.replace(/_(happy|ok|mad|sketch)$/, '')), d.sketch), c); return cv;
+  const c = cv.getContext('2d'); c.scale(k, k); d.fn(new Pen(c, hash(name.replace(/_(happy|ok|mad)$/, ''))), c); return cv;
 }
 function get(name) {
   if (img[name] && img[name].ok) return img[name].el;
@@ -130,7 +125,7 @@ function mouth(p, cy, mood, w = 30, { gap, lips, teeth = true } = {}) {
     const m = smooth([[CX - w, cy - 6], [CX, cy - 1], [CX + w, cy - 6], [CX + w * 0.72, cy + w * 0.6], [CX, cy + w * 0.86], [CX - w * 0.72, cy + w * 0.6]]);
     p.shape(m, { f: '#7a1f27', w: 3.8 });
     p.clip(m, () => { if (teeth) p.flat(rr(CX - w, cy - 12, w * 2, 15 + w * 0.12, 3), '#fffdf6'); if (gap) p.flat(rr(CX - 4, cy - 12, 8, 24, 1), '#7a1f27'); p.flat(ell(CX, cy + w * 0.95, w * 0.55, w * 0.4), '#e2707a'); });
-    p.ink(p.wob(m, 0.3, true), 3.4, p.sketch ? '#5a6a86' : INK, true);
+    p.ink(p.wob(m, 0.3, true), 3.4, INK, true);
   } else if (mood === 'mad') {
     const m = smooth([[CX - w * 0.9, cy + 15], [CX - w * 0.5, cy - 3], [CX, cy - 7], [CX + w * 0.5, cy - 3], [CX + w * 0.9, cy + 15], [CX, cy + 10]]);
     p.shape(m, { f: '#fffdf6', w: 3.8 }); for (let i = -2; i <= 2; i++) p.line([[CX + i * w * 0.28, cy - 4], [CX + i * w * 0.3, cy + 10]], { w: 2.2, t: false });
@@ -278,7 +273,7 @@ const PEOPLE = {
     p.shape(smooth([[CX - 78, 196], [CX - 92, 134], [CX - 60, 82], [CX, 62], [CX + 58, 78], [CX + 92, 130], [CX + 80, 196]]), { f: '#3b2a4a', sh: '#271a33' });
     p.shape(shoulders(262, 100, 38, 42), { f: '#5b8f4e', sh: '#40703a' });
     p.shape(smooth([[CX - 64, 266], [CX - 34, 300], [CX, 308], [CX + 34, 300], [CX + 64, 266], [CX + 44, 238], [CX - 44, 238]]), { f: '#4a7a40', sh: '#345c2e' });
-    if (!p.sketch) { p.c.fillStyle = '#eaf3d8'; p.c.font = '700 22px ui-monospace, Menlo, Consolas, monospace'; p.c.textAlign = 'center'; p.c.fillText('{ salad }', CX + 20, 350); }
+    p.c.fillStyle = '#eaf3d8'; p.c.font = '700 22px ui-monospace, Menlo, Consolas, monospace'; p.c.textAlign = 'center'; p.c.fillText('{ salad }', CX + 20, 350);
     p.shape(headPts(188, 62, 68, 1, 0.94), { f, sh }); ears(p, 194, 64, f, sh, 12);
     eyes(p, 188, m, { dx: 26, r: 18, pup: 6, brow: 7, bags: '#a56d6d', lid: sh }); nose(p, 212, 'long'); mouth(p, 236, m, 25);
     for (const [x, y] of [[-16, 252], [-6, 256], [6, 255], [17, 251], [0, 262]]) p.line([[CX + x, y], [CX + x + 1, y + 4]], { w: 1.8 });
@@ -323,10 +318,6 @@ const PEOPLE = {
 };
 const MOODS = ['happy', 'ok', 'mad'];
 for (const id in PEOPLE) for (const m of MOODS) def(`${id}_${m}`, 300, 380, `${PEOPLE[id].label}, bust, ${m === 'ok' ? 'neutral' : m === 'mad' ? 'angry' : 'happy'}, cut off at the bottom edge`, p => PEOPLE[id].draw(p, m));
-def('dev_sketch', 300, 380, 'Dev as an unfinished pencil sketch', (p, c) => {
-  p.line([[20, 200], [280, 200]], { w: 1 }); p.line([[CX, 20], [CX, 370]], { w: 1 }); PEOPLE.dev.draw(p, 'ok');
-  c.save(); c.translate(58, 60); c.rotate(-0.16); c.fillStyle = '#b3402f'; c.font = '700 21px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'center'; c.fillText('TODO:', 0, 0); c.fillText('color', 0, 22); c.restore();
-}, true);
 
 // ==== Food ================================================================================
 function frill(cx, cy, rx, ry, bumps, depth, rnd, rot = 0) { const o = []; for (let i = 0; i < bumps * 2; i++) { const a = i / (bumps * 2) * TAU, k = i % 2 ? 1 - depth * (0.7 + rnd() * 0.6) : 1, x = Math.cos(a) * rx * k, y = Math.sin(a) * ry * k; o.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]); } return smooth(o); }

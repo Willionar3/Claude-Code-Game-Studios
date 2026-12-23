@@ -1,2 +1,3 @@
 iteration 1	the day is split into two rooms: a shop front with depth (floor, tables, window, door) and a top-down kitchen with a steel grid of trays; new keys to match the grid; mascot_time 5.5 to 7.5	errors: none	evidence/iteration-1-shop.png evidence/iteration-1-kitchen.png evidence/iteration-1-play.png evidence/iteration-1-small.png
 iteration 1 accepted	the two-room layout, as committed in 8a4e9d2	-	-
+iteration 2 (proposed)	Dev refills trays all day; the half-drawn Dev is gone; initiative.exe became Bigger board; five small tweaks of Dev to choose from	errors: none; late-day refill pace not measured	evidence/dev-looks.png

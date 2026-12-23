@@ -63,7 +63,6 @@ Nothing else has to change.
 | `cobb_happy.png` | 600 x 760 | Cobb, bust, happy, cut off at the bottom edge |
 | `cobb_ok.png` | 600 x 760 | Cobb, bust, neutral, cut off at the bottom edge |
 | `cobb_mad.png` | 600 x 760 | Cobb, bust, angry, cut off at the bottom edge |
-| `dev_sketch.png` | 600 x 760 | Dev as an unfinished pencil sketch |
 | `raw_lettuce.png` | 840 x 380 | lettuce, whole, lying left to right; the game slices it |
 | `piece_lettuce.png` | 240 x 180 | lettuce, a small handful of cut pieces |
 | `raw_tomato.png` | 840 x 380 | tomato, whole, lying left to right; the game slices it |

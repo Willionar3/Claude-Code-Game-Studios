@@ -32,6 +32,7 @@ window.CONFIG = {
   cuts: { value: 5, min: 2, max: 9, step: 1 },                    // swipes per item
   dev_time: { value: 9, min: 2, max: 25, step: 0.5 },             // seconds Dev takes for a batch
   dev_batch: { value: 6, min: 1, max: 12, step: 1 },              // portions in Dev's batch
+  dev_board: { value: 3, min: 0, max: 8, step: 1 },               // more in each batch with the Bigger board
   dev_bonus: { value: 0.22, min: 0, max: 0.5, step: 0.01 },       // faster per Dev update
   // Orders
   riddle_share: { value: 0.24, min: 0, max: 1, step: 0.02 },      // share of riddles on day 1
