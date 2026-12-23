@@ -38,7 +38,7 @@ function wish(c) { // fills in needs, words and how many things go in the bowl
   c.n = Math.min(5, Math.max(n, c.needs.length + (['dot', 'sora'].includes(kid()) && c.needs.some(q => q.f) ? 1 : 0)) + (card('big') ? 1 : 0)); return c;
 }
 const fits = (need, q, c) => need.item ? need.item === q : feel(q) === need.f || q === c.love; // a favorite answers any mood
-function judge(c, items) {
+function judgeMood(c, items) {
   const left = [...items], miss = []; for (const nd of [...c.needs].sort((a, b) => (b.item ? 1 : 0) - (a.item ? 1 : 0))) { let i = left.findIndex(q => (nd.item ? nd.item === q : feel(q) === nd.f && q !== c.love)); if (i < 0) i = left.findIndex(q => fits(nd, q, c)); if (i < 0) miss.push(nd); else left.splice(i, 1); }
   const size = items.length - c.n, kn = state.meta.known[c.who] || {}, who = ART.PEOPLE[c.who].label, love = items.includes(c.love); let right = 1 - miss.length * (c.needs.length > 1 ? 0.4 : 0.6) - Math.abs(size) * 0.15, why = miss.length ? miss[0].item ? `${who} wanted ${nameOf(miss[0].item).toLowerCase()}.` : `${who} is ${MISS[miss[0].f]}. That needed ${FEELINGS[miss[0].f].name}.` : size ? `${who} wanted ${c.n} things in there. That was ${items.length}.` : '';
   if (c.hate && items.includes(c.hate)) { if (kn.hate) { right -= 0.45; why = `${who} cannot stand ${nameOf(c.hate).toLowerCase()}. It is in my notes!`; } else learn(c.who, 'hate'); } return { right: clean(right), why, love };
@@ -68,7 +68,7 @@ function bigMove() { const k = state.k, [n] = MOVES[kid()]; if (!k.ready) return
 // ---- Handing a bowl over ----------------------------------------------------------------------------
 function serveTo(c) {
   const P = PLAY[kid()], k = state.k, p = P.plate(k); if (!c || c.out) return; if (!p) { if (faded(c)) { c.again = 2.5; c.patience = Math.max(0.05, c.patience - tune.k_again); return sfx.tap(); } sayText(P.empty, 4); return sfx.no(); }
-  const j = judge(c, p.items), x = SLOT(c.seat) + 156; c.loved = j.love; k.fly.push({ bowl: true, x0: P.bowl ? P.bowl.x : x, y0: P.bowl ? P.bowl.y : 500, x1: x - 80, y1: 190, t: 0, d: 0.22, h: 40 }); settle(c, clean(j.right - (p.pen || 0)), worth(p.items), p.tip === undefined ? 1 : p.tip, j.right >= 0.999 ? p.why : j.why, clamp(x, 170, W - 170), 292); P.clear(k);
+  const j = judgeMood(c, p.items), x = SLOT(c.seat) + 156; c.loved = j.love; k.fly.push({ bowl: true, x0: P.bowl ? P.bowl.x : x, y0: P.bowl ? P.bowl.y : 500, x1: x - 80, y1: 190, t: 0, d: 0.22, h: 40 }); settle(c, clean(j.right - (p.pen || 0)), worth(p.items), p.tip === undefined ? 1 : p.tip, j.right >= 0.999 ? p.why : j.why, clamp(x, 170, W - 170), 292); P.clear(k);
 }
 const faded = c => c.again <= 0 && ((card('blink') || twist('quiet')) && c.shown > tune.k_fade || twist('fog') && (state.t + c.id * 1.9) % 7 > 3.6);
 function windowTick(dt) {

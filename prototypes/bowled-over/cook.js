@@ -52,7 +52,7 @@ const PLAY = {
         if (!w.paid && w.p >= 0.96) this.finish(k, w);
       } k.walk = k.walk.filter(w => w.p < 1.03); k.splats = k.splats.filter(s => (s.t -= dt) > 0);
     },
-    finish(k, w) { if (w.paid) return; w.paid = true; if (!w.bowl.length) { walkOff(w, clamp(this.x(k, w), 120, W - 120)); return; } const j = judge(w, w.bowl); w.loved = j.love; settle(w, j.right, worth(w.bowl), 1 + (w.flair || 0), j.why, clamp(this.x(k, w), 160, W - 160), 230); },
+    finish(k, w) { if (w.paid) return; w.paid = true; if (!w.bowl.length) { walkOff(w, clamp(this.x(k, w), 120, W - 120)); return; } const j = judgeMood(w, w.bowl); w.loved = j.love; settle(w, j.right, worth(w.bowl), 1 + (w.flair || 0), j.why, clamp(this.x(k, w), 160, W - 160), 230); },
     down(k, x, y, g) { const i = all().findIndex((q, j) => inside(this.rect(j), x, y)); if (i >= 0) g.tray = i; else { const w = k.walk.find(c => Math.abs(this.x(k, c) - x) < 90 && y < 420); if (w && faded(w)) { w.again = 2.5; sfx.tap(); } } },
     aim(g) { const b = this.rect(g.tray), x0 = b.x + b.w / 2, dx = g.x - g.x0, dy = g.y - g.y0; if (Math.hypot(dx, dy) < 26) return x0; return dy > -12 ? null : clamp(x0 + dx * (this.BELT - 560) / dy, -40, W + 40); },
     up(k, x, y, g) {
