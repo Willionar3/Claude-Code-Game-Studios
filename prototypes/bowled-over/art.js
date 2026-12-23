@@ -273,7 +273,6 @@ const PEOPLE = {
     p.shape(smooth([[CX - 78, 196], [CX - 92, 134], [CX - 60, 82], [CX, 62], [CX + 58, 78], [CX + 92, 130], [CX + 80, 196]]), { f: '#3b2a4a', sh: '#271a33' });
     p.shape(shoulders(262, 100, 38, 42), { f: '#5b8f4e', sh: '#40703a' });
     p.shape(smooth([[CX - 64, 266], [CX - 34, 300], [CX, 308], [CX + 34, 300], [CX + 64, 266], [CX + 44, 238], [CX - 44, 238]]), { f: '#4a7a40', sh: '#345c2e' });
-    p.c.fillStyle = '#eaf3d8'; p.c.font = '700 22px ui-monospace, Menlo, Consolas, monospace'; p.c.textAlign = 'center'; p.c.fillText('{ salad }', CX + 20, 350);
     p.shape(headPts(188, 62, 68, 1, 0.94), { f, sh }); ears(p, 194, 64, f, sh, 12);
     eyes(p, 188, m, { dx: 26, r: 18, pup: 6, brow: 7, bags: '#a56d6d', lid: sh }); nose(p, 212, 'long'); mouth(p, 236, m, 25);
     for (const [x, y] of [[-16, 252], [-6, 256], [6, 255], [17, 251], [0, 262]]) p.line([[CX + x, y], [CX + x + 1, y + 4]], { w: 1.8 });

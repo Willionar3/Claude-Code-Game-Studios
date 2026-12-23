@@ -46,6 +46,8 @@ After play, on Dev: "generate me some new looks for dev. also, remove the half d
 
 On the first six looks: "i dont like any of those. Make it look different to dev with slight tweaks"
 
+On the five tweaks: "generate different hair options and remove the letters on his sweatshirt"
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you.
 
 **Genre:** Cooking and shop sim (management-tycoon)
