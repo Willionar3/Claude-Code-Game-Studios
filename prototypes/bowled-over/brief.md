@@ -74,11 +74,13 @@ On the five numbered fixes, all of them in all six kitchens: "I like all 5" (1: 
 
 After play, on Chapter 2 once accepted: "give the game more life. Add animations for things like steam and slight movements of customers. Also add a couple different talking frames for each model so the conversations feel better"
 
+On twelve numbered ideas for what comes next: "i like 1, 2, 6, 7, 8, 12", and "you csn build them one at a time unless you think you can handle all 6 st once" (1: hands-on Chapter 1, dressing in a zigzag and the salad tossed by shaking the bowl. 2: secret recipes, named bowls that fill a book. 6: decorate the shop. 7: a shop cat. 8: regulars who sit at the tables and become friends. 12: Dev's secret folder, leading to a secret ending. Not picked: 3 fighting back, 4 event days, 5 Dev's day off, 9 a Chapter 3 at MegaLeaf Tower, 10 an endless shift, 11 a daily bowl)
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
 
-**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop; tap the grill to start meat and to take it off. No hotkeys: typing is only for the names at the start. In Chapter 2 you cook with your hands: each kitchen has its own swipe, flick, spin or slam (see Chapter 2).
+**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, drag the bottle over it in a zigzag, grab the bowl and shake it, Serve; swipe to chop; tap the grill to start meat and to take it off. No hotkeys: typing is only for the names at the start. In Chapter 2 you cook with your hands: each kitchen has its own swipe, flick, spin or slam (see Chapter 2).
 
 **Question:** Is juggling customers and shrinking prep bins fun for 24 days? *(guessed)*
 
@@ -104,7 +106,8 @@ After play, on Chapter 2 once accepted: "give the game more life. Add animations
 - Bins run low: Dev refills them all day without being asked. Chop one yourself when it cannot wait, or tap a tray to make Dev do it next.
 - The grill: chicken and steak are yours to cook, one piece at a time. About 20 seconds, then 10 more before it burns.
 - Patience: no meter. A customer starts tapping a foot, then gets angry and taps faster, then walks out.
-- Night: leftovers spoil, you buy upgrades, and the story moves on.
+- Dress and toss: optional, and tipped. The more of the bowl the dressing covers and the better it is tossed, the bigger the tip. An untossed bowl is still a correct bowl.
+- Night: leftovers spoil, you buy upgrades or decorations, look through the recipe book, and the story moves on.
 
 ## Chapter 2: the Legion of Bowls
 Someone at the table sells recipes to MegaLeaf. You work 24 days in each member's kitchen, in any order you like; Dev comes with you.
@@ -142,6 +145,12 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] Two proteins, chicken (day 5) and steak (day 13), cooked on a grill you watch yourself
 - [x] Five small stories that come back every few days: Gran, Sir Crispin, Ms. Park, Harold in the rabbit suit, and BowlBot
 - [x] Four secrets: the stolen avocados, selling the shop, the lamp, and the upside-down customer
+- [x] Hands-on bowls in Chapter 1: zigzag the dressing, shake to toss
+- [x] 14 named bowls to find, in a recipe book with hints. Dev tastes any bowl you try; customers start asking for found ones by name, and pay more
+- [x] Decorating: 12 pieces of wallpaper, lamps, plants and posters. Regulars comment, and some people only come in for the right piece
+- [x] A shop cat from day 3: sits on trays, chases Sir Crispin away, likes to be petted. Dev files it as a bug
+- [x] Regulars who sit down after a perfect bowl and talk; eight pairs slowly become friends, over four conversations each
+- [x] Dev's secret folder: ten hidden files, kept across saves, and a secret ending
 - [x] Upgrades, reputation and saving after each day
 - [x] MegaLeaf's tricks, the cook-off and the scouting scene
 - [x] Chapter 2: six kitchens of 24 days, each with its own mechanic, story, regulars and upgrades, in the order you choose
@@ -157,6 +166,7 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - Days 20-24: they offer to buy you out, then things get desperate.
 - After day 24, the cook-off: speed, riddles, then your own signature bowl. The mystery judge is Cobb, the Western United States rep, who scouts you for the Legion of Bowls.
 - Small stories: Gran once held a Legion seat and wrote to them about you. Sir Crispin sneaks in for your salads; feed him well twice and he steals nobody on day 24. Ms. Park has a little more time each visit, then quits her job. Harold gives a new excuse for the rabbit suit every time, never the real one. BowlBot, MegaLeaf's robot, asks Dev what lettuce tastes like.
+- Dev's files *(guessed)*: his dad ran a lunch counter that closed when a chain opened across the street. The game is that counter, with a different ending. With all ten files, you send the message he never sent.
 - Names: MegaLeaf's mascot is Sir Crispin the Crouton; the assistant is Dev. The player types their own name (suggested: Sage Romero) and the shop's (suggested: Leaf It to Me).
 
 ## Keep

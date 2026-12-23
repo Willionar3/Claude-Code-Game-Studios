@@ -158,6 +158,34 @@ window.CONFIG = {
   sora_drum: { value: 0.3, min: 0, max: 1, step: 0.05 }, // more tip per Drum roll level, on the beat
   sora_slow: { value: 1.35, min: 1, max: 3, step: 0.05 }, // times longer in the air on a cold stage
   sora_vanish: { value: 7, min: 2, max: 40, step: 1 }, // seconds between vanishings
+  // The cozy side of the shop (cozy.js)
+  toss_shakes: { value: 5, min: 1, max: 20, step: 1 }, // shakes of the bowl until it is tossed
+  toss_swing: { value: 42, min: 10, max: 160, step: 2 }, // how far one shake must go
+  toss_wild: { value: 0.07, min: 0, max: 0.4, step: 0.01 }, // seconds between shakes below which food only flies about
+  toss_tip: { value: 0.35, min: 0, max: 2, step: 0.05 }, // more tip for a fully tossed bowl
+  pour_cells: { value: 11, min: 1, max: 24, step: 1 }, // patches of the bowl a good zigzag reaches
+  pour_max: { value: 1100, min: 200, max: 4000, step: 50 }, // how long a line of dressing one squeeze gives
+  pour_tip: { value: 0.25, min: 0, max: 2, step: 0.05 }, // more tip for dressing everywhere
+  recipe_found: { value: 10, min: 0, max: 100, step: 1 }, // dollars for finding a named bowl
+  recipe_bonus: { value: 0.25, min: 0, max: 2, step: 0.05 }, // more pay for a bowl ordered by name
+  recipe_share: { value: 0.05, min: 0, max: 0.5, step: 0.01 }, // chance of an order by name, for each name you know
+  recipe_max: { value: 0.22, min: 0, max: 1, step: 0.01 }, // the most that chance can be
+  recipe_hidden: { value: 0.09, min: 0, max: 1, step: 0.01 }, // chance an order is secretly a named bowl you have not found
+  guest_share: { value: 0.16, min: 0, max: 1, step: 0.02 }, // chance a customer is somebody who came in for your decor
+  guest_tip: { value: 2, min: 1, max: 5, step: 0.25 }, // times the tip they leave
+  notice_share: { value: 0.45, min: 0, max: 1, step: 0.05 }, // chance a regular mentions your decor
+  cat_day: { value: 3, min: 1, max: 24, step: 1 }, // the day the cat turns up
+  cat_every: { value: 20, min: 4, max: 90, step: 1 }, // seconds between its visits
+  cat_nap: { value: 15, min: 3, max: 60, step: 1 }, // seconds it stays on a tray by itself
+  cat_tray: { value: 0.55, min: 0, max: 1, step: 0.05 }, // chance it picks a tray over the counter
+  cat_pets: { value: 2, min: 1, max: 6, step: 1 }, // pets until it gets off a tray
+  cat_calm: { value: 0.08, min: 0, max: 0.5, step: 0.01 }, // patience the front customer gets back from watching you pet it
+  cat_chase: { value: 0.5, min: 0, max: 1, step: 0.05 }, // chance it chases Sir Crispin off
+  sit_time: { value: 42, min: 5, max: 180, step: 1 }, // seconds a happy regular stays at a table
+  chat_time: { value: 2.3, min: 0.8, max: 8, step: 0.1 }, // seconds each line at a table is up
+  pals_pull: { value: 0.6, min: 0, max: 1, step: 0.05 }, // chance the next customer is someone a seated regular is getting to know
+  pals_gift: { value: 15, min: 0, max: 100, step: 1 }, // dollars two new friends leave
+  pals_favour: { value: 3, min: 0, max: 20, step: 0.5 }, // and how much of the street they bring
   // Life: how people move and talk. For show only
   life: { value: 1, min: 0, max: 3, step: 0.1 }, // how much people sway, lean and breathe; 0 is still
   talk_speed: { value: 44, min: 10, max: 120, step: 2 }, // letters a second in a conversation

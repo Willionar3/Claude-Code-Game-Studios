@@ -68,7 +68,7 @@ addEventListener('pointerup', () => { ptr.down = false; }); addEventListener('po
 // Buttons are lists made from the state, so a click and a drawing always agree.
 const inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 function runButtons(list) {
-  while (clicks.length) { const [x, y] = clicks.shift(); for (let i = list.length - 1; i >= 0; i--) if (inside(list[i], x, y)) { if (!list[i].off) list[i].act(); clicks = []; return true; } }
+  list = [...list, ...fileButtons()]; while (clicks.length) { const [x, y] = clicks.shift(); for (let i = list.length - 1; i >= 0; i--) if (inside(list[i], x, y)) { if (!list[i].off) list[i].act(); clicks = []; return true; } }
   return false;
 }
 function drawButton(b) {
@@ -125,7 +125,7 @@ function music(name) {
 // ---- State ------------------------------------------------------------------------------
 let scene, state;
 const S = () => state;
-function newMeta() { return { day: 1, money: 0, favour: tune.favour_start, player: 'Sage Romero', shop: 'Leaf It to Me', up: {}, heard: 0, served: 0, perfect: 0, earned: 0, tries: 0, favourBack: tune.favour_start, bowl: '', crispin: 0, rabbit: 0, avos: 0, room: false, told: {} }; }
+function newMeta() { return { day: 1, money: 0, favour: tune.favour_start, player: 'Sage Romero', shop: 'Leaf It to Me', up: {}, heard: 0, served: 0, perfect: 0, earned: 0, tries: 0, favourBack: tune.favour_start, bowl: '', crispin: 0, rabbit: 0, avos: 0, room: false, told: {}, recipes: {}, own: {}, decor: {}, pals: {}, cat: 0 }; }
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; state = { t: 0, gained: '', meta: newMeta(), fx: [] }; }
 function save() { try { localStorage.setItem(SAVE, JSON.stringify({ v: 2, seed, meta: state.meta })); } catch (e) { /* a private window: play on without a save */ } }
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE)); if (!s || !s.meta || !s.meta.day) return null; if (s.v === 1) { const d = s.meta.day; s.meta.day = d > 12 ? LAST_DAY + 1 : d < 3 ? d : d * 2; s.meta.favourBack = s.meta.favour8; } return s; /* v1 had 12 days */ } catch (e) { return null; } }
@@ -175,7 +175,7 @@ const spot = c => state.view === 'kitchen' ? [BOWL.x, 300] : [c.x, 150]; // wher
 function freshDay() {
   state.trays = {}; for (const k of traysNow()) state.trays[k] = 0;
   state.dev = { job: null, kept: {}, wait: null, say: '', sayT: 0, quiet: 0, away: false, last: '', queue: [] };
-  state.chop = null; state.popup = null; state.bowl = []; state.line = []; state.leaving = []; state.fx = []; state.cook = null; state.view = 'shop'; state.slide = 0; state.knife = 0; state.side = 0; state.grill = null; state.lamp = 0; state.avoFound = false; state.tapT = 0;
+  state.chop = null; state.popup = null; state.bowl = []; state.line = []; state.leaving = []; state.fx = []; state.cook = null; state.view = 'shop'; state.slide = 0; state.knife = 0; state.side = 0; state.grill = null; state.lamp = 0; state.avoFound = false; state.tapT = 0; newCozy();
   state.day = { t: 0, sales: 0, tips: 0, perfect: 0, ok: 0, bad: 0, walk: 0, stolen: 0, fine: 0, favour0: state.meta.favour, spoiled: 0 };
 }
 // Every day opens with full trays: Dev filled them before you came in.
@@ -212,11 +212,12 @@ function hello(who) { // Ms. Park gets more time and Harold a new excuse as the 
 }
 const suitNow = () => SUIT.filter(q => q[0] <= state.meta.day).pop();
 function addCustomer(over) {
-  const D = state.day, ids = Object.keys(FOLK); let who = pick(ids.filter(i => !D.recent.includes(i))); if (state.meta.day === 1 && D.n < 3 && !over) who = ['gran', 'kid', 'gym'][D.n]; D.recent.push(who); if (D.recent.length > 6) D.recent.shift();
+  const D = state.day, ids = Object.keys(FOLK), fresh = ids.filter(i => !D.recent.includes(i)), up2 = fresh.filter(i => !state.sit.some(q => q.who === i)); let who = seekFriend(up2) || pick(up2.length ? up2 : fresh); // nobody who is sitting down, if there is anybody else if (state.meta.day === 1 && D.n < 3 && !over) who = ['gran', 'kid', 'gym'][D.n]; D.recent.push(who); if (D.recent.length > 6) D.recent.shift();
   const d = state.meta.day, mid = Math.floor(D.total / 2), c = { who, id: D.n, x: -150, patience: 1, mood: 'ok', shown: 0 };
   if (over) Object.assign(c, over); else if (STRANGER[d] && D.n === mid) { const s = STRANGER[d]; c.who = 'stranger'; c.order = { t: s.t, r: s.r, any: s.any, s }; } else if (trick('inspector') && D.n === mid - 2) { c.who = 'inspector'; c.order = { r: clearOrder(true), fine: true }; }
   else if (D.visits && D.visits[D.n]) { const v = D.visits[D.n]; c.who = v.who; c.flip = v.flip; c.order = { r: v.r ? { ...v.r } : clearOrder(), v }; }
-  if (!c.order) c.order = makeOrder(); c.hello = c.order.v && c.order.v.say ? c.order.v.say : FOLK[c.who] && !c.order.t ? hello(c.who) : ''; c.words = c.order.t || `${c.who === 'inspector' ? 'Inspection.' : c.hello} ${size(c.order.r) > 1 || c.order.r.lettuce ? '' : 'Just '}${listOf(c.order.r).replace(/^./, q => q.toUpperCase())}${c.who === 'inspector' ? '. Exactly.' : ', please.'}`;
+  else if (!over && (d > 1 || D.n > 2)) { const g = guestToday(D); if (g) { c.who = g.guest.who; c.guest = g; c.order = { r: clearOrder() }; } else if (!state.cook) c.order = namedOrder(); }
+  if (!c.order) c.order = makeOrder(); for (const q of state.sit) if (q.who === c.who) q.t = Math.min(q.t, 0.4); c.hello = c.order.v && c.order.v.say ? c.order.v.say : c.guest ? pick(c.guest.guest.hello) : FOLK[c.who] && !c.order.t ? !state.cook && noticed(c.who) || hello(c.who) : ''; c.words = c.order.t || `${c.who === 'inspector' ? 'Inspection.' : c.hello} ${size(c.order.r) > 1 || c.order.r.lettuce ? '' : 'Just '}${listOf(c.order.r).replace(/^./, q => q.toUpperCase())}${c.who === 'inspector' ? '. Exactly.' : ', please.'}`;
   c.max = Math.max(12, tune.patience - tune.patience_step * (d - 1)) * (1 + tune.bench_bonus * up('bench')) * (d === 1 ? tune.patience_first_day : 1) * (c.order.t ? tune.patience_riddle : 1) * (c.who === 'suit' ? suitNow()[2] : 1); D.n++; state.line.push(c); if (!state.cook) sfx.bell(); return c;
 }
 function judge(c) {
@@ -227,16 +228,16 @@ function favour(n) { const k = trick('reviews') ? 2 : 1; state.meta.favour = cla
 function float(x, y, s, c, size = 30) { state.fx.push({ kind: 'text', x, y, s, c, size, t: 1.5, life: 1.5 }); }
 function serve() {
   const c = state.line[0]; if (!c || !c.ready || !state.bowl.length) return sfx.no(); if (state.cook) return cookServe(c);
-  const right = judge(c), D = state.day, m = state.meta, F = FOLK[c.who] || FOLK.teen, w = wanted(c.order.r), stuff = state.bowl.reduce((a, k) => a + ING[k].price, 0); setView('shop'); let pay = (tune.price_base + stuff) * (1 + tune.menu_bonus * up('menu')) * (trick('war') ? tune.war_price : 1), res;
+  const right = judge(c), D = state.day, m = state.meta, F = FOLK[c.who] || FOLK.teen, w = wanted(c.order.r), stuff = state.bowl.reduce((a, k) => a + ING[k].price, 0); const made = craft(w); setView('shop'); let pay = (tune.price_base + stuff) * (c.order.name ? 1 + tune.recipe_bonus : 1) * (1 + tune.menu_bonus * up('menu')) * (trick('war') ? tune.war_price : 1), res;
   m.served++;
-  if (right >= 0.999) { const tip = tune.tip * c.patience * (1 + tune.sign_tip * up('sign')); res = 'perfect'; c.mood = 'happy'; D.perfect++; m.perfect++; D.sales += pay; D.tips += tip; m.money += pay + tip; favour(tune.favour_perfect); float(...spot(c), 'Perfect! +' + money(Math.round(pay + tip)), '#fff3b0'); for (let i = 0; i < 6; i++) state.fx.push({ kind: 'art', name: 'coin', x: c.x + (rng() - 0.5) * 60, y: 560, vx: (rng() - 0.5) * 220, vy: -330 - rng() * 160, s: 0.55, t: 0.9, life: 0.9 }); sfx.cash(); }
+  if (right >= 0.999) { const tip = tune.tip * c.patience * (1 + tune.sign_tip * up('sign')) * (1 + made.more) * (c.guest ? tune.guest_tip : 1); res = 'perfect'; c.mood = 'happy'; D.perfect++; m.perfect++; D.sales += pay; D.tips += tip; m.money += pay + tip; favour(tune.favour_perfect); float(...spot(c), 'Perfect! +' + money(Math.round(pay + tip)), '#fff3b0'); if (made.best) float(spot(c)[0], spot(c)[1] + 42, 'Beautifully tossed!', '#b9e58c', 24); for (let i = 0; i < 6; i++) state.fx.push({ kind: 'art', name: 'coin', x: c.x + (rng() - 0.5) * 60, y: 560, vx: (rng() - 0.5) * 220, vy: -330 - rng() * 160, s: 0.55, t: 0.9, life: 0.9 }); sfx.cash(); }
   else if (right >= tune.ok_line) { pay *= tune.ok_pay; res = 'ok'; c.mood = 'ok'; D.ok++; D.sales += pay; m.money += pay; favour(tune.favour_ok); float(...spot(c), 'Close. +' + money(Math.round(pay)), '#ffd9a0'); sfx.ok(); }
   else { res = 'bad'; c.mood = 'mad'; D.bad++; favour(-tune.favour_bad); float(...spot(c), 'Wrong bowl!', '#ffb3a5'); sfx.bad(); }
   if (c.order.fine) { if (res === 'perfect') { favour(6); c.quip = 'Regrettably, everything is in order.'; } else { D.fine += tune.fine; m.money = Math.max(0, m.money - tune.fine); c.quip = `That is a ${money(tune.fine)} fine. Good day.`; } }
   else if (c.order.s) { if (res === 'perfect') m.heard++; c.quip = res === 'perfect' ? c.order.s.ok : c.order.s.bad; }
-  else if (c.order.v && (res === 'bad' ? c.order.v.bad : c.order.v.ok)) { if (res !== 'bad' && c.who === 'crispin') m.crispin++; c.quip = res === 'bad' ? c.order.v.bad : c.order.v.ok; } else c.quip = pick(res === 'perfect' ? F.happy : res === 'ok' ? F.meh : F.mad);
-  if (c.flip) sayText(FLIPPED[1], 5); else if (res !== 'perfect' && !c.order.any) sayText('That should have been ' + listOf(w) + '.', 5); else if (rng() < 0.45) say(res);
-  c.bowl = [...state.bowl]; c.out = 1.9; c.dir = 1; state.leaving.push(c); state.line.shift(); state.bowl = [];
+  else if (c.order.v && (res === 'bad' ? c.order.v.bad : c.order.v.ok)) { if (res !== 'bad' && c.who === 'crispin') m.crispin++; c.quip = res === 'bad' ? c.order.v.bad : c.order.v.ok; } else c.quip = pick(res === 'perfect' ? c.guest ? c.guest.guest.happy : made.best && rng() < 0.4 ? TOSSED : F.happy : res === 'ok' ? F.meh : F.mad);
+  if (c.flip) sayText(FLIPPED[1], 5); else if (res !== 'perfect' && !c.order.any) sayText('That should have been ' + listOf(w) + '.', 5); else if (rng() < 0.45) say(res); if (res === 'perfect') meetRecipe(state.bowl);
+  c.bowl = [...state.bowl]; if (res === 'perfect') sitDown(c); c.out = 1.9; c.dir = 1; state.leaving.push(c); state.line.shift(); state.bowl = [];
   if (m.day === 1 && D.n === 2 && m.served === 2) { state.trays.lettuce = 0; sayText('So, I ate the rest of the lettuce. Playtesting. I am refilling it. In a hurry? Tap the empty tray in the kitchen and chop it yourself.', 9); state.dev.job = null; state.dev.kept = {}; }
 }
 function walkout(c, stolen) { c.mood = 'mad'; c.out = 1.6; c.dir = -1; c.quip = stolen ? 'Ooh, dollar salad!' : "I'm out."; state.leaving.push(c); state.line.splice(state.line.indexOf(c), 1); if (stolen) { state.day.stolen++; favour(-tune.favour_walkout / 2); say('stolen'); } else { state.day.walk++; favour(-tune.favour_walkout); say('walk'); if (c.ready) state.bowl = []; if (inKitchen()) float(BOWL.x, 300, 'They walked out!', '#ffb3a5'); } sfx.bad(); }
@@ -244,8 +245,8 @@ function walkout(c, stolen) { c.mood = 'mad'; c.out = 1.6; c.dir = -1; c.quip = 
 // ---- The bowl and the trays ------------------------------------------------------------------
 function addToBowl(k) {
   const lim = state.cook && state.cook.round === 3 ? tune.sign_max : 12; if (state.bowl.length >= lim) { sfx.no(); return; }
-  if (ING[k].bottle) { state.bowl.push(k); sfx.pour(); return; } if (trick('heist') && k === 'avocado') { say('heist'); sfx.no(); return; }
-  if (state.trays[k] > 0) { state.trays[k]--; state.bowl.push(k); state.fx.push({ kind: 'drop', name: 'piece_' + k, from: trayAt(k), t: 0.18, life: 0.18 }); sfx.plop(); if (state.trays[k] === 0) say('out', ING[k].name, { now: false }); else if (state.trays[k] === 2 && rng() < 0.5) say('low', ING[k].name, { now: false }); } else openRefill(k);
+  if (ING[k].bottle) return pickBottle(k); state.pourer = null; if (trick('heist') && k === 'avocado') { say('heist'); sfx.no(); return; }
+  if (state.trays[k] > 0) { state.trays[k]--; state.bowl.push(k); if (state.mix) state.mix.toss *= 0.6; state.fx.push({ kind: 'drop', name: 'piece_' + k, from: trayAt(k), t: 0.18, life: 0.18 }); sfx.plop(); if (state.trays[k] === 0) say('out', ING[k].name, { now: false }); else if (state.trays[k] === 2 && rng() < 0.5) say('low', ING[k].name, { now: false }); } else openRefill(k);
 }
 function openRefill(k) { if (trick('heist') && k === 'avocado') return say('heist'); if (state.trays[k] >= cap(k)) return sfx.no(); if (ING[k].meat) return state.grill ? tapGrill() : startGrill(k); state.popup = { k }; sfx.tap(); }
 const devBatch = () => tune.dev_batch + tune.dev_board * up('auto');
@@ -318,7 +319,7 @@ const avoNow = () => !state.cook && !state.avoFound && state.meta.day > HEIST_DA
 function findAvo() { const a = avoNow(); if (!a) return; state.avoFound = true; const n = ++state.meta.avos; sfx.buy(); float(clamp(a[0], 150, 1130), a[1] - 40, `Stolen avocado! ${n} of ${AVOS.length}`, '#c9f28a', 28); sayText(a[3], 6); }
 function updateFx(dt) { for (const f of state.fx) { f.t -= dt; if (f.kind === 'text') f.y -= 24 * dt; if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt; } } state.fx = state.fx.filter(f => f.t > 0); }
 function updateTricks(dt) {
-  if (trick('mascot')) { const m = state.mascot; if (m.on > 0) { m.on -= dt; if (m.on <= 0) { const v = state.line.length > 1 ? state.line[state.line.length - 1] : null; if (v && !easy()) walkout(v, true); m.t = tune.mascot_every; } } else if ((m.t -= dt) <= 0 && state.line.length > 1) { m.on = easy() ? tune.mascot_wait : tune.mascot_time; m.hits = 0; sfx.honk(); } }
+  if (trick('mascot')) { const m = state.mascot; if (m.on > 0) { m.on -= dt; if (m.on <= 0) { const v = state.line.length > 1 ? state.line[state.line.length - 1] : null; if (v && !easy()) walkout(v, true); m.t = tune.mascot_every; } } else if ((m.t -= dt) <= 0 && state.line.length > 1) { m.on = easy() ? tune.mascot_wait : tune.mascot_time; m.hits = 0; sfx.honk(); catHunts(); } }
   if (trick('jingle')) { const j = state.jingle; if (j.on > 0) { j.on -= dt; if ((state.t * 6 | 0) !== ((state.t - dt) * 6 | 0)) tone([523, 659, 784, 1047][(state.t * 6 | 0) % 4], 0.12, 'square', 0.07); if (j.on <= 0) j.t = tune.jingle_every; } else if ((j.t -= dt) <= 0) j.on = tune.jingle_time; }
   if (trick('poach') && state.dev.away && state.day.t > state.day.len * tune.dev_back) { state.dev.away = false; say('back', '', { hold: 6 }); sfx.bell(); }
 }
@@ -326,7 +327,7 @@ const easy = () => state.meta.day === LAST_DAY && state.meta.crispin >= 2; // fe
 function shoo() { const m = state.mascot; if (!m || m.on <= 0 || inKitchen()) return; if (easy()) return sfx.honk(); m.hits++; sfx.chop(); if (m.hits >= 3) { m.on = 0; m.t = tune.mascot_every; favour(0.5); say('shoo'); float(150, 230, 'Shoo!', '#fff3b0'); sfx.honk(); } }
 function endDay() {
   const m = state.meta, D = state.day; D.spoiled = Object.values(state.trays).reduce((a, b) => a + b, 0); D.rent = Math.min(Math.floor(m.money), tune.rent + tune.rent_step * (m.day - 1)); m.money -= D.rent; if (isOpen()) m.favour = clamp(m.favour - tune.favour_pull, 0, 100); m.earned += D.sales + D.tips;
-  state.night = { t: 0, line: D.spoiled ? pick(DEV.spoiled).replace('{n}', D.spoiled) : DEV.spotless[0] }; state.chop = null; state.popup = null; sfx.ok(); go('night');
+  state.tab = 'up'; state.night = { t: 0, line: D.spoiled ? pick(DEV.spoiled).replace('{n}', D.spoiled) : DEV.spotless[0] }; state.chop = null; state.popup = null; sfx.ok(); go('night');
 }
 function nextDay() { state.meta.day++; save(); morning(); }
 
@@ -363,26 +364,27 @@ const TRAY = i => ({ x: 617 + (i % 5) * 131, y: 54 + Math.floor(i / 5) * 165, w:
 const GRILL = { x: 945, y: 549, w: 326, h: 158 }, cell = k => TRAY(GRID.indexOf(k));
 function trayAt(k) { const t = cell(k); return [t.x + 63, t.y + 64]; }
 function hash01(n) { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
-function drawBowl(x, y, list, s = 1) {
-  ART.draw(ctx, 'bowl_back', x, y - 74 * s, { s, ay: 0.5 }); const solid = list.filter(k => !ING[k].bottle);
-  solid.forEach((k, i) => { const a = i * 2.4, d = Math.min(1, 0.25 + i * 0.13); ART.draw(ctx, 'piece_' + k, x + Math.cos(a) * 74 * d * s, y - (82 + Math.min(i, 8) * 3.2) * s + Math.sin(a) * 16 * d * s, { s: 0.92 * s, ax: 0.5, ay: 0.5, rot: (hash01(i + 3) - 0.5) * 0.7 }); });
-  list.filter(k => ING[k].bottle).forEach((k, i) => ART.draw(ctx, 'drizzle_' + k, x, y - (90 + Math.min(solid.length, 8) * 3 - i * 9) * s, { s: 0.95 * s, ay: 0.5 })); ART.draw(ctx, 'bowl_front', x, y + 26 * s, { s });
+const drawBowl = (x, y, list, s = 1) => bowlOn(ctx, x, y, list, s);
+function bowlOn(c, x, y, list, s = 1) {
+  ART.draw(c, 'bowl_back', x, y - 74 * s, { s, ay: 0.5 }); const solid = list.filter(k => !ING[k].bottle);
+  solid.forEach((k, i) => { const a = i * 2.4, d = Math.min(1, 0.25 + i * 0.13); ART.draw(c, 'piece_' + k, x + Math.cos(a) * 74 * d * s, y - (82 + Math.min(i, 8) * 3.2) * s + Math.sin(a) * 16 * d * s, { s: 0.92 * s, ax: 0.5, ay: 0.5, rot: (hash01(i + 3) - 0.5) * 0.7 }); });
+  list.filter(k => ING[k].bottle).forEach((k, i) => ART.draw(c, 'drizzle_' + k, x, y - (90 + Math.min(solid.length, 8) * 3 - i * 9) * s, { s: 0.95 * s, ay: 0.5 })); ART.draw(c, 'bowl_front', x, y + 26 * s, { s });
 }
 // The bowl from straight above: leaves make the bed, then everything else lands on it
-function drawBowlTop(x, y, list) {
-  ART.draw(ctx, 'board_round', x, y, { ax: 0.6, ay: 0.5, s: 0.95 }); ART.draw(ctx, 'bowl_top', x, y, { ay: 0.5, s: 0.95 }); const leaf = k => ING[k].kind === 'leaf';
-  const put = (k, i, n, far, s) => { for (let q = 0; q < n; q++) { const h = i * 17 + q * 3, r = far * Math.sqrt((q + 0.35 + hash01(h) * 0.5) / n), a = q * 2.4 + i * 1.9 + hash01(h + 1) * 0.6; ART.draw(ctx, 'piece_' + k, x + Math.cos(a) * r, y + Math.sin(a) * r, { s, ax: 0.5, ay: 0.5, rot: (hash01(h + 2) - 0.5) * 2.4 }); } };
+function bowlOnly(c, x, y, list) {
+  ART.draw(c, 'bowl_top', x, y, { ay: 0.5, s: 0.95 }); const leaf = k => ING[k].kind === 'leaf';
+  const put = (k, i, n, far, s) => { for (let q = 0; q < n; q++) { const h = i * 17 + q * 3, r = far * Math.sqrt((q + 0.35 + hash01(h) * 0.5) / n), a = q * 2.4 + i * 1.9 + hash01(h + 1) * 0.6; ART.draw(c, 'piece_' + k, x + Math.cos(a) * r, y + Math.sin(a) * r, { s, ax: 0.5, ay: 0.5, rot: (hash01(h + 2) - 0.5) * 2.4 }); } };
   list.forEach((k, i) => { if (leaf(k)) put(k, i, 15, 100, 1.04); }); list.forEach((k, i) => { if (!leaf(k) && !ING[k].bottle) put(k, i, 7, 98, 0.72); });
-  list.filter(k => ING[k].bottle).forEach((k, i) => { ART.draw(ctx, 'drizzle_' + k, x, y - 34 + i * 12, { s: 1.16, ay: 0.5, rot: -0.2 }); ART.draw(ctx, 'drizzle_' + k, x, y + 36 + i * 12, { s: 1.16, ay: 0.5, rot: -0.2, flip: true }); });
+  list.filter(k => ING[k].bottle).forEach((k, i) => { ART.draw(c, 'drizzle_' + k, x, y - 34 + i * 12, { s: 1.16, ay: 0.5, rot: -0.2 }); ART.draw(c, 'drizzle_' + k, x, y + 36 + i * 12, { s: 1.16, ay: 0.5, rot: -0.2, flip: true }); });
 }
 const theirs = () => !isOpen() ? 'megaleaf_soon' : 'megaleaf';
-function drawRoom(p = 0) { // the shop with nobody in it, back to front; p is how much of the day has gone
-  ART.draw(ctx, 'bg_shop', 0, 0, { ax: 0, ay: 0 }); outside(true); ART.draw(ctx, theirs(), 1010, 362); outside(); if (p > 0.45) { ctx.fillStyle = `rgba(214,96,60,${(p - 0.45) * 0.6})`; ctx.fillRect(384, 130, 780, 242); ctx.fillRect(176, 150, 132, 188); }
-  ART.draw(ctx, 'window_frame', 364, 116, { ax: 0, ay: 0 }); ART.draw(ctx, 'shop_tables', 0, 240, { ax: 0, ay: 0 });
+function drawRoom(p = 0, busy = false) { // the shop with nobody in it, back to front; p is how much of the day has gone
+  drawWalls(); outside(true); ART.draw(ctx, theirs(), 1010, 362); outside(); if (p > 0.45) { ctx.fillStyle = `rgba(214,96,60,${(p - 0.45) * 0.6})`; ctx.fillRect(384, 130, 780, 242); ctx.fillRect(176, 150, 132, 188); }
+  ART.draw(ctx, 'window_frame', 364, 116, { ax: 0, ay: 0 }); drawDecor(); if (busy) drawSitters(); ART.draw(ctx, 'shop_tables', 0, 240, { ax: 0, ay: 0 }); if (busy) { drawFront(); drawTableTops(); }
 }
 function drawShop() {
   if (state.cook) { ctx.save(); ctx.scale(1.64, 1.64); ART.draw(ctx, 'bg_arena', -250, 0, { ax: 0, ay: 0 }); ctx.restore(); return; }
-  drawRoom(clamp(state.day.t / state.day.len, 0, 1)); ctx.font = `21px ${DISPLAY}`; const w = Math.min(330, ctx.measureText(state.meta.shop).width + 44); panel(720 - w / 2, 56, w, 42, '#4a6b35', { sh: '#35502a', r: 8 }); text(state.meta.shop, 720, 77, 21, '#fff3d0', 'center', DISPLAY);
+  drawRoom(clamp(state.day.t / state.day.len, 0, 1), true); ctx.font = `21px ${DISPLAY}`; const w = Math.min(330, ctx.measureText(state.meta.shop).width + 44); panel(720 - w / 2, 56, w, 42, '#4a6b35', { sh: '#35502a', r: 8 }); text(state.meta.shop, 720, 77, 21, '#fff3d0', 'center', DISPLAY);
 }
 function drawHud() {
   const m = state.meta; ctx.fillStyle = '#3a2219'; ctx.fillRect(0, 0, W, 44); ctx.fillStyle = INK; ctx.fillRect(0, 42, W, 4);
@@ -481,10 +483,10 @@ function drawTicket(c) { // the same order in the kitchen, pinned up as a ticket
 // ---- Buttons of the counter ------------------------------------------------------------------
 function playButtons() {
   const l = [...hudButtons()], c = state.line[0], sig = state.cook && state.cook.round === 3, crispin = trick('mascot') && state.mascot.on > 0 && !easy(), shop = state.view === 'shop';
-  const canPeek = c && c.ready && !c.peek && !c.order.any && !state.dev.away && !(state.cook && (state.cook.round !== 2 || state.cook.peeks < 1)), peek = (x, y, w, h) => { if (canPeek) l.push({ x, y, w, h, label: 'Peek', size: 20, f: '#1e2430', act() { if (sendDev('peek')) { sfx.tap(); if (state.cook) state.cook.peeks--; } } }); };
+  const cat = state.cat, purr = (x, y, w, h) => l.push({ x, y, w, h, ghost: true, act: pet }), canPeek = c && c.ready && !c.peek && !c.order.any && !state.dev.away && !(state.cook && (state.cook.round !== 2 || state.cook.peeks < 1)), peek = (x, y, w, h) => { if (canPeek) l.push({ x, y, w, h, label: 'Peek', size: 20, f: '#1e2430', act() { if (sendDev('peek')) { sfx.tap(); if (state.cook) state.cook.peeks--; } } }); };
   if (shop) {
     if (!state.cook) for (const lx of [362, 1168]) l.push({ x: lx - 55, y: 50, w: 110, h: 72, ghost: true, act: tapLamp });
-    if (crispin) l.push({ x: 30, y: 130, w: 260, h: 480, ghost: true, act: shoo }); peek(872, 634, 104, 74); if (c && c.ready) l.push({ x: 200, y: 200, w: 340, h: 400, ghost: true, act() { setView('kitchen'); } });
+    if (crispin) l.push({ x: 30, y: 130, w: 260, h: 480, ghost: true, act: shoo }); peek(872, 634, 104, 74); if (!state.cook) for (const s of state.sit) if (s.in > 0) { const q = CHAIRS[s.chair]; l.push({ x: q.x - 110 * q.s, y: q.y - 330 * q.s, w: 220 * q.s, h: 330 * q.s, ghost: true, act() { greet(s); } }); } if (hasCat() && cat.at === 'sit') purr(cat.x - 50, 510, 100, 114); if (c && c.ready) l.push({ x: 200, y: 200, w: 340, h: 400, ghost: true, act() { setView('kitchen'); } });
     const avo = avoNow(); if (avo) l.push({ x: avo[0] - 34, y: avo[1] - 30, w: 68, h: 60, ghost: true, act: findAvo }); l.push({ x: 624, y: 630, w: 236, h: 80, label: c && c.ready ? 'Make it' : 'Kitchen', size: c && c.ready ? 30 : 26, f: c && c.ready ? GREEN : '#5b6fa8', act() { setView('kitchen'); } }); return l;
   }
   if (state.popup) {
@@ -494,11 +496,11 @@ function playButtons() {
       { x: 526, y: 340, w: 42, h: 40, label: 'X', size: 18, f: RED, act() { state.popup = null; } }); return l;
   }
   const n = state.line.length, wait = Math.max(0, n - (c && c.ready ? 1 : 0)); l.push({ x: 446, y: 634, w: 146, h: 74, label: crispin ? 'Shoo him!' : state.cook ? 'Stage' : 'Shop', sub: crispin ? 'at the front' : state.cook ? 'see the rivals' : wait ? `${wait} waiting` : 'no line', size: crispin ? 18 : 22, f: crispin && Math.sin(state.t * 12) > 0 ? RED : '#5b6fa8', act() { setView('shop'); } });
-  peek(474, 212, 118, 50);
+  peek(474, 212, 118, 50); if (!state.cook && !state.chop) { if (state.bowl.length > 2 && !state.dev.away) l.push({ x: 14, y: 212, w: 128, h: 50, label: 'Dev, taste', size: 15, f: '#5b6fa8', act: devTastes }); if (c && c.ready && c.order.name || state.bowl.length < 3 && found().length) l.push({ x: c && c.ready && c.order.name && !(state.bowl.length > 2) ? 14 : state.bowl.length > 2 ? 152 : 14, y: 212, w: 90, h: 50, label: 'Book', size: 17, f: '#a5622f', act() { state.from = 'play'; state.page = 'recipes'; sfx.tap(); go('book'); } }); }
   if (state.chop) l.push({ x: 14, y: 634, w: 420, h: 74, label: 'Done chopping', size: 24, f: '#a5622f', act() { state.chop = null; } });
   for (const k of traysNow()) { const b = cell(k); l.push({ x: b.x, y: b.y, w: b.w, h: 120, ghost: true, act() { state.chop = null; addToBowl(k); } }, { x: b.x, y: b.y + 120, w: b.w, h: 40, ghost: true, act() { state.chop = null; openRefill(k); } }); }
-  for (const k of bottlesNow()) { const b = cell(k); l.push({ x: b.x, y: b.y, w: b.w, h: b.h, ghost: true, act() { state.chop = null; addToBowl(k); } }); }
-  grillButtons(l); if (state.chop) return l; if (state.bowl.length) l.push({ x: 14, y: 634, w: 122, h: 74, label: 'Start over', size: 15, f: '#a5622f', act() { state.bowl = []; sfx.no(); } });
+  for (const k of bottlesNow()) { const b = cell(k); l.push({ x: b.x, y: b.y, w: b.w, h: b.h, ghost: true, act() { state.chop = null; addToBowl(k); } }); } if (hasCat() && cat.at === 'tray') { const b = cell(cat.k); purr(b.x, b.y, b.w, 122); }
+  grillButtons(l); if (state.chop) return l; if (state.bowl.length) l.push({ x: 14, y: 634, w: 122, h: 74, label: 'Start over', size: 15, f: '#a5622f', act() { state.bowl = []; state.mix = null; state.pourer = null; sfx.no(); } });
   l.push({ x: 148, y: 630, w: 286, h: 80, label: 'Serve!', sub: sig ? `${state.bowl.length} of ${tune.sign_max} portions` : '', size: 32, off: !(c && c.ready && state.bowl.length), act: serve }); return l;
 }
 function hintFor(c) { if (state.meta.day !== 1 || state.day.n > 1 || !c || !c.ready || state.cook) return null; const need = { ...c.order.r }; for (const k of state.bowl) need[k] = (need[k] || 0) - 1; return Object.keys(need).filter(k => need[k] > 0); }
@@ -508,7 +510,7 @@ const NEWGAME = () => { reset(); go('names'); };
 const scenes = {
   figures: { update(dt) { state.t += dt; }, draw() { ctx.fillStyle = '#d98f52'; ctx.fillRect(0, 0, W, H); Object.keys(ART.PEOPLE).forEach((id, i) => { const x = 82 + (i % 8) * 159, y = 306 + Math.floor(i / 8) * 346; person(id, 'ok', x, y, 0.52); text(ART.PEOPLE[id].label, x, y + 24, 23, INK); }); } },
   title: {
-    buttons() { const s = loadSave(), l = []; if (s) l.push({ x: 368, y: 520, w: 262, h: 70, label: 'Continue', sub: s.meta.day > LAST_DAY ? 'the cook-off' : `day ${s.meta.day}`, size: 25, act() { reset(); seed = s.seed; state.meta = Object.assign(newMeta(), s.meta); sfx.buy(); morning(); } }); l.push({ x: 368, y: s ? 602 : 540, w: 262, h: s ? 52 : 70, label: s ? 'New game' : 'Chapter 1', size: s ? 21 : 27, f: s ? '#a5622f' : GREEN, act() { sfx.buy(); NEWGAME(); } }); legionTitle(l); return l; },
+    buttons() { const s = loadSave(), l = []; if (s) l.push({ x: 368, y: 520, w: 262, h: 70, label: 'Continue', sub: s.meta.day > LAST_DAY ? 'the cook-off' : `day ${s.meta.day}`, size: 25, act() { reset(); seed = s.seed; state.meta = Object.assign(newMeta(), s.meta); sfx.buy(); morning(); } }); l.push({ x: 368, y: s ? 602 : 540, w: 262, h: s ? 52 : 70, label: s ? 'New game' : 'Chapter 1', size: s ? 21 : 27, f: s ? '#a5622f' : GREEN, act() { sfx.buy(); NEWGAME(); } }); legionTitle(l); folderButton(l); return l; },
     update(dt) { state.t += dt; runButtons(this.buttons()); },
     draw() {
       backdrop('bg_street'); const y = Math.sin(state.t * 1.6) * 5; person('dev', 'ok', 250, 724, 0.92, { id: 1 }); person('crispin', 'mad', 1040, 724, 0.92, { id: 3 }); ART.draw(ctx, 'logo_bowl', 640, 520 + y, { s: 0.78, rot: Math.sin(state.t * 1.1) * 0.03 });
@@ -531,7 +533,7 @@ const scenes = {
     } music(s.id === 'scout' || STORY[s.id].dark ? 'legion' : 'shop'); runButtons(this.buttons()); },
     draw() {
       const s = state.story, l = s.said || s.lines[s.i], bg = (l[0] !== 'new' && l[0] !== 'choice' && l[3]) || STORY[s.id].bg; ctx.fillStyle = '#8a4d22'; ctx.fillRect(0, 0, W, H); if (bg === 'bg_shop') drawRoom(); else if (bg === 'bg_arena') { ctx.save(); ctx.scale(1.3, 1.3); ART.draw(ctx, bg, -150, 0, { ax: 0, ay: 0 }); ctx.restore(); } else backdrop(bg);
-      if (bg === 'bg_parking') { ctx.save(); ctx.translate(360, 262); ctx.rotate(-0.06); text('PARKNG LOT', 0, 0, 92, '#2b3a67'); ctx.restore(); } else if (bg !== 'bg_legion') { ctx.fillStyle = 'rgba(47,28,20,.22)'; ctx.fillRect(0, 0, W, H); } const cast = []; for (let i = 0; i <= s.i; i++) { const w = s.lines[i][0]; if (ART.PEOPLE[w] && !cast.includes(w)) cast.push(w); } const card = l[0] === 'item' || l[0] === 'clue', who = l[0] === 'new' || l[0] === 'item' ? 'dev' : l[0] === 'choice' ? 'blaine' : l[0], other = cast.filter(w => w !== who).pop(), left = w => ['dev', 'cobb'].includes(w) || (w !== 'blaine' && w !== 'crispin' && cast.indexOf(w) % 2 === 0 && !cast.includes('dev'));
+      if (bg === 'bg_counter') counterSign(); if (bg === 'bg_parking') { ctx.save(); ctx.translate(360, 262); ctx.rotate(-0.06); text('PARKNG LOT', 0, 0, 92, '#2b3a67'); ctx.restore(); } else if (bg !== 'bg_legion') { ctx.fillStyle = 'rgba(47,28,20,.22)'; ctx.fillRect(0, 0, W, H); } const cast = []; for (let i = 0; i <= s.i; i++) { const w = s.lines[i][0]; if (ART.PEOPLE[w] && !cast.includes(w)) cast.push(w); } const card = l[0] === 'item' || l[0] === 'clue', who = l[0] === 'new' || l[0] === 'item' ? 'dev' : l[0] === 'choice' ? 'blaine' : l[0], other = cast.filter(w => w !== who).pop(), left = w => ['dev', 'cobb'].includes(w) || (w !== 'blaine' && w !== 'crispin' && cast.indexOf(w) % 2 === 0 && !cast.includes('dev'));
       const line = fill(l[2] || ''), going = live => live && s.chars < line.length, seen = s.seen = s.seen || {}, moods = {}; for (const q of s.lines.slice(0, s.i)) if (ART.PEOPLE[q[0]] && ['happy', 'ok', 'mad'].includes(q[1])) moods[q[0]] = q[1];
       const put = (w, mood, live) => { // whoever talks steps forward; the other one listens, nods and blinks
         const L = left(w), v = seen[w] = seen[w] && state.t - seen[w].last < 0.2 ? seen[w] : { at: state.t, near: live ? 1 : 0 }; v.near += ((live ? 1 : 0) - v.near) * 0.12; v.last = state.t; const come = 1 - Math.pow(1 - clamp((state.t - v.at) / 0.45, 0, 1), 3), x = (L ? 300 : 960) + (L ? -1 : 1) * ((1 - come) * 460 - v.near * 14), h = Math.abs(ART.hash(line)) % 10;
@@ -550,39 +552,39 @@ const scenes = {
     buttons: playButtons,
     update(dt) {
       if (formDone) { clicks = []; return; } state.t += dt; state.slide = Math.max(0, state.slide - dt / 0.2); const D = state.day, rush = state.line.length >= 3 || !!state.cook; music(rush ? 'rush' : 'shop'); runButtons(this.buttons()); if (scene !== 'play') return;
-      updateChop(dt); updateDev(dt); updateGrill(dt); updateFx(dt); updateLine(dt); updateTap(dt); state.lampT = Math.max(0, (state.lampT || 0) - dt); if (state.cook) return updateCook(dt); D.t += dt; while (D.arrive.length && D.arrive[0] <= D.t) { D.arrive.shift(); addCustomer(); } if (!state.line.length && D.arrive.length && D.arrive[0] - D.t > 4) D.arrive[0] = D.t + 1.5; updateTricks(dt); if (!D.arrive.length && !state.line.length && !state.leaving.length) endDay();
+      updateHands(dt); if (state.news && (state.news.t -= dt) <= 0) state.news = null; updateChop(dt); updateCat(dt); updateTables(dt); updateDev(dt); updateGrill(dt); updateFx(dt); updateLine(dt); updateTap(dt); state.lampT = Math.max(0, (state.lampT || 0) - dt); if (state.cook) return updateCook(dt); D.t += dt; while (D.arrive.length && D.arrive[0] <= D.t) { D.arrive.shift(); addCustomer(); } if (!state.line.length && D.arrive.length && D.arrive[0] - D.t > 4) D.arrive[0] = D.t + 1.5; updateTricks(dt); if (!D.arrive.length && !state.line.length && !state.leaving.length) endDay();
     },
     draw() {
       const s = state.slide * state.slide, k = state.view === 'kitchen'; if (s > 0) { ctx.save(); ctx.translate(0, k ? -(1 - s) * H : (1 - s) * H); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); k ? this.shop(false) : this.kitchen(false); ctx.restore(); }
-      ctx.save(); ctx.translate(0, k ? s * H : -s * H); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); k ? this.kitchen(true) : this.shop(true); ctx.restore(); drawHud(); this.buttons().slice(0, state.popup ? 0 : 2).forEach(drawButton); drawFx();
+      ctx.save(); ctx.translate(0, k ? s * H : -s * H); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); k ? this.kitchen(true) : this.shop(true); ctx.restore(); drawHud(); this.buttons().slice(0, state.popup ? 0 : 2).forEach(drawButton); drawFx(); drawNews();
     },
     buttonsOf(live) { if (live) this.buttons().slice(state.popup ? 0 : 2).forEach(drawButton); },
     shop(live) {
       drawShop(); const c = state.line[0], avo = avoNow(); if (state.lampT > 0) for (const lx of [362, 1168]) { ctx.save(); ctx.globalAlpha = state.lampT; ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(lx, 108, 60 + 60 * (0.5 - state.lampT), 0, 7); ctx.fill(); ctx.restore(); }
       if (avo && avo[1] < 600) ART.draw(ctx, 'avocado_stolen', avo[0], avo[1], { s: 0.7, ay: 0.5, rot: avo[2] }); if (state.cook) { person('blaine', state.cook.round === 3 ? 'ok' : 'happy', 716, 612, 0.86, { id: 1 }); person('crispin', 'ok', 902, 612, 0.8, { id: 4 }); }
       for (let i = state.line.length - 1; i >= 0; i--) { const q = state.line[i], [, s, y] = SPOTS[Math.min(i, 4)]; q.s = q.s ? q.s + (s - q.s) * 0.12 : s; q.y = q.y ? q.y + (y - q.y) * 0.12 : y; if (i === 0 || !q.flip) person(q.who, q.mood, q.x, q.y, q.s, { walk: q.walk, id: q.id, live: true, foot: FOOT, tap: tapping(q), flipped: q.flip, top: 44, ...living(q, i === 0 && q.ready ? q.words : '') }); } for (const q of state.leaving) person(q.who, q.mood, q.x, q.y || FOOT, q.s || 1.22, { walk: q.out < 1.2, joy: q.mood === 'happy' && q.bowl && q.out >= 1.2, id: q.id, alpha: clamp(q.out * 1.6, 0, 1), foot: FOOT, flipped: q.flip, top: 44, ...(q.quip ? speaks(q, q.quip) : {}), side: -1 });
-      const m = state.mascot, u = trick('mascot') && m.on > 0 ? clamp(Math.min(m.on, (easy() ? tune.mascot_wait : tune.mascot_time) - m.on) * 4, 0, 1) : 0; if (u) person('crispin', m.hits ? 'mad' : 'happy', 150, 530 + (1 - u) * 460, 0.96, { id: 9, foot: FOOT, ...speaks(m, easy() ? 'Ha HA! I steal!' : 'Ha HA! Your line is mine! Ha HA HA! Ha HA!') }); ART.draw(ctx, 'counter', 0, 470, { ax: 0, ay: 0 }); if (avo && avo[1] >= 600) ART.draw(ctx, 'avocado_stolen', avo[0], avo[1], { s: 0.7, ay: 0.5, rot: avo[2] }); if (c && c.ready) tapWords(c, c.x, 588, 1); if (u === 1) { panel(36, 100, 232, 50, TEAL, { r: 10 }); text(easy() ? '"Ha HA! I steal!"' : `Shoo him! ${3 - m.hits} taps`, 152, 126, 24, '#fff'); }
+      const m = state.mascot, u = trick('mascot') && m.on > 0 ? clamp(Math.min(m.on, (easy() ? tune.mascot_wait : tune.mascot_time) - m.on) * 4, 0, 1) : 0; if (u) person('crispin', m.hits ? 'mad' : 'happy', 150, 530 + (1 - u) * 460, 0.96, { id: 9, foot: FOOT, ...speaks(m, easy() ? 'Ha HA! I steal!' : 'Ha HA! Your line is mine! Ha HA HA! Ha HA!') }); if (!state.cook) drawChats(); ART.draw(ctx, 'counter', 0, 470, { ax: 0, ay: 0 }); drawCatCounter(); if (avo && avo[1] >= 600) ART.draw(ctx, 'avocado_stolen', avo[0], avo[1], { s: 0.7, ay: 0.5, rot: avo[2] }); if (c && c.ready) tapWords(c, c.x, 588, 1); if (u === 1) { panel(36, 100, 232, 50, TEAL, { r: 10 }); text(easy() ? '"Ha HA! I steal!"' : `Shoo him! ${3 - m.hits} taps`, 152, 126, 24, '#fff'); }
       const done = state.leaving.find(q => q.bowl && q.out > 0.7); if (done || state.bowl.length) drawBowl(518, 700, done ? done.bowl : state.bowl, 0.66); drawDev(); if (!state.line.length && !state.cook && !state.leaving.length) { panel(SAY.x, SAY.y, 330, 48, 'rgba(47,28,20,.72)', { r: 12, ink: 0 }); text('Next customer on the way...', SAY.x + 165, SAY.y + 25, 24, '#fff3d0'); }
       for (const q of state.leaving) if (q.quip && q.out > 0.5 && !(c && c.ready)) bubble(q.quip, SAY.x, SAY.y, 330, 27, { tail: 'left' }); drawOrder(c); this.buttonsOf(live);
       const st = grillStage(); if (st === 'done' || st === 'burnt') { const hot = Math.sin(state.t * 9) > 0; panel(624, 580, 236, 40, st === 'burnt' ? '#3a2219' : hot ? GOLD : '#ffe08a', { r: 10, ink: 3 }); text(st === 'burnt' ? `The ${ING[state.grill.k].name.toLowerCase()} burnt` : `The ${ING[state.grill.k].name.toLowerCase()} is done!`, 742, 601, 23, st === 'burnt' ? '#ff9b85' : INK); }
       const hint = hintFor(c); if (live && hint) { ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.t * 6); ctx.strokeStyle = GOLD; ctx.lineWidth = 7; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(616, 622, 252, 96, 20) : ctx.rect(616, 622, 252, 96); ctx.stroke(); ctx.restore(); }
     },
     kitchen(live) {
-      const c = state.line[0], sig = state.cook && state.cook.round === 3, hint = hintFor(c); ART.draw(ctx, 'bg_kitchen', 0, 0, { ax: 0, ay: 0 }); drawTrays(hint); drawBottles(hint); drawDevCard(); drawGrill(); if (state.chop) { drawBoard(); chopTag(state.meta.day === 1 && !state.chop.done.some(Boolean) ? 'Swipe up and down here!' : ''); } else drawBowlTop(BOWL.x, BOWL.y, state.bowl); drawTicket(c);
+      const c = state.line[0], sig = state.cook && state.cook.round === 3, hint = hintFor(c); ART.draw(ctx, 'bg_kitchen', 0, 0, { ax: 0, ay: 0 }); drawTrays(hint); drawBottles(hint); drawCatTray(); drawDevCard(); drawGrill(); if (state.chop) { drawBoard(); chopTag(state.meta.day === 1 && !state.chop.done.some(Boolean) ? 'Swipe up and down here!' : ''); } else drawMix(state.bowl); drawTicket(c);
       if (sig && !state.bowl.length) text('Up to ' + tune.sign_max + ' portions. No clock.', BOWL.x, 236, 24, INK);
       if (state.popup) { const k = state.popup.k; ctx.fillStyle = 'rgba(47,28,20,.45)'; ctx.fillRect(0, 210, 606, 510); panel(30, 330, 550, 264, '#fff1c9', { r: 22 }); ART.draw(ctx, 'raw_' + k, 128, 388, { s: 0.36, ay: 0.5 }); text(state.trays[k] ? `More ${ING[k].name.toLowerCase()}?` : `Out of ${ING[k].name.toLowerCase()}!`, 214, 388, 25, INK, 'left', DISPLAY); }
-      this.buttonsOf(live); if (live && state.meta.day === 1 && !state.cook && hint && hint.length === 0) { ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.t * 6); outlined('Serve it!', 291, 612, 28, GOLD, INK, 8); ctx.restore(); }
+      this.buttonsOf(live); if (!state.chop && !state.popup) drawBottleInHand(); const tip = live && !state.chop && !state.popup ? state.meta.day === 1 && !state.cook ? handHint(hint) : state.pourer ? 'Zigzag over the bowl!' : '' : ''; if (tip) { ctx.save(); ctx.globalAlpha = 0.75 + 0.25 * Math.sin(state.t * 6); outlined(tip, 291, 608, 27, GOLD, INK, 8); ctx.restore(); }
     },
   },
   night: {
-    buttons() { const l = UPGRADES.map((u, i) => { const n = up(u.id), max = n >= u.cost.length, x = 520 + (i % 2) * 366, y = 128 + Math.floor(i / 2) * 116; return { x, y, w: 354, h: 106, ghost: true, u, n, max, off: max || state.meta.money < u.cost[n], act() { state.meta.money -= u.cost[n]; state.meta.up[u.id] = n + 1; state.night.line = u.gripe[n]; state.night.t = 0; state.night.mad = true; sfx.buy(); save(); } }; }); l.push({ x: 886, y: 594, w: 354, h: 84, label: state.meta.day >= LAST_DAY ? 'To the cook-off' : `Sleep until day ${state.meta.day + 1}`, size: 23, act: nextDay }); return l; },
-    update(dt) { state.t += dt; state.night.t += dt; music('shop'); runButtons(this.buttons()); updateFx(dt); },
+    buttons() { const l = state.tab === 'decor' ? decorCards() : UPGRADES.map((u, i) => { const n = up(u.id), max = n >= u.cost.length, x = 520 + (i % 2) * 366, y = 128 + Math.floor(i / 2) * 116; return { x, y, w: 354, h: 106, ghost: true, u, n, max, off: max || state.meta.money < u.cost[n], act() { state.meta.money -= u.cost[n]; state.meta.up[u.id] = n + 1; state.night.line = u.gripe[n]; state.night.t = 0; state.night.mad = true; sfx.buy(); save(); } }; }); l.push({ x: 886, y: 594, w: 354, h: 84, label: state.meta.day >= LAST_DAY ? 'To the cook-off' : `Sleep until day ${state.meta.day + 1}`, size: 23, act: nextDay }); nightTabs(l); return l; },
+    update(dt) { state.t += dt; state.night.t += dt; if (state.cat) state.cat.joy = Math.max(0, state.cat.joy - dt); music('shop'); runButtons(this.buttons()); updateFx(dt); },
     draw() {
-      drawRoom(); ctx.fillStyle = 'rgba(26,20,48,.72)'; ctx.fillRect(0, 0, W, H); const D = state.day, m = state.meta; outlined(`Day ${m.day} is done`, 254, 52, 37, '#fff3d0'); panel(40, 92, 430, 330, '#fffaf0', { r: 6 });
+      drawRoom(); ctx.fillStyle = 'rgba(26,20,48,.72)'; ctx.fillRect(0, 0, W, H); const D = state.day, m = state.meta; outlined(`Day ${m.day} is done`, 40, 52, 34, '#fff3d0', INK, 8, 'left'); const decorating = state.tab === 'decor'; if (decorating) drawPreview(); else { panel(40, 92, 430, 330, '#fffaf0', { r: 6 });
       const row = (a, b, y, c = INK) => { text(a, 66, y, 23, c, 'left'); text(b, 444, y, 23, c, 'right'); }; let y = 122; row(`Perfect ${D.perfect} · Close ${D.ok} · Wrong ${D.bad}`, `${D.walk + D.stolen} left`, y); row('Sales', '+' + money(Math.round(D.sales)), y += 38); row('Tips', '+' + money(Math.round(D.tips)), y += 32); if (D.fine) row('Inspection fine', '-' + money(D.fine), y += 32, RED); row('Rent', '-' + money(D.rent), y += 32, RED); row('Portions spoiled', D.spoiled, y += 32, '#8a5a34'); ctx.fillStyle = INK; ctx.fillRect(64, y + 20, 382, 3); text('In the till', 66, y + 48, 26, INK, 'left', DISPLAY); text(money(Math.floor(m.money)), 444, y + 48, 30, GREEN, 'right', DISPLAY);
-      text(!isOpen() ? 'Your reputation' : 'Whose street is it?', 66, 356, 21, '#8a5a34', 'left'); const df = Math.round(m.favour - D.favour0); text(`${df >= 0 ? '+' : ''}${df} today`, 444, 356, 21, df >= 0 ? GREEN : RED, 'right'); favourBar(64, 376, 382, true);
-      person('dev', state.night.mad ? 'mad' : 'ok', 130, 724, 0.68, { id: 1, ...speaks(state.night, state.night.line), hand: 0 }); bubble(state.night.line, 230, 452, 260, 23, {}); outlined('Upgrades', 880, 58, 37, '#fff3d0'); text('Dev installs them overnight, and has opinions.', 880, 98, 22, '#e8dcc2');
-      for (const b of this.buttons()) { if (!b.u) { drawButton(b); continue; } const hot = !b.off && !ptr.touch && inside(b, ptr.x, ptr.y); panel(b.x, b.y - (hot ? 2 : 0), b.w, b.h, b.max ? '#cfe3b4' : b.off ? '#cdbfa6' : '#fff1c9', { r: 14, sh: 'rgba(0,0,0,.14)' }); const d = ART.defs[b.u.art]; ART.draw(ctx, b.u.art, b.x + 48, b.y + 53, { s: Math.min(74 / d.w, 82 / d.h), ay: 0.5 }); text(b.u.name, b.x + 94, b.y + 26, 18, INK, 'left', DISPLAY); para(b.u.what, b.x + 94, b.y + 54, 180, 20, INK); text(b.max ? 'Done' : '$' + b.u.cost[b.n], b.x + b.w - 18, b.y + 28, 22, b.max || !b.off ? GREEN : '#7a5a45', 'right', DISPLAY); for (let i = 0; i < b.u.cost.length; i++) { ctx.fillStyle = i < b.n ? GREEN : '#b3a083'; ctx.fillRect(b.x + b.w - 18 - (b.u.cost.length - i) * 20 + 4, b.y + 82, 15, 9); } }
+      text(!isOpen() ? 'Your reputation' : 'Whose street is it?', 66, 356, 21, '#8a5a34', 'left'); const df = Math.round(m.favour - D.favour0); text(`${df >= 0 ? '+' : ''}${df} today`, 444, 356, 21, df >= 0 ? GREEN : RED, 'right'); favourBar(64, 376, 382, true); } if (hasCat()) ART.draw(ctx, state.cat.joy > 0 ? 'cat_wake' : 'cat_curl', 424, 102 + Math.sin(state.t * 2), { s: 0.66 });
+      person('dev', state.night.mad ? 'mad' : 'ok', 130, 724, 0.68, { id: 1, ...speaks(state.night, state.night.line), hand: 0 }); bubble(state.night.line, 230, 452, 260, 23, {}); text(decorating ? 'Tap to buy it, and again to take it down. Some people only come in for the right wall.' : 'Dev installs them overnight, and has opinions.', 880, 100, 21, '#e8dcc2');
+      for (const b of this.buttons()) { if (b.d) { drawDecorCard(b); continue; } if (!b.u) { drawButton(b); continue; } const hot = !b.off && !ptr.touch && inside(b, ptr.x, ptr.y); panel(b.x, b.y - (hot ? 2 : 0), b.w, b.h, b.max ? '#cfe3b4' : b.off ? '#cdbfa6' : '#fff1c9', { r: 14, sh: 'rgba(0,0,0,.14)' }); const d = ART.defs[b.u.art]; ART.draw(ctx, b.u.art, b.x + 48, b.y + 53, { s: Math.min(74 / d.w, 82 / d.h), ay: 0.5 }); text(b.u.name, b.x + 94, b.y + 26, 18, INK, 'left', DISPLAY); para(b.u.what, b.x + 94, b.y + 54, 180, 20, INK); text(b.max ? 'Done' : '$' + b.u.cost[b.n], b.x + b.w - 18, b.y + 28, 22, b.max || !b.off ? GREEN : '#7a5a45', 'right', DISPLAY); for (let i = 0; i < b.u.cost.length; i++) { ctx.fillStyle = i < b.n ? GREEN : '#b3a083'; ctx.fillRect(b.x + b.w - 18 - (b.u.cost.length - i) * 20 + 4, b.y + 82, 15, 9); } }
     },
   },
   verdict: {
@@ -615,7 +617,7 @@ const scenes = {
 function step() { scenes[scene].update(STEP); clicks = []; }
 let last, acc = 0;
 function tick() { const now = clock.now(); acc += Math.min(now - last, 0.25); last = now; while (acc >= STEP) { step(); acc -= STEP; } drawFrame(); }
-function drawFrame() { scenes[scene].draw(); ART.drawWaiting(); }
+function drawFrame() { scenes[scene].draw(); drawFiles(); ART.drawWaiting(); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ['play', 'kday'].includes(scene) && !formDone) { state.back = scene; go('pause'); } });

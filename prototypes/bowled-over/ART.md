@@ -13,7 +13,10 @@ Nothing else has to change.
   picture, replace their files in `faces/` too, or delete them: their mouth then just stays still. A frame
   can be the whole person, or only the mouth or eyes on a transparent background.
 - **Hands.** `dev_open.png` and `dev_point.png` slide up beside a person when they talk.
-- The shop is stacked back to front: `bg_shop`, `megaleaf`, `window_frame`, `shop_tables`, the
+- **Decorations.** `wall_*` is a see-through sheet laid over `bg_shop` (paint only the wall). `lamp_*` hangs from its
+  top edge, `plant_*` stands on its bottom edge, `poster_*` is centred. The `_plain` ones are there from day 1.
+- **The cat.** `cat_sit`, `cat_happy`, `cat_walk1`, `cat_walk2` (two steps, facing left), and `cat_curl`, `cat_wake` from above.
+- The shop is stacked back to front: `bg_shop`, your wallpaper, `megaleaf`, `window_frame`, `shop_tables`, the
   customers, `counter`. Keep the empty parts of each one transparent.
 - The kitchen (`bg_kitchen`, `bin_top`, `bin_lid`, `bowl_top`, `board_round`) is seen from straight above.
 - Style to match: hand-drawn 2D cartoon, wobbly dark-brown ink outlines, exaggerated faces, flat
@@ -217,6 +220,9 @@ Nothing else has to change.
 | `rival_happy.png` | 600 x 760 | The Adequate Dai (Chapter 2), bust, happy, cut off at the bottom edge |
 | `rival_ok.png` | 600 x 760 | The Adequate Dai (Chapter 2), bust, neutral, cut off at the bottom edge |
 | `rival_mad.png` | 600 x 760 | The Adequate Dai (Chapter 2), bust, angry, cut off at the bottom edge |
+| `dad_happy.png` | 600 x 760 | Dev's dad, bust, happy, cut off at the bottom edge |
+| `dad_ok.png` | 600 x 760 | Dev's dad, bust, neutral, cut off at the bottom edge |
+| `dad_mad.png` | 600 x 760 | Dev's dad, bust, angry, cut off at the bottom edge |
 | `critic_happy.png` | 600 x 760 | Ito (Chapter 2), bust, happy, cut off at the bottom edge |
 | `critic_ok.png` | 600 x 760 | Ito (Chapter 2), bust, neutral, cut off at the bottom edge |
 | `critic_mad.png` | 600 x 760 | Ito (Chapter 2), bust, angry, cut off at the bottom edge |
@@ -380,5 +386,31 @@ Nothing else has to change.
 | `tickets_point.png` | 300 x 460 | Hana's pointing hand, coming up from the bottom edge |
 | `rival_open.png` | 300 x 460 | The Adequate Dai's open hand, coming up from the bottom edge |
 | `rival_point.png` | 300 x 460 | The Adequate Dai's pointing hand, coming up from the bottom edge |
+| `dad_open.png` | 300 x 460 | Dev's dad's open hand, coming up from the bottom edge |
+| `dad_point.png` | 300 x 460 | Dev's dad's pointing hand, coming up from the bottom edge |
 | `critic_open.png` | 300 x 460 | Ito's open hand, coming up from the bottom edge |
 | `critic_point.png` | 300 x 460 | Ito's pointing hand, coming up from the bottom edge |
+| `lamp_plain.png` | 400 x 820 | the lamp you start with; the light hangs from the top edge, its bulb 108 down |
+| `lamp_paper.png` | 400 x 820 | a round paper lantern; the light hangs from the top edge, its bulb 108 down |
+| `lamp_disco.png` | 400 x 820 | a mirror ball; the light hangs from the top edge, its bulb 108 down |
+| `lamp_forks.png` | 400 x 820 | a chandelier made of forks; the light hangs from the top edge, its bulb 108 down |
+| `plant_plain.png` | 320 x 340 | the plant you start with; stands in both front corners of the shop |
+| `plant_cactus.png` | 320 x 340 | a cactus in a party hat; stands in both front corners of the shop |
+| `plant_monstera.png` | 320 x 340 | a huge leafy plant with holes in its leaves; stands in both front corners of the shop |
+| `plant_flamingo.png` | 320 x 340 | plastic flowers and a plastic flamingo; stands in both front corners of the shop |
+| `wall_leaves.png` | 2560 x 1440 | wallpaper, green with big leaves: covers the back wall and both side walls, with holes for the door (x 150-334) and the window (x 364-1164) |
+| `wall_stripes.png` | 2560 x 1440 | wallpaper, pink and cream stripes, like an ice cream shop: covers the back wall and both side walls, with holes for the door (x 150-334) and the window (x 364-1164) |
+| `wall_night.png` | 2560 x 1440 | wallpaper, dark blue with stars and little bowls: covers the back wall and both side walls, with holes for the door (x 150-334) and the window (x 364-1164) |
+| `poster_cat.png` | 220 x 320 | a poster of a cat hanging from a branch: HANG IN THERE |
+| `poster_lettuce.png` | 220 x 320 | a concert poster for a band called THE ROMAINES |
+| `poster_sea.png` | 220 x 320 | a travel poster: a beach with a giant salad bowl for a boat |
+| `cat_sit.png` | 328 x 360 | the cat, sitting, looking at you |
+| `cat_happy.png` | 328 x 360 | the cat, sitting, eyes shut, being petted (same pose as cat_sit) |
+| `cat_walk1.png` | 420 x 280 | the cat walking to the right, step 1 of 2 |
+| `cat_walk2.png` | 420 x 280 | the cat walking to the right, step 2 of 2 |
+| `cat_curl.png` | 352 x 280 | the cat curled up and asleep, for the trays, seen from above |
+| `cat_wake.png` | 352 x 280 | the cat curled up and awake and not sorry (same pose as cat_curl), for the trays, seen from above |
+| `heart.png` | 88 x 88 | a small heart, over the cat and between friends |
+| `file_icon.png` | 140 x 168 | one of Dev's hidden files: a paper icon with a small pixel face |
+| `photo_first.png` | 280 x 220 | a framed photo: Dev as a kid and his dad behind a small counter |
+| `bg_counter.png` | 2560 x 1440 | a very small old lunch counter late in the day: striped awning inside the window, six stools, a chopping board. People stand left and right; words cover the bottom 180 |
