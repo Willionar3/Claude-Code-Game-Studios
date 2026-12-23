@@ -206,11 +206,11 @@ window.CONFIG = {
   giant_pieces: { value: 3, min: 1, max: 10, step: 1 }, // throws from one chopped item
   giant_mouth: { value: 5.5, min: 1, max: 30, step: 0.25 }, // seconds between the times he opens his mouth
   giant_open: { value: 1.7, min: 0.3, max: 8, step: 0.1 }, // seconds it stays open; food thrown then feeds him
-  trash_pop: { value: 4.6, min: 1, max: 20, step: 0.1 }, // round three: seconds between his windows
-  trash_pop_fed: { value: 1.4, min: 0, max: 8, step: 0.1 }, // and how much sooner if he was fed all day
-  trash_many: { value: 6, min: 2, max: 20, step: 1 }, // this many windows open and squares start to break
-  trash_thief: { value: 11, min: 2, max: 60, step: 0.5 }, // seconds between the times his hand takes a file back out
-  trash_grip: { value: 1.3, min: 0.3, max: 6, step: 0.1 }, // seconds you can hold the last file, the first time
+  trash_pop: { value: 5.6, min: 1, max: 20, step: 0.1 }, // round three: seconds between his windows
+  trash_pop_fed: { value: 1, min: 0, max: 8, step: 0.1 }, // and how much sooner if he was fed all day
+  trash_many: { value: 7, min: 2, max: 20, step: 1 }, // this many windows open and squares start to break
+  trash_thief: { value: 15, min: 2, max: 60, step: 0.5 }, // seconds between the times his hand takes a file back out
+  trash_grip: { value: 1.8, min: 0.3, max: 6, step: 0.1 }, // seconds you can hold the last file, the first time
   alone_portions: { value: 2, min: 0, max: 8, step: 1 }, // with Dev gone: more portions from everything you chop
   alone_prep: { value: 22, min: 0, max: 90, step: 1 }, // seconds before the first customer
   alone_wait: { value: 1.35, min: 1, max: 4, step: 0.05 }, // times longer customers wait

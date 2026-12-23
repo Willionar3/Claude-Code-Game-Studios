@@ -88,6 +88,8 @@ On the fights and endings: "1e, 3b, 4=one day of corruption. if you lose, chapte
 
 After play, on the scary ending: "remove the jumpscares, and make the game look more corrupted. Also, make sure that the hand swatting is working properly" (this replaces the "few jump scares" of 4b: there are none now)
 
+After that, on the third round of the fight: "make it so the desktop scene is unlosable, and make it slightly easier"
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
@@ -166,7 +168,7 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] Dev's secret folder: ten hidden files, kept across saves. Send all ten and the game turns on you
 - [x] The rooms come apart: torn strips, melting, blocky patches, and holes with code in them, getting worse through the day. Never over the words or buttons, no jump scares, no flashing
 - [x] One corrupted day: he fills your trays, but serving his food makes him stronger. Throw it out and chop your own
-- [x] The fight, in three rounds with no health bars: his riddles, answered from the files; the giant, whose hands you swipe away and whose face you throw food at; and dragging the ten files into the trash
+- [x] The fight, in three rounds with no health bars: his riddles, answered from the files; the giant, whose hands you swipe away and whose face you throw food at; and dragging the ten files into the trash. The third round cannot be lost
 - [x] Win: Chapter 1 starts again without him, and you do your own prep
 - [x] Lose: 24 days of doing Dev's job while he runs your shop, nine files to hide when he is not looking, and then the game erases itself
 - [x] Upgrades, reputation and saving after each day

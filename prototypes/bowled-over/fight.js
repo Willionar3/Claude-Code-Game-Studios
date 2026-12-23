@@ -11,7 +11,8 @@ function startFight(round) {
   ROUND[round].start(state.fight); go('fight');
 }
 const F = () => state.fight, heSays = (s, t = 5) => { const f = F(); f.said = fill(s); f.saidT = t; tone(120, 0.18, 'sawtooth', 0.1, 95); };
-function hurtYou(n = 1) { const f = F(); if (f.over) return; f.broke += n; f.shake = 0.35; sfx.bad(); noise(0.4, 300, 0.5); deal().broke = f.broke; if (f.broke >= tune.scare_tiles) { f.over = 'lose'; f.overT = 0; f.held = null; sfx.lose(); } else keepFolder(); }
+function hurtYou(n = 1) { // on his desktop he can never break the last square, so round three cannot be lost
+  const f = F(); if (f.over) return; if (f.round === 3 && f.broke + n >= tune.scare_tiles) { n = tune.scare_tiles - 1 - f.broke; if (!f.stuck) { f.stuck = true; heSays('Why will this one not break?', 5); } } f.broke += n; f.shake = 0.35; sfx.bad(); noise(0.4, 300, 0.5); deal().broke = f.broke; if (f.broke >= tune.scare_tiles) { f.over = 'lose'; f.overT = 0; f.held = null; sfx.lose(); } else keepFolder(); }
 function hurtHim(x, y, to) { const f = F(); f.gone = to; f.shake = 0.2; tone(320, 0.4, 'square', 0.16, 60); noise(0.25, 3000, 0.3); for (let i = 0; i < 26; i++) f.bits.push({ x: x + (rng() - 0.5) * 130, y: y + (rng() - 0.5) * 150, vx: (rng() - 0.3) * 520, vy: -120 - rng() * 420, c: i % 3 ? '#e0a878' : i % 2 ? PINK : DARKINK, s: 8 + rng() * 14, t: 1.4 }); }
 function winRound() { const f = F(); if (f.over) return; f.over = 'win'; f.overT = 0; f.held = null; sfx.boom(); if (f.round === 3) f.gone = 1; }
 function afterRound() {
@@ -125,7 +126,7 @@ const ROUND = {
     end(f, dt) { // the last file does not want to go: it runs, and it pulls
       const o = f.last, T = this.trash; o.t += dt; if (o.t > 9) { o.t = 0; heSays('Please.', 2); hurtYou(); if (f.over) return; } const h = f.held;
       if (h && h.last) { h.t += dt; const pull = Math.min(0.5, 0.16 + 0.1 * o.n) * 60 * dt; o.x += (ptr.x - o.x) * pull * 0.6 + (rng() - 0.5) * 16; o.y += (ptr.y - o.y) * pull * 0.6 + (rng() - 0.5) * 16; if (!ptr.down) f.held = null; else if (h.t > tune.trash_grip + 0.45 * o.n) { f.held = null; o.vx = -900; o.vy = -260 + rng() * 500; sfx.no(); } if (this.inTrash(o.x, o.y)) { f.files[9].gone = true; hurtHim(640, 300, 0.98); return winRound(); } return; }
-      const dx = o.x - ptr.x, dy = o.y - ptr.y, d = Math.hypot(dx, dy) || 1; if (d < 170 && !ptr.touch && o.n < 4) { o.vx = (o.vx || 0) + dx / d * 1500 * dt; o.vy = (o.vy || 0) + dy / d * 1500 * dt; } o.vx = ((o.vx || 0) + Math.sin(f.t * 2.1) * 90 * dt) * (1 - 2.4 * dt); o.vy = ((o.vy || 0) + Math.cos(f.t * 1.7) * 90 * dt) * (1 - 2.4 * dt); o.x += o.vx * dt; o.y += o.vy * dt; if (o.x < 70 || o.x > 960) { o.x = clamp(o.x, 70, 960); o.vx *= -0.8; } if (o.y < 110 || o.y > 590) { o.y = clamp(o.y, 110, 590); o.vy *= -0.8; }
+      const dx = o.x - ptr.x, dy = o.y - ptr.y, d = Math.hypot(dx, dy) || 1; if (d < 170 && !ptr.touch && o.n < 3) { o.vx = (o.vx || 0) + dx / d * 1500 * dt; o.vy = (o.vy || 0) + dy / d * 1500 * dt; } o.vx = ((o.vx || 0) + Math.sin(f.t * 2.1) * 90 * dt) * (1 - 2.4 * dt); o.vy = ((o.vy || 0) + Math.cos(f.t * 1.7) * 90 * dt) * (1 - 2.4 * dt); o.x += o.vx * dt; o.y += o.vy * dt; if (o.x < 70 || o.x > 960) { o.x = clamp(o.x, 70, 960); o.vx *= -0.8; } if (o.y < 110 || o.y > 590) { o.y = clamp(o.y, 110, 590); o.vy *= -0.8; }
     },
     window(w, title, face) { panel(w.x, w.y, w.w, w.h, '#12182c', { r: 6 }); ctx.fillStyle = '#4b63b8'; ctx.fillRect(w.x + 4, w.y + 4, w.w - 8, 32); text(title, w.x + 14, w.y + 21, 16, '#fff', 'left', MONO); ctx.save(); ctx.beginPath(); ctx.rect(w.x + 4, w.y + 36, w.w - 8, w.h - 40); ctx.clip(); const s = w.w / 300 * 1.2; person(`notdev`, face, w.x + w.w / 2, w.y + w.h + 100 * s, s, { id: w.n || 0 }); ctx.restore(); },
     draw(f) {
