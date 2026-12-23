@@ -158,6 +158,10 @@ window.CONFIG = {
   sora_drum: { value: 0.3, min: 0, max: 1, step: 0.05 }, // more tip per Drum roll level, on the beat
   sora_slow: { value: 1.35, min: 1, max: 3, step: 0.05 }, // times longer in the air on a cold stage
   sora_vanish: { value: 7, min: 2, max: 40, step: 1 }, // seconds between vanishings
+  // Life: how people move and talk. For show only
+  life: { value: 1, min: 0, max: 3, step: 0.1 }, // how much people sway, lean and breathe; 0 is still
+  talk_speed: { value: 44, min: 10, max: 120, step: 2 }, // letters a second in a conversation
+  talk_pause: { value: 0.22, min: 0, max: 1, step: 0.02 }, // seconds of breath after a sentence
   // Sound
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
   music: { value: 0.35, min: 0, max: 1, step: 0.05 },

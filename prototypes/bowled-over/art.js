@@ -79,16 +79,32 @@ class Pen {
 const defs = {}, cache = {}, img = {};
 function def(name, w, h, note, fn) { defs[name] = { w, h, note, fn }; }
 function render(name, k = 2) {
-  const d = defs[name], cv = document.createElement('canvas'); cv.width = d.w * k; cv.height = d.h * k;
+  const d = defs[name]; if (d.face) return faceOf(d, k); const cv = document.createElement('canvas'); cv.width = d.w * k; cv.height = d.h * k;
   const c = cv.getContext('2d'); c.scale(k, k); d.fn(new Pen(c, hash(name.replace(/_(happy|ok|mad)$/, ''))), c); return cv;
 }
+function faceOf(d, k) { // the pixels of this frame that differ from the usual picture, and a little round them
+  const a = render(d.of, k); pose = d.face; const b = render(d.of, k); pose = null; const w = a.width, h = a.height, c = b.getContext('2d', { willReadFrequently: true }), A = a.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data, I = c.getImageData(0, 0, w, h), B = I.data, keep = new Uint8Array(w * h), R = 3;
+  for (let i = 0; i < w * h; i++) { const q = i * 4; if (Math.abs(A[q] - B[q]) + Math.abs(A[q + 1] - B[q + 1]) + Math.abs(A[q + 2] - B[q + 2]) + Math.abs(A[q + 3] - B[q + 3]) < 6) continue; const x = i % w, y = (i - x) / w; for (let v = Math.max(0, y - R); v <= Math.min(h - 1, y + R); v++) keep.fill(1, v * w + Math.max(0, x - R), v * w + Math.min(w, x + R + 1)); }
+  for (let i = 0; i < w * h; i++) if (!keep[i]) B[i * 4 + 3] = 0; c.putImageData(I, 0, 0); return b;
+}
+// A face frame, or null while there is none: it loads the first time it is asked for. With no PNGs at all
+// it is drawn here. If someone's own picture is there and its frame is not, their mouth simply stays still.
+const wait = [];
+function face(name) {
+  const d = defs[name]; if (!d) return null; const of = img[d.of]; if (!of || (!of.ok && !of.gone)) return null; let r = img[name]; if (r && r.ok) return r.el; if (of.gone) { if (!cache[name] && !wait.includes(name)) wait.push(name); return cache[name] || null; }
+  if (!r) { r = img[name] = { el: new Image(), ok: false }; r.el.onload = () => { r.ok = true; }; r.el.src = path(name); } return null;
+}
+const readied = {}; // somebody came in: fetch their mouths and their blink, so the first word is not missed
+function ready(of) { const r = img[of]; if (readied[of] || !r || !r.ok) return; readied[of] = true; for (const n of ['talk1', 'talk2', 'talk3', 'blink']) face(`${of}_${n}`); }
+function drawWaiting() { const n = wait.shift(); if (n) cache[n] = render(n, 1.5); }
+const path = n => 'assets/art/' + (defs[n].face ? 'faces/' : '') + n + '.png';
 function get(name) {
   if (img[name] && img[name].ok) return img[name].el;
   if (!defs[name]) throw new Error('no art: ' + name);
   return cache[name] || (cache[name] = render(name, 1.5));
 }
 function load() {
-  for (const n in defs) { const el = new Image(), r = img[n] = { el, ok: false }; el.onload = () => { r.ok = true; delete cache[n]; window.ART.loaded++; }; el.src = 'assets/art/' + n + '.png'; }
+  for (const n in defs) { if (defs[n].face) continue; const el = new Image(), r = img[n] = { el, ok: false }; el.onerror = () => { r.gone = true; }; el.onload = () => { r.ok = true; delete cache[n]; window.ART.loaded++; }; el.src = path(n); }
 }
 // draw with the anchor at (ax, ay) of the piece: 0.5,1 is its foot
 function draw(c, name, x, y, { s = 1, sx = 1, sy = 1, rot = 0, ax = 0.5, ay = 1, alpha = 1, flip = false } = {}) {
@@ -102,7 +118,29 @@ function draw(c, name, x, y, { s = 1, sx = 1, sy = 1, rot = 0, ax = 0.5, ay = 1,
 const CX = 150;
 function headPts(cy, w, h, top = 1, jaw = 1) { return smooth(mirror([[0, -h], [0.72 * top * w, -0.78 * h], [w * (0.5 + 0.5 * top), -0.15 * h], [0.95 * jaw * w, 0.42 * h], [0.55 * jaw * w, 0.88 * h], [0, h]]).map(([x, y]) => [CX + x, cy + y])); }
 function shoulders(y, w, slope = 34, neck = 34) { return smooth([[CX - neck, y], [CX + neck, y], [CX + w * 0.82, y + slope * 0.6], [CX + w, y + slope * 1.8], [CX + w + 6, 400], [CX - w - 6, 400], [CX - w, y + slope * 1.8], [CX - w * 0.82, y + slope * 0.6]], true, 8); }
-function eyes(p, cy, mood, { dx = 27, r = 17, pup = 7, col = '#2f1c14', lid, brow = 7, browCol = INK, browY = 0, bags } = {}) {
+// A face frame redraws the whole person with another mouth or other eyes, then keeps only what changed.
+// The usual strokes still run, unseen, so every line after them wobbles the same way.
+let pose = null; const unseen = document.createElement('canvas').getContext('2d');
+function instead(p, usual, other) { const c = p.c, r = p.r; p.c = unseen; usual(); p.c = c; const after = p.r; p.r = lcg(5); other(); p.r = after === r ? r : after; }
+function eyes(p, cy, mood, o = {}) { return pose && pose.eyes ? instead(p, () => usualEyes(p, cy, mood, o), () => otherEyes(p, cy, mood, o, pose.eyes)) : usualEyes(p, cy, mood, o); }
+function mouth(p, cy, mood, w = 30, o = {}) { return pose && pose.mouth ? instead(p, () => usualMouth(p, cy, mood, w, o), () => talking(p, cy, mood, w, o, pose.mouth)) : usualMouth(p, cy, mood, w, o); }
+function brows(p, x, s, r, cy, mood, brow, browCol, browY) { const by = cy - r - 12 + browY + (mood === 'happy' ? -7 : 0), b = mood === 'mad' ? 11 : mood === 'happy' ? -3 : 1; p.line(smooth([[x - s * r * 0.9, by + b], [x, by - 3 + b * 0.1], [x + s * r * 1.05, by - b * 0.6]], false), { w: brow, ink: browCol, t: true }); }
+function otherEyes(p, cy, mood, { dx = 27, r = 17, pup = 7, col = '#2f1c14', lid, brow = 7, browCol = INK, browY = 0, bags } = {}, kind) {
+  for (const s of [-1, 1]) {
+    const x = CX + s * dx, sq = mood === 'mad' ? 0.72 : 1; if (bags) p.line(ell(x, cy + r * 0.75, r * 0.9, r * 0.5, 0, 0.3, 2.8, 10), { w: 3, ink: bags });
+    if (kind === 'blink') { if (lid) p.flat(ell(x, cy, r, r * 0.8), lid); p.line(ell(x, cy - (mood === 'happy' ? -5 : 4), r * 1.02, r * 0.62, 0, mood === 'happy' ? Math.PI + 0.25 : 0.25, mood === 'happy' ? TAU - 0.25 : Math.PI - 0.25, 12), { w: 4.2 }); brows(p, x, s, r, cy + 3, mood, brow, browCol, browY); continue; }
+    p.shape(ell(x, cy, r, r * (mood === 'happy' ? 1.12 : sq)), { f: '#fffdf6', w: 3.2, a: 0.8 }); p.flat(ell(x + r * 0.42, cy, pup), col); p.flat(ell(x + r * 0.42 - pup * 0.3, cy - pup * 0.35, pup * 0.35), '#fff');
+    if (lid && mood !== 'happy') p.clip(ell(x, cy, r, r * sq), () => { p.flat(rr(x - r, cy - r - 2, r * 2, r * 0.72, 1), lid); p.line([[x - r, cy - r * 0.3], [x + r, cy - r * 0.3]], { w: 3, t: false }); }); brows(p, x, s, r, cy - (s > 0 ? 3 : 0), mood, brow, browCol, browY);
+  }
+}
+// 1 a small word, 2 a big one, 3 an "oh". The mood bends the corners: up when happy, down when angry.
+function talking(p, cy, mood, w, { gap, lips, teeth = true } = {}, n) {
+  const c = p.c, [k, up, down] = [[0.62, 0.12, 0.36], [mood === 'ok' ? 0.78 : 0.95, 0.26, 0.86], [0.4, 0.3, 0.62]][n - 1], end = n === 3 ? 0.1 : mood === 'happy' ? -0.26 : mood === 'mad' ? 0.34 : 0.02, W = w * k;
+  const m = n === 3 ? ell(CX, cy + w * 0.16, W, w * (down + up) * 0.52) : smooth([[CX - W, cy + w * end], [CX - W * 0.5, cy - w * up * 0.8], [CX, cy - w * up], [CX + W * 0.5, cy - w * up * 0.8], [CX + W, cy + w * end], [CX + W * 0.66, cy + w * down * 0.86], [CX, cy + w * down], [CX - W * 0.66, cy + w * down * 0.86]]);
+  p.shape(m, { f: '#7a1f27', w: 3.8 }); p.clip(m, () => { if (teeth && n !== 3) p.flat(rr(CX - w, cy - w * up - 8, w * 2, 8 + w * (n === 2 ? 0.3 : 0.16), 2), '#fffdf6'); if (gap && n === 2) p.flat(rr(CX - 4, cy - w * up - 8, 8, 18, 1), '#7a1f27'); if (n !== 1) p.flat(ell(CX, cy + w * (n === 2 ? 0.92 : 0.6), W * 0.62, w * 0.3), '#e2707a'); }); p.ink(p.wob(m, 0.3, true), 3.4, INK, true);
+  if (lips) p.line(smooth([[CX - 8, cy + w * 0.95 + 5], [CX, cy + w * 0.95 + 8], [CX + 8, cy + w * 0.95 + 5]], false), { w: 2.5 });
+}
+function usualEyes(p, cy, mood, { dx = 27, r = 17, pup = 7, col = '#2f1c14', lid, brow = 7, browCol = INK, browY = 0, bags } = {}) {
   for (const s of [-1, 1]) {
     const x = CX + s * dx, sq = mood === 'mad' ? 0.72 : 1;
     if (bags) p.line(ell(x, cy + r * 0.75, r * 0.9, r * 0.5, 0, 0.3, 2.8, 10), { w: 3, ink: bags });
@@ -119,7 +157,7 @@ function nose(p, cy, kind, f, sh) {
   else if (kind === 'hook') p.shape(smooth([[CX - 5, cy - 24], [CX + 7, cy - 18], [CX + 19, cy + 4], [CX + 6, cy + 14], [CX - 11, cy + 8]]), { f, sh, d: [-3, -4], w: 3.2 });
   else p.line(ell(CX, cy, 8, 6, 0, 0.2, 2.9, 10), { w: 3.6 });
 }
-function mouth(p, cy, mood, w = 30, { gap, lips, teeth = true } = {}) {
+function usualMouth(p, cy, mood, w = 30, { gap, lips, teeth = true } = {}) {
   const c = p.c;
   if (mood === 'happy') {
     const m = smooth([[CX - w, cy - 6], [CX, cy - 1], [CX + w, cy - 6], [CX + w * 0.72, cy + w * 0.6], [CX, cy + w * 0.86], [CX - w * 0.72, cy + w * 0.6]]);
@@ -288,7 +326,7 @@ const PEOPLE = {
     p.shape(rr(CX + 56, 304, 44, 22, 4), { f: '#fff', w: 2.8 }); p.line([[CX + 63, 315], [CX + 92, 315]], { w: 3, ink: '#1fa3a3' });
     p.shape(smooth(mirror([[0, -70], [44, -62], [56, -20], [62, 30], [40, 66], [0, 74]]).map(([x, y]) => [CX + x, 176 + y])), { f, sh });
     eyes(p, 162, M, { dx: 23, r: 13, pup: 5, col: '#1a7f86', brow: 7, browCol: '#c98f2d' }); nose(p, 188, 'long');
-    const g = smooth([[CX - 44, 204], [CX, 214], [CX + 44, 204], [CX + 34, 230], [CX, 240], [CX - 34, 230]]); p.shape(g, { f: '#fff', w: 4 }); p.clip(g, () => { for (let i = -4; i <= 4; i++) p.line([[CX + i * 10, 200], [CX + i * 9, 244]], { w: 1.8, t: false }); }); if (m === 'mad') p.line(smooth([[CX - 36, 222], [CX - 12, 226], [CX + 12, 220], [CX + 36, 224]], false), { w: 3.6 });
+    const grin = () => { const g = smooth([[CX - 44, 204], [CX, 214], [CX + 44, 204], [CX + 34, 230], [CX, 240], [CX - 34, 230]]); p.shape(g, { f: '#fff', w: 4 }); p.clip(g, () => { for (let i = -4; i <= 4; i++) p.line([[CX + i * 10, 200], [CX + i * 9, 244]], { w: 1.8, t: false }); }); if (m === 'mad') p.line(smooth([[CX - 36, 222], [CX - 12, 226], [CX + 12, 220], [CX + 36, 224]], false), { w: 3.6 }); }; pose && pose.mouth ? instead(p, grin, () => talking(p, 216, M, 36, {}, pose.mouth)) : grin();
     p.shape(smooth([[CX - 60, 154], [CX - 66, 108], [CX - 36, 76], [CX + 30, 66], [CX + 78, 88], [CX + 60, 156], [CX + 50, 122], [CX, 118], [CX - 46, 128]]), { f: '#f5cf5e', sh: '#d19f2e', hi: { e: [CX + 10, 88, 30, 6, -0.1] } });
   } },
   crispin: { label: 'Sir Crispin', draw(p, m) {
@@ -555,5 +593,5 @@ def('bg_legion', 1280, 720, 'the Legion of Bowls: five hooded figures and one em
   [140, 340, 540, 740, 940, 1140].forEach((x, i) => { const y = 536 - Math.sin((x + 60) / 1400 * Math.PI) * 14, col = [['#c98544', '#f08a2c'], ['#c98544', '#8fd05f'], ['#d8d2c4', '#e2733d'], ['#b8863a', '#f3dfb6'], ['#d5dde2', '#fffdf6'], ['#b53030', '#f7c840']][i]; p.shape(ell(x, y, 52, 14), { f: col[1], w: 4 }); p.shape(smooth([[x - 53, y + 2], [x, y + 15], [x + 53, y + 2], [x + 34, y + 42], [x, y + 48], [x - 34, y + 42]]), { f: col[0], sh: '#3a1d1a', d: [-8, -9], w: 4 }); });
 });
 
-window.ART = { loaded: 0, defs, draw, get, load, render, PEOPLE, MOODS, INK, Pen, ell, smooth, rr, hash, kit: { def, CX, TAU, mirror, headPts, shoulders, eyes, nose, mouth, neck, ears, blush, frill, seeds, plant, bottle, PIECE } }; // kit: what art2.js draws with
+window.ART = { loaded: 0, defs, draw, get, face, ready, drawWaiting, path, load, render, PEOPLE, MOODS, INK, Pen, ell, smooth, rr, hash, kit: { def, CX, TAU, mirror, headPts, shoulders, eyes, nose, mouth, neck, ears, blush, frill, seeds, plant, bottle, PIECE } }; // kit: what art2.js draws with
 })();

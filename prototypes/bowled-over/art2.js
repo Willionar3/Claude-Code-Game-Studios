@@ -91,6 +91,7 @@ const CAST2 = {
   rival: ['The Adequate Dai', { skin: 'a', hair: ['swept', ...BLACK], top: ['#4a7a52', '#315a38'], wear: ['lapels', 'bow', 'stache'], trim: '#d9a02a', by: -4 }],
   critic: ['Ito', { skin: 'b', hair: ['long', ...GREY], top: ['#26222c', '#15121a'], wear: ['glasses', 'scarf'], trim: '#d8d2c4', nose: 'long', h: 78, w: 52, lid: '#b98a70' }],
 };
+ART.kit.SKIN2 = Object.fromEntries(Object.entries(CAST2).map(([id, [, s]]) => [id, [...SKIN[s.skin], ...s.top]])); // art3.js draws their hands
 for (const id in CAST2) { const [label, s] = CAST2[id]; PEOPLE[id] = { label, draw: (p, m) => bust(p, m, s) }; for (const m of MOODS) def(`${id}_${m}`, 300, 380, `${label} (Chapter 2), bust, ${m === 'ok' ? 'neutral' : m === 'mad' ? 'angry' : 'happy'}, cut off at the bottom edge`, p => bust(p, m, s)); }
 
 // ==== Food: a small handful of each, 120 x 90 =================================================

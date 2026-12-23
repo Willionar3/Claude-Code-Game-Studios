@@ -72,6 +72,8 @@ After play, on Chapter 2: "the game feels pretty boring, all 6 modes do"
 
 On the five numbered fixes, all of them in all six kitchens: "I like all 5" (1: cook with your hands, a different gesture in each kitchen. 2: three or four orders at once, almost no waiting, and a big finish each day. 3: streaks of perfect bowls that build the music, the crowd and the tips, with a big move for each kitchen. 4: pick one of three cards each morning. 5: customers tell you a mood, not a recipe, and you learn what each regular likes.)
 
+After play, on Chapter 2 once accepted: "give the game more life. Add animations for things like steam and slight movements of customers. Also add a couple different talking frames for each model so the conversations feel better"
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
@@ -146,6 +148,8 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] Chapter 2: hands-on cooking, several orders at once, streaks with a big move, morning cards, and customers who say how they feel
 - [x] Clues that can point at any of the six, a board to read them on, and an accusation that is yours to make
 - [x] Six paths, one for each seat you can take, of 12 days each
+- [x] Everyone breathes, sways, blinks, glances around and talks: three mouth shapes for each mood, matched to the words, and two hand gestures
+- [x] Steam, smoke and life in every room: people and clouds outside the shop, a passing train, falling snow, butterflies, rain on the weather map
 
 ## Story *(guessed)*
 - Days 1-5: you learn the shop and the grill. Someone is building across the street.

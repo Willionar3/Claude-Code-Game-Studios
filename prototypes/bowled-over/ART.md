@@ -7,6 +7,12 @@ Nothing else has to change.
 - Keep each picture's shape (width to height). The size below is a good one; bigger works too.
 - People are busts that touch the bottom edge: the counter hides the rest. Draw the same person
   in all three moods, in the same place in the frame.
+- **Talking.** `assets/art/faces/` holds see-through pictures the game lays over a person, the same size as
+  theirs (300 x 380 shape): `dev_ok_talk1` (a small word), `_talk2` (a big word), `_talk3` (an "oh") for each of
+  the three moods, `_blink` for each mood, and `dev_ok_look` (a glance to one side). If you replace someone's
+  picture, replace their files in `faces/` too, or delete them: their mouth then just stays still. A frame
+  can be the whole person, or only the mouth or eyes on a transparent background.
+- **Hands.** `dev_open.png` and `dev_point.png` slide up beside a person when they talk.
 - The shop is stacked back to front: `bg_shop`, `megaleaf`, `window_frame`, `shop_tables`, the
   customers, `counter`. Keep the empty parts of each one transparent.
 - The kitchen (`bg_kitchen`, `bin_top`, `bin_lid`, `bowl_top`, `board_round`) is seen from straight above.
@@ -288,3 +294,91 @@ Nothing else has to change.
 | `deck_layla.png` | 2560 x 952 | Layla's table from above, over the whole screen in play: a plum cloth |
 | `deck_luo.png` | 2560 x 952 | Luo Min's stove from the front: studio wall tiles, and a steel stove top |
 | `deck_sora.png` | 2560 x 952 | Sora's stage from the front: dark curtains, a spotlight and boards |
+| `gran_open.png` | 300 x 460 | Gran's open hand, coming up from the bottom edge |
+| `gran_point.png` | 300 x 460 | Gran's pointing hand, coming up from the bottom edge |
+| `gym_open.png` | 300 x 460 | Rex's open hand, coming up from the bottom edge |
+| `gym_point.png` | 300 x 460 | Rex's pointing hand, coming up from the bottom edge |
+| `teen_open.png` | 300 x 460 | Milo's open hand, coming up from the bottom edge |
+| `teen_point.png` | 300 x 460 | Milo's pointing hand, coming up from the bottom edge |
+| `suit_open.png` | 300 x 460 | Ms. Park's open hand, coming up from the bottom edge |
+| `suit_point.png` | 300 x 460 | Ms. Park's pointing hand, coming up from the bottom edge |
+| `kid_open.png` | 300 x 460 | Pip's open hand, coming up from the bottom edge |
+| `kid_point.png` | 300 x 460 | Pip's pointing hand, coming up from the bottom edge |
+| `beard_open.png` | 300 x 460 | Gus's open hand, coming up from the bottom edge |
+| `beard_point.png` | 300 x 460 | Gus's pointing hand, coming up from the bottom edge |
+| `punk_open.png` | 300 x 460 | Vex's open hand, coming up from the bottom edge |
+| `punk_point.png` | 300 x 460 | Vex's pointing hand, coming up from the bottom edge |
+| `farmer_open.png` | 300 x 460 | June's open hand, coming up from the bottom edge |
+| `farmer_point.png` | 300 x 460 | June's pointing hand, coming up from the bottom edge |
+| `rabbit_open.png` | 300 x 460 | Harold's open hand, coming up from the bottom edge |
+| `rabbit_point.png` | 300 x 460 | Harold's pointing hand, coming up from the bottom edge |
+| `influ_open.png` | 300 x 460 | Bree's open hand, coming up from the bottom edge |
+| `influ_point.png` | 300 x 460 | Bree's pointing hand, coming up from the bottom edge |
+| `stranger_open.png` | 300 x 460 | The Stranger's open hand, coming up from the bottom edge |
+| `stranger_point.png` | 300 x 460 | The Stranger's pointing hand, coming up from the bottom edge |
+| `inspector_open.png` | 300 x 460 | Inspector's open hand, coming up from the bottom edge |
+| `inspector_point.png` | 300 x 460 | Inspector's pointing hand, coming up from the bottom edge |
+| `dev_open.png` | 300 x 460 | Dev's open hand, coming up from the bottom edge |
+| `dev_point.png` | 300 x 460 | Dev's pointing hand, coming up from the bottom edge |
+| `blaine_open.png` | 300 x 460 | Blaine's open hand, coming up from the bottom edge |
+| `blaine_point.png` | 300 x 460 | Blaine's pointing hand, coming up from the bottom edge |
+| `cobb_open.png` | 300 x 460 | Cobb's open hand, coming up from the bottom edge |
+| `cobb_point.png` | 300 x 460 | Cobb's pointing hand, coming up from the bottom edge |
+| `marisol_open.png` | 300 x 460 | Marisol's open hand, coming up from the bottom edge |
+| `marisol_point.png` | 300 x 460 | Marisol's pointing hand, coming up from the bottom edge |
+| `dot_open.png` | 300 x 460 | Dot's open hand, coming up from the bottom edge |
+| `dot_point.png` | 300 x 460 | Dot's pointing hand, coming up from the bottom edge |
+| `layla_open.png` | 300 x 460 | Layla's open hand, coming up from the bottom edge |
+| `layla_point.png` | 300 x 460 | Layla's pointing hand, coming up from the bottom edge |
+| `luo_open.png` | 300 x 460 | Luo Min's open hand, coming up from the bottom edge |
+| `luo_point.png` | 300 x 460 | Luo Min's pointing hand, coming up from the bottom edge |
+| `sora_open.png` | 300 x 460 | Sora's open hand, coming up from the bottom edge |
+| `sora_point.png` | 300 x 460 | Sora's pointing hand, coming up from the bottom edge |
+| `hiker_open.png` | 300 x 460 | Wren's open hand, coming up from the bottom edge |
+| `hiker_point.png` | 300 x 460 | Wren's pointing hand, coming up from the bottom edge |
+| `biker_open.png` | 300 x 460 | Tank's open hand, coming up from the bottom edge |
+| `biker_point.png` | 300 x 460 | Tank's pointing hand, coming up from the bottom edge |
+| `painter_open.png` | 300 x 460 | Opal's open hand, coming up from the bottom edge |
+| `painter_point.png` | 300 x 460 | Opal's pointing hand, coming up from the bottom edge |
+| `ranger_open.png` | 300 x 460 | Hollis's open hand, coming up from the bottom edge |
+| `ranger_point.png` | 300 x 460 | Hollis's pointing hand, coming up from the bottom edge |
+| `mail_open.png` | 300 x 460 | Ines's open hand, coming up from the bottom edge |
+| `mail_point.png` | 300 x 460 | Ines's pointing hand, coming up from the bottom edge |
+| `fixer_open.png` | 300 x 460 | Toño's open hand, coming up from the bottom edge |
+| `fixer_point.png` | 300 x 460 | Toño's pointing hand, coming up from the bottom edge |
+| `nurse2_open.png` | 300 x 460 | Paloma's open hand, coming up from the bottom edge |
+| `nurse2_point.png` | 300 x 460 | Paloma's pointing hand, coming up from the bottom edge |
+| `abuelo_open.png` | 300 x 460 | Don Chuy's open hand, coming up from the bottom edge |
+| `abuelo_point.png` | 300 x 460 | Don Chuy's pointing hand, coming up from the bottom edge |
+| `nurse_open.png` | 300 x 460 | Renee's open hand, coming up from the bottom edge |
+| `nurse_point.png` | 300 x 460 | Renee's pointing hand, coming up from the bottom edge |
+| `cabbie_open.png` | 300 x 460 | Sal's open hand, coming up from the bottom edge |
+| `cabbie_point.png` | 300 x 460 | Sal's pointing hand, coming up from the bottom edge |
+| `plow_open.png` | 300 x 460 | Moose's open hand, coming up from the bottom edge |
+| `plow_point.png` | 300 x 460 | Moose's pointing hand, coming up from the bottom edge |
+| `sleepless_open.png` | 300 x 460 | Edith's open hand, coming up from the bottom edge |
+| `sleepless_point.png` | 300 x 460 | Edith's pointing hand, coming up from the bottom edge |
+| `groom_open.png` | 300 x 460 | Karim's open hand, coming up from the bottom edge |
+| `groom_point.png` | 300 x 460 | Karim's pointing hand, coming up from the bottom edge |
+| `florist_open.png` | 300 x 460 | Yara's open hand, coming up from the bottom edge |
+| `florist_point.png` | 300 x 460 | Yara's pointing hand, coming up from the bottom edge |
+| `uncle_open.png` | 300 x 460 | Uncle Fadi's open hand, coming up from the bottom edge |
+| `uncle_point.png` | 300 x 460 | Uncle Fadi's pointing hand, coming up from the bottom edge |
+| `violin_open.png` | 300 x 460 | Noor's open hand, coming up from the bottom edge |
+| `violin_point.png` | 300 x 460 | Noor's pointing hand, coming up from the bottom edge |
+| `camera_open.png` | 300 x 460 | Qiang's open hand, coming up from the bottom edge |
+| `camera_point.png` | 300 x 460 | Qiang's pointing hand, coming up from the bottom edge |
+| `courier_open.png` | 300 x 460 | Xiaoyu's open hand, coming up from the bottom edge |
+| `courier_point.png` | 300 x 460 | Xiaoyu's pointing hand, coming up from the bottom edge |
+| `brolly_open.png` | 300 x 460 | Mr. Fan's open hand, coming up from the bottom edge |
+| `brolly_point.png` | 300 x 460 | Mr. Fan's pointing hand, coming up from the bottom edge |
+| `runner_open.png` | 300 x 460 | Jia's open hand, coming up from the bottom edge |
+| `runner_point.png` | 300 x 460 | Jia's pointing hand, coming up from the bottom edge |
+| `usher_open.png` | 300 x 460 | Kei's open hand, coming up from the bottom edge |
+| `usher_point.png` | 300 x 460 | Kei's pointing hand, coming up from the bottom edge |
+| `tickets_open.png` | 300 x 460 | Hana's open hand, coming up from the bottom edge |
+| `tickets_point.png` | 300 x 460 | Hana's pointing hand, coming up from the bottom edge |
+| `rival_open.png` | 300 x 460 | The Adequate Dai's open hand, coming up from the bottom edge |
+| `rival_point.png` | 300 x 460 | The Adequate Dai's pointing hand, coming up from the bottom edge |
+| `critic_open.png` | 300 x 460 | Ito's open hand, coming up from the bottom edge |
+| `critic_point.png` | 300 x 460 | Ito's pointing hand, coming up from the bottom edge |
