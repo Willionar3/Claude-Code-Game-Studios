@@ -22,7 +22,6 @@ const ING = {
   vinaigrette: { name: 'Vinaigrette', day: 4, price: 0.5, kind: 'dress',  col: 'gold',  bottle: true },
 };
 const TRAYS = Object.keys(ING).filter(k => !ING[k].bottle), BOTTLES = ['ranch', 'vinaigrette'];
-const KEYS = { lettuce: 'Digit1', tomato: 'Digit2', cucumber: 'Digit3', crouton: 'Digit4', carrot: 'KeyQ', avocado: 'KeyW', feta: 'KeyE', onion: 'KeyR', chicken: 'KeyA', kale: 'KeyS', egg: 'KeyD', strawberry: 'KeyF', ranch: 'KeyZ', vinaigrette: 'KeyX' }; // laid out as the kitchen's grid is
 const LAST_DAY = 12, RETRY_DAY = 8;
 
 // hello before an order, happy, meh, mad

@@ -6,3 +6,4 @@ iteration 2 (proposed)	Dev keeps his hair, now black, and loses the pencil	error
 iteration 2 accepted	Dev refills all day, black hair, plain sweatshirt, as committed in d30e1e9	-	-
 iteration 3 (proposed)	morning prep screen removed: every day opens on full trays, and Dev says he did it before you came in; morning_time and morning_step removed	errors: none	evidence/iteration-3-open.png evidence/iteration-3-chop.png
 iteration 3 accepted	days open on full trays, as committed in 7694fb3	-	-
+iteration 4 (proposed)	hotkeys and their on-screen labels removed; mouse and touch only; the M button now says Sound or Muted	errors: none	evidence/iteration-4-kitchen.png

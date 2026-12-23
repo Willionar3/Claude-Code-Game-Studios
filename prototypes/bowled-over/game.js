@@ -58,15 +58,7 @@ function panel(x, y, w, h, f = CREAM, { sh, r = 14, tail, key = '', ink = 4 } = 
 }
 
 // ---- Input ------------------------------------------------------------------------------
-const down = new Set(), hit = new Set(), pressed = code => hit.has(code);
-const typing = e => e.target && e.target.tagName === 'INPUT';
-addEventListener('keydown', e => {
-  startAudio(); if (typing(e) && e.code !== 'Enter') return;
-  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
-  if (e.code === 'Space' || (e.code === 'Tab' && !typing(e) && scene === 'play') || e.code.startsWith('Arrow') || (e.code === 'Enter' && typing(e))) e.preventDefault();
-});
-addEventListener('keyup', e => down.delete(e.code));
-addEventListener('blur', () => down.clear());
+// Mouse and touch only. The one place that takes keys is the name form, which the page itself handles.
 const ptr = { x: 640, y: 360, down: false, touch: false }; let clicks = [], strokes = [];
 function at(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
 canvas.addEventListener('pointerdown', e => { startAudio(); [ptr.x, ptr.y] = at(e); ptr.down = true; ptr.touch = e.pointerType === 'touch'; clicks.push([ptr.x, ptr.y]); strokes.push([ptr.x, ptr.y, 1]); });
@@ -76,7 +68,6 @@ addEventListener('pointerup', () => { ptr.down = false; }); addEventListener('po
 // Buttons are lists made from the state, so a click and a drawing always agree.
 const inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 function runButtons(list) {
-  for (const b of list) if (b.key && [].concat(b.key).some(pressed) && !b.off) { b.act(); return true; }
   while (clicks.length) { const [x, y] = clicks.shift(); for (let i = list.length - 1; i >= 0; i--) if (inside(list[i], x, y)) { if (!list[i].off) list[i].act(); clicks = []; return true; } }
   return false;
 }
@@ -148,7 +139,7 @@ const devTime = () => tune.dev_time * (1 - tune.dev_bonus) ** up('dev');
 const trick = id => { const t = TRICKS[state.meta.day]; return !!t && !state.cook && (t.id === id || (t.id === 'all' && ['war', 'mascot', 'jingle'].includes(id))); };
 const money = n => '$' + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0);
 
-function go(name) { scene = name; clicks = []; strokes = []; hit.clear(); form(null); }
+function go(name) { scene = name; clicks = []; strokes = []; form(null); }
 
 // ---- Forms: the one place the page itself takes typing --------------------------------------
 const formBox = document.getElementById('form'); let formDone = null;
@@ -264,7 +255,6 @@ function cutAt(px) {
 function updateChop(dt) {
   const c = state.chop, b = BOARD(); state.knife = Math.max(0, state.knife - dt); if (!c) { strokes = []; return; } c.in = Math.max(0, c.in - dt);
   for (const [x, y, start] of strokes) { const s = y < b.y - 30 ? -1 : y > b.y + 30 ? 1 : 0; if (start) state.side = 0; if (s && s !== state.side) { if (state.side) { const mx = (x + state.sideX) / 2; if (mx > b.x - 225 && mx < b.x + 225) cutAt(mx); } state.side = s; } if (s) state.sideX = x; } strokes = [];
-  if (pressed('Space')) { const i = c.done.indexOf(false); if (i >= 0) cutAt(itemX(b, guide(i, c.done.length)) + tune.clean_reach + 6); }
   if (c.out > 0) { c.out -= dt; if (c.out <= 0) {
     const clean = c.clean === c.done.length, n = tune.portions + (clean ? tune.clean_bonus : 0), had = state.trays[c.k]; state.trays[c.k] = Math.min(cap(), had + n); float(b.x, b.y - 90, clean ? `Clean cuts! +${n}` : `+${n}`, clean ? '#fff3b0' : '#fff', 34); if (clean && rng() < 0.2) say('clean', '', { now: false }); sfx.plop();
     if (state.trays[c.k] < cap()) startChop(c.k); else state.chop = null;
@@ -374,8 +364,7 @@ function favourBar(x, y, w, big) {
   const f = state.meta.favour / 100, h = big ? 26 : 20, on = state.meta.day >= 3; ctx.fillStyle = on ? TEAL : '#6b4a38'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#79b84f'; ctx.fillRect(x, y, w * f, h); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
   text(on ? 'You' : 'Reputation', x + 10, y + h / 2 + 1, big ? 20 : 18, on ? '#16240e' : '#16240e', 'left'); if (on) text('MegaLeaf', x + w - 10, y + h / 2 + 1, big ? 20 : 18, '#fff', 'right');
 }
-function hudButtons() { return [{ x: 1150, y: 5, w: 52, h: 34, label: muted ? 'off' : 'M', size: 15, f: '#6b4a38', act() { setMuted(!muted); } }, { x: 1212, y: 5, w: 56, h: 34, label: 'II', size: 17, f: '#6b4a38', key: ['KeyP', 'Escape'], act() { state.back = scene; go('pause'); } }]; }
-const label = code => code.replace('Digit', '').replace('Key', '');
+function hudButtons() { return [{ x: 1112, y: 5, w: 92, h: 34, label: muted ? 'Muted' : 'Sound', size: 15, f: '#6b4a38', act() { setMuted(!muted); } }, { x: 1212, y: 5, w: 56, h: 34, label: 'II', size: 17, f: '#6b4a38', act() { state.back = scene; go('pause'); } }]; }
 const heaps = {}; let heapsOf = 0; // a tray's food, drawn once for each amount
 function heap(k, n) {
   if (heapsOf !== ART.loaded + ratio * 1000) { for (const q in heaps) delete heaps[q]; heapsOf = ART.loaded + ratio * 1000; } const id = k + n; if (heaps[id]) return heaps[id];
@@ -383,17 +372,16 @@ function heap(k, n) {
   const m = Math.min(36, n * 4 + 2); for (let i = 0; i < m; i++) ART.draw(c, 'piece_' + k, 8 + 116 * ((0.5 + i * 0.7549) % 1), 8 + 86 * ((0.5 + i * 0.5698) % 1), { s: 0.64, ay: 0.5, rot: (hash01(i + 5) - 0.5) * 2.2 }); return cv;
 }
 function glowCell(b) { ctx.save(); ctx.globalAlpha = 0.45 + 0.35 * Math.sin(state.t * 6); panel(b.x - 4, b.y - 4, b.w + 8, b.h + 8, '#ffe680', { r: 16, ink: 0 }); ctx.restore(); }
-const keyTag = (b, k) => { if (!ptr.touch) { panel(b.x + 1, b.y + 1, 28, 28, CREAM, { r: 7, ink: 2.5 }); text(label(KEYS[k]), b.x + 15, b.y + 16, 16, INK, 'center', DISPLAY); } };
 function drawTrays(hint) {
   TRAYS.forEach((k, i) => {
     const b = TRAY(i); if (!known(k)) return ART.draw(ctx, 'bin_lid', b.x, b.y, { ax: 0, ay: 0 });
     const n = state.trays[k], locked = trick('heist') && k === 'avocado', low = n <= 2 && !locked, chopping = state.dev.job && state.dev.job.k === k; if (hint && hint.includes(k)) glowCell(b);
     ART.draw(ctx, 'bin_top', b.x, b.y, { ax: 0, ay: 0 }); if (n > 0) ctx.drawImage(heap(k, n), b.x + 13, b.y + 13, 132, 100); if (locked) ART.draw(ctx, 'padlock', b.x + 79, b.y + 106, {});
     panel(b.x + 5, b.y + 122, 148, 34, locked ? '#bfe6e4' : chopping ? '#cde8b0' : low ? '#ffb15c' : CREAM, { r: 9, ink: 3 }); if (chopping) { ctx.fillStyle = '#8fc765'; ctx.fillRect(b.x + 12, b.y + 147, 134 * (1 - state.dev.job.t / state.dev.job.max), 5); }
-    text(locked ? 'Sold out' : ING[k].name, b.x + 79, b.y + 139, 21, INK); if (!locked) { panel(b.x + 118, b.y + 1, 38, 30, low ? RED : '#3a2219', { r: 8, ink: 3 }); text(n, b.x + 137, b.y + 17, 20, '#fff', 'center', DISPLAY); } keyTag(b, k);
+    text(locked ? 'Sold out' : ING[k].name, b.x + 79, b.y + 139, 21, INK); if (!locked) { panel(b.x + 118, b.y + 1, 38, 30, low ? RED : '#3a2219', { r: 8, ink: 3 }); text(n, b.x + 137, b.y + 17, 20, '#fff', 'center', DISPLAY); }
   });
 }
-function drawBottles(hint) { BOTTLES.forEach(k => { const b = cell(k); if (!known(k)) return ART.draw(ctx, 'bin_lid', b.x, b.y, { ax: 0, ay: 0 }); if (hint && hint.includes(k)) glowCell(b); ART.draw(ctx, 'bin_top', b.x, b.y, { ax: 0, ay: 0 }); ART.draw(ctx, 'bottle_' + k, b.x + 80, b.y + 62, { s: 0.62, ay: 0.5, rot: 1.25 }); panel(b.x + 5, b.y + 122, 148, 34, CREAM, { r: 9, ink: 3 }); text(ING[k].name, b.x + 79, b.y + 139, 21, INK); keyTag(b, k); }); }
+function drawBottles(hint) { BOTTLES.forEach(k => { const b = cell(k); if (!known(k)) return ART.draw(ctx, 'bin_lid', b.x, b.y, { ax: 0, ay: 0 }); if (hint && hint.includes(k)) glowCell(b); ART.draw(ctx, 'bin_top', b.x, b.y, { ax: 0, ay: 0 }); ART.draw(ctx, 'bottle_' + k, b.x + 80, b.y + 62, { s: 0.62, ay: 0.5, rot: 1.25 }); panel(b.x + 5, b.y + 122, 148, 34, CREAM, { r: 9, ink: 3 }); text(ING[k].name, b.x + 79, b.y + 139, 21, INK); }); }
 function drawBoard() {
   const c = state.chop, b = BOARD(); ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.s, b.s); ART.draw(ctx, 'board', 0, 0, { ay: 0.5 }); if (!c) return ctx.restore();
   const n = c.done.length, img = ART.get('raw_' + c.k), kx = img.width / 420, ky = img.height, sq = c.in > 0 ? 1 + c.in * 0.8 : 1, xs = [0]; for (let i = 0; i < n; i++) if (c.done[i]) xs.push(guide(i, n) * 420); xs.push(420);
@@ -435,24 +423,24 @@ function drawPatience(c, x, y) { if (state.cook) return; const p = clamp(c.patie
 // ---- Buttons of the counter ------------------------------------------------------------------
 function playButtons() {
   const l = [...hudButtons()], c = state.line[0], sig = state.cook && state.cook.round === 3, crispin = trick('mascot') && state.mascot.on > 0, shop = state.view === 'shop';
-  const canPeek = c && c.ready && !c.peek && !c.order.any && !state.dev.away && !(state.cook && (state.cook.round !== 2 || state.cook.peeks < 1)), peek = (x, y, w, h) => { if (canPeek) l.push({ x, y, w, h, label: 'Peek', size: 20, f: '#1e2430', key: ['KeyV'], act() { if (sendDev('peek')) { sfx.tap(); if (state.cook) state.cook.peeks--; } } }); };
+  const canPeek = c && c.ready && !c.peek && !c.order.any && !state.dev.away && !(state.cook && (state.cook.round !== 2 || state.cook.peeks < 1)), peek = (x, y, w, h) => { if (canPeek) l.push({ x, y, w, h, label: 'Peek', size: 20, f: '#1e2430', act() { if (sendDev('peek')) { sfx.tap(); if (state.cook) state.cook.peeks--; } } }); };
   if (shop) {
-    if (crispin) l.push({ x: 30, y: 130, w: 260, h: 480, ghost: true, key: ['KeyG'], act: shoo }); peek(872, 634, 104, 74); if (c && c.ready) l.push({ x: 200, y: 200, w: 340, h: 400, ghost: true, act() { setView('kitchen'); } });
-    l.push({ x: 624, y: 630, w: 236, h: 80, label: c && c.ready ? 'Make it' : 'Kitchen', sub: ptr.touch ? '' : 'Space', size: c && c.ready ? 30 : 26, f: c && c.ready ? GREEN : '#5b6fa8', key: ['Space', 'Enter', 'Tab'], act() { setView('kitchen'); } }); return l;
+    if (crispin) l.push({ x: 30, y: 130, w: 260, h: 480, ghost: true, act: shoo }); peek(872, 634, 104, 74); if (c && c.ready) l.push({ x: 200, y: 200, w: 340, h: 400, ghost: true, act() { setView('kitchen'); } });
+    l.push({ x: 624, y: 630, w: 236, h: 80, label: c && c.ready ? 'Make it' : 'Kitchen', size: c && c.ready ? 30 : 26, f: c && c.ready ? GREEN : '#5b6fa8', act() { setView('kitchen'); } }); return l;
   }
   if (state.popup) {
     const k = state.popup.k, dv = state.dev, on = !!dv.job && dv.job.k === k, busy = dv.away || on || (!!dv.job && dv.job.kind === 'peek'); l.length = 0; l.push({ x: 0, y: 0, w: W, h: H, ghost: true, act() { state.popup = null; } }, { x: 30, y: 330, w: 550, h: 264, ghost: true, act() { } },
-      { x: 50, y: 444, w: 246, h: 130, label: "I'll chop", sub: `+${tune.portions} an item, or +${tune.portions + tune.clean_bonus} if clean`, key: ['Digit1', 'KeyC'], act() { startChop(k); } },
-      { x: 312, y: 444, w: 246, h: 130, label: on ? 'Dev is on it' : 'Dev, do this', size: on ? 20 : 24, sub: dv.away ? 'Dev is not here' : `+${devBatch()} in ${Math.ceil(on ? dv.job.t : dv.kept[k] || devTime())} seconds`, off: busy, f: '#5b6fa8', key: ['Digit2', 'KeyD'], act() { if (sendDev('chop', k)) say('sent', ING[k].name); state.popup = null; } },
-      { x: 526, y: 340, w: 42, h: 40, label: 'X', size: 18, f: RED, key: ['Escape'], act() { state.popup = null; } }); return l;
+      { x: 50, y: 444, w: 246, h: 130, label: "I'll chop", sub: `+${tune.portions} an item, or +${tune.portions + tune.clean_bonus} if clean`, act() { startChop(k); } },
+      { x: 312, y: 444, w: 246, h: 130, label: on ? 'Dev is on it' : 'Dev, do this', size: on ? 20 : 24, sub: dv.away ? 'Dev is not here' : `+${devBatch()} in ${Math.ceil(on ? dv.job.t : dv.kept[k] || devTime())} seconds`, off: busy, f: '#5b6fa8', act() { if (sendDev('chop', k)) say('sent', ING[k].name); state.popup = null; } },
+      { x: 526, y: 340, w: 42, h: 40, label: 'X', size: 18, f: RED, act() { state.popup = null; } }); return l;
   }
-  const n = state.line.length, wait = Math.max(0, n - (c && c.ready ? 1 : 0)); l.push({ x: 446, y: 634, w: 146, h: 74, label: crispin ? 'Shoo him!' : state.cook ? 'Stage' : 'Shop', sub: crispin ? 'at the front' : state.cook ? 'see the rivals' : wait ? `${wait} waiting` : 'no line', size: crispin ? 18 : 22, f: crispin && Math.sin(state.t * 12) > 0 ? RED : '#5b6fa8', key: ['Tab'], act() { setView('shop'); } });
+  const n = state.line.length, wait = Math.max(0, n - (c && c.ready ? 1 : 0)); l.push({ x: 446, y: 634, w: 146, h: 74, label: crispin ? 'Shoo him!' : state.cook ? 'Stage' : 'Shop', sub: crispin ? 'at the front' : state.cook ? 'see the rivals' : wait ? `${wait} waiting` : 'no line', size: crispin ? 18 : 22, f: crispin && Math.sin(state.t * 12) > 0 ? RED : '#5b6fa8', act() { setView('shop'); } });
   peek(474, 212, 118, 50);
-  if (state.chop) l.push({ x: 14, y: 634, w: 420, h: 74, label: 'Done chopping', sub: ptr.touch ? '' : 'Enter', size: 24, f: '#a5622f', key: ['Enter', 'KeyC'], act() { state.chop = null; } });
-  for (const k of traysNow()) { const b = cell(k); l.push({ x: b.x, y: b.y, w: b.w, h: 120, ghost: true, key: KEYS[k], act() { state.chop = null; addToBowl(k); } }, { x: b.x, y: b.y + 120, w: b.w, h: 40, ghost: true, act() { state.chop = null; openRefill(k); } }); }
-  for (const k of bottlesNow()) { const b = cell(k); l.push({ x: b.x, y: b.y, w: b.w, h: b.h, ghost: true, key: KEYS[k], act() { state.chop = null; addToBowl(k); } }); }
-  if (state.chop) return l; if (state.bowl.length) l.push({ x: 14, y: 634, w: 122, h: 74, label: 'Start over', size: 15, f: '#a5622f', key: ['Backspace'], act() { state.bowl = []; sfx.no(); } });
-  l.push({ x: 148, y: 630, w: 286, h: 80, label: 'Serve!', sub: sig ? `${state.bowl.length} of ${tune.sign_max} portions` : ptr.touch ? '' : 'Space', size: 32, off: !(c && c.ready && state.bowl.length), key: ['Space', 'Enter'], act: serve }); return l;
+  if (state.chop) l.push({ x: 14, y: 634, w: 420, h: 74, label: 'Done chopping', size: 24, f: '#a5622f', act() { state.chop = null; } });
+  for (const k of traysNow()) { const b = cell(k); l.push({ x: b.x, y: b.y, w: b.w, h: 120, ghost: true, act() { state.chop = null; addToBowl(k); } }, { x: b.x, y: b.y + 120, w: b.w, h: 40, ghost: true, act() { state.chop = null; openRefill(k); } }); }
+  for (const k of bottlesNow()) { const b = cell(k); l.push({ x: b.x, y: b.y, w: b.w, h: b.h, ghost: true, act() { state.chop = null; addToBowl(k); } }); }
+  if (state.chop) return l; if (state.bowl.length) l.push({ x: 14, y: 634, w: 122, h: 74, label: 'Start over', size: 15, f: '#a5622f', act() { state.bowl = []; sfx.no(); } });
+  l.push({ x: 148, y: 630, w: 286, h: 80, label: 'Serve!', sub: sig ? `${state.bowl.length} of ${tune.sign_max} portions` : '', size: 32, off: !(c && c.ready && state.bowl.length), act: serve }); return l;
 }
 function hintFor(c) { if (state.meta.day !== 1 || state.day.n > 1 || !c || !c.ready || state.cook) return null; const need = { ...c.order.r }; for (const k of state.bowl) need[k] = (need[k] || 0) - 1; return Object.keys(need).filter(k => need[k] > 0); }
 
@@ -461,7 +449,7 @@ const NEWGAME = () => { reset(); go('names'); };
 const scenes = {
   figures: { update(dt) { state.t += dt; }, draw() { ctx.fillStyle = '#d98f52'; ctx.fillRect(0, 0, W, H); Object.keys(ART.PEOPLE).forEach((id, i) => { const x = 82 + (i % 8) * 159, y = i < 8 ? 306 : 652; person(id, 'ok', x, y, 0.52); text(ART.PEOPLE[id].label, x, y + 24, 23, INK); }); } },
   title: {
-    buttons() { const s = loadSave(), l = []; if (s) l.push({ x: 500, y: 520, w: 280, h: 70, label: 'Continue', sub: s.meta.day > LAST_DAY ? 'the cook-off' : `day ${s.meta.day}`, size: 25, key: ['Enter', 'Space'], act() { reset(); seed = s.seed; state.meta = Object.assign(newMeta(), s.meta); sfx.buy(); morning(); } }); l.push({ x: 500, y: s ? 602 : 540, w: 280, h: s ? 52 : 70, label: 'New game', size: s ? 21 : 27, f: s ? '#a5622f' : GREEN, key: s ? ['KeyN'] : ['Enter', 'Space'], act() { sfx.buy(); NEWGAME(); } }); return l; },
+    buttons() { const s = loadSave(), l = []; if (s) l.push({ x: 500, y: 520, w: 280, h: 70, label: 'Continue', sub: s.meta.day > LAST_DAY ? 'the cook-off' : `day ${s.meta.day}`, size: 25, act() { reset(); seed = s.seed; state.meta = Object.assign(newMeta(), s.meta); sfx.buy(); morning(); } }); l.push({ x: 500, y: s ? 602 : 540, w: 280, h: s ? 52 : 70, label: 'New game', size: s ? 21 : 27, f: s ? '#a5622f' : GREEN, act() { sfx.buy(); NEWGAME(); } }); return l; },
     update(dt) { state.t += dt; runButtons(this.buttons()); },
     draw() {
       ART.draw(ctx, 'bg_street', 0, 0, { ax: 0, ay: 0 }); const y = Math.sin(state.t * 1.6) * 5; person('dev', 'ok', 250, 724, 0.92, { id: 1 }); person('crispin', 'mad', 1040, 724, 0.92, { id: 3 }); ART.draw(ctx, 'logo_bowl', 640, 520 + y, { s: 0.78, rot: Math.sin(state.t * 1.1) * 0.03 });
@@ -470,13 +458,13 @@ const scenes = {
     },
   },
   names: {
-    update(dt) { state.t += dt; if (!formDone) form({ title: 'Before we open', fields: [['Your name', 'Sage Romero', 16], ["Your shop's name", 'Leaf It to Me', 20]], button: "Let's eat", done: ([p, s]) => { state.meta.player = p; state.meta.shop = s; save(); morning(); } }); else if (pressed('Enter')) formDone(); },
+    update(dt) { state.t += dt; if (!formDone) form({ title: 'Before we open', fields: [['Your name', 'Sage Romero', 16], ["Your shop's name", 'Leaf It to Me', 20]], button: "Let's eat", done: ([p, s]) => { state.meta.player = p; state.meta.shop = s; save(); morning(); } }); },
     draw() { ART.draw(ctx, 'bg_street', 0, 0, { ax: 0, ay: 0 }); person('dev', 'happy', 200, 724, 1.1); },
   },
   story: {
     buttons() {
-      const s = state.story, l = STORY[s.id].lines[s.i]; if (l[0] === 'choice' && !s.said) return l[3].map((q, i) => ({ x: 420 + i * 230, y: 634, w: 210, h: 60, label: q, f: i ? '#a5622f' : GREEN, key: i ? ['Digit2'] : ['Digit1', 'Enter'], act() { sfx.tap(); if (i) { s.said = l[4]; s.chars = 0; } else this.next(); }, next: () => scenes.story.next() }));
-      return [{ x: 0, y: 0, w: W, h: H, ghost: true, key: ['Enter', 'Space'], act: () => { const w = fill((s.said || l)[2]); if (s.chars < w.length) s.chars = 999; else scenes.story.next(); } }, { x: 1150, y: 16, w: 112, h: 42, label: 'Skip', size: 18, f: '#6b4a38', key: ['Escape'], act() { s.next(); } }];
+      const s = state.story, l = STORY[s.id].lines[s.i]; if (l[0] === 'choice' && !s.said) return l[3].map((q, i) => ({ x: 420 + i * 230, y: 634, w: 210, h: 60, label: q, f: i ? '#a5622f' : GREEN, act() { sfx.tap(); if (i) { s.said = l[4]; s.chars = 0; } else this.next(); }, next: () => scenes.story.next() }));
+      return [{ x: 0, y: 0, w: W, h: H, ghost: true, act: () => { const w = fill((s.said || l)[2]); if (s.chars < w.length) s.chars = 999; else scenes.story.next(); } }, { x: 1150, y: 16, w: 112, h: 42, label: 'Skip', size: 18, f: '#6b4a38', act() { s.next(); } }];
     },
     next() { const s = state.story; sfx.tap(); s.said = null; s.chars = 0; if (++s.i >= STORY[s.id].lines.length) { s.i--; s.next(); } },
     update(dt) { state.t += dt; const s = state.story, l = s.said || STORY[s.id].lines[s.i], w = fill(l[2]); if (s.chars < w.length) { s.chars += dt * 55; if ((state.t * 14 | 0) !== ((state.t - dt) * 14 | 0) && l[0] !== 'narr') tone(l[0] === 'legion' ? 70 : 190 + Math.abs(ART.hash(l[0])) % 260, 0.04, 'triangle', 0.08); } music(s.id === 'scout' ? 'legion' : 'shop'); runButtons(this.buttons()); },
@@ -495,7 +483,7 @@ const scenes = {
   play: {
     buttons: playButtons,
     update(dt) {
-      if (formDone) { if (pressed('Enter')) formDone(); clicks = []; return; } state.t += dt; state.slide = Math.max(0, state.slide - dt / 0.2); const D = state.day, rush = state.line.length >= 3 || !!state.cook; music(rush ? 'rush' : 'shop'); runButtons(this.buttons()); if (scene !== 'play') return;
+      if (formDone) { clicks = []; return; } state.t += dt; state.slide = Math.max(0, state.slide - dt / 0.2); const D = state.day, rush = state.line.length >= 3 || !!state.cook; music(rush ? 'rush' : 'shop'); runButtons(this.buttons()); if (scene !== 'play') return;
       updateChop(dt); updateDev(dt, false); updateFx(dt); updateLine(dt); if (state.cook) return updateCook(dt); D.t += dt; while (D.arrive.length && D.arrive[0] <= D.t) { D.arrive.shift(); addCustomer(); } if (!state.line.length && D.arrive.length && D.arrive[0] - D.t > 4) D.arrive[0] = D.t + 1.5; updateTricks(dt); if (!D.arrive.length && !state.line.length && !state.leaving.length) endDay();
     },
     draw() {
@@ -519,7 +507,7 @@ const scenes = {
     },
   },
   night: {
-    buttons() { const l = UPGRADES.map((u, i) => { const n = up(u.id), max = n >= u.cost.length, x = 520 + (i % 2) * 366, y = 128 + Math.floor(i / 2) * 116; return { x, y, w: 354, h: 106, ghost: true, u, n, max, off: max || state.meta.money < u.cost[n], key: 'Digit' + (i + 1), act() { state.meta.money -= u.cost[n]; state.meta.up[u.id] = n + 1; state.night.line = u.gripe[n]; state.night.t = 0; state.night.mad = true; sfx.buy(); save(); } }; }); l.push({ x: 886, y: 594, w: 354, h: 84, label: state.meta.day >= LAST_DAY ? 'To the cook-off' : `Sleep until day ${state.meta.day + 1}`, size: 23, key: ['Enter', 'Space'], act: nextDay }); return l; },
+    buttons() { const l = UPGRADES.map((u, i) => { const n = up(u.id), max = n >= u.cost.length, x = 520 + (i % 2) * 366, y = 128 + Math.floor(i / 2) * 116; return { x, y, w: 354, h: 106, ghost: true, u, n, max, off: max || state.meta.money < u.cost[n], act() { state.meta.money -= u.cost[n]; state.meta.up[u.id] = n + 1; state.night.line = u.gripe[n]; state.night.t = 0; state.night.mad = true; sfx.buy(); save(); } }; }); l.push({ x: 886, y: 594, w: 354, h: 84, label: state.meta.day >= LAST_DAY ? 'To the cook-off' : `Sleep until day ${state.meta.day + 1}`, size: 23, act: nextDay }); return l; },
     update(dt) { state.t += dt; state.night.t += dt; music('shop'); runButtons(this.buttons()); updateFx(dt); },
     draw() {
       drawRoom(); ctx.fillStyle = 'rgba(26,20,48,.72)'; ctx.fillRect(0, 0, W, H); const D = state.day, m = state.meta; outlined(`Day ${m.day} is done`, 254, 52, 37, '#fff3d0'); panel(40, 92, 430, 330, '#fffaf0', { r: 6 });
@@ -530,7 +518,7 @@ const scenes = {
     },
   },
   verdict: {
-    buttons() { return state.verdict.t > 6.4 ? [{ x: 880, y: 620, w: 330, h: 74, label: state.verdict.win ? 'You won!' : 'Oh no.', sub: 'go on', size: 25, key: ['Enter', 'Space'], act() { if (state.verdict.win) startStory('win', () => startStory('scout', () => { state.gained = 'win'; try { localStorage.removeItem(SAVE); } catch (e) { /* nothing saved */ } sfx.win(); go('results'); })); else startStory('lose', () => { sfx.lose(); go('over'); }); } }] : [{ x: 0, y: 0, w: W, h: H, ghost: true, key: ['Enter', 'Space'], act() { state.verdict.t = 6.5; } }]; },
+    buttons() { return state.verdict.t > 6.4 ? [{ x: 880, y: 620, w: 330, h: 74, label: state.verdict.win ? 'You won!' : 'Oh no.', sub: 'go on', size: 25, act() { if (state.verdict.win) startStory('win', () => startStory('scout', () => { state.gained = 'win'; try { localStorage.removeItem(SAVE); } catch (e) { /* nothing saved */ } sfx.win(); go('results'); })); else startStory('lose', () => { sfx.lose(); go('over'); }); } }] : [{ x: 0, y: 0, w: W, h: H, ghost: true, act() { state.verdict.t = 6.5; } }]; },
     update(dt) { state.t += dt; const v = state.verdict, a = v.t; v.t += dt; for (let i = 0; i < 5; i++) if (a < 1 + i * 1.1 && v.t >= 1 + i * 1.1) i === 4 ? (v.win ? sfx.win() : sfx.lose()) : sfx.chop(); music('rush'); runButtons(this.buttons()); },
     draw() {
       const v = state.verdict, m = state.meta; ctx.save(); ctx.scale(1.64, 1.64); ART.draw(ctx, 'bg_arena', -250, 0, { ax: 0, ay: 0 }); ctx.restore(); ctx.fillStyle = 'rgba(26,20,48,.35)'; ctx.fillRect(0, 0, W, H); outlined('The verdict', 640, 56, 48, '#fff3d0'); person('stranger', v.t > 5.4 && v.win ? 'happy' : 'ok', 190, 724, 0.9);
@@ -539,24 +527,24 @@ const scenes = {
     },
   },
   pause: {
-    buttons() { return [{ x: 500, y: 300, w: 280, h: 70, label: 'Keep going', key: ['KeyP', 'Escape', 'Enter'], act() { go(state.back); } }, { x: 500, y: 386, w: 280, h: 60, label: muted ? 'Sound on' : 'Sound off', size: 21, f: '#5b6fa8', act() { setMuted(!muted); } }, { x: 500, y: 462, w: 280, h: 60, label: 'Quit to title', size: 21, f: '#a5622f', act() { reset(); go('title'); } }]; },
+    buttons() { return [{ x: 500, y: 300, w: 280, h: 70, label: 'Keep going', act() { go(state.back); } }, { x: 500, y: 386, w: 280, h: 60, label: muted ? 'Sound on' : 'Sound off', size: 21, f: '#5b6fa8', act() { setMuted(!muted); } }, { x: 500, y: 462, w: 280, h: 60, label: 'Quit to title', size: 21, f: '#a5622f', act() { reset(); go('title'); } }]; },
     update(dt) { runButtons(this.buttons()); },
     draw() { const b = state.back; scene = b; scenes[b].draw(); scene = 'pause'; ctx.fillStyle = 'rgba(26,20,48,.8)'; ctx.fillRect(0, 0, W, H); outlined('Paused', 640, 180, 72, '#fff3d0', INK, 14); text('Dev is standing very still. The game saves each night.', 640, 252, 25, '#ffe9bd'); this.buttons().forEach(drawButton); text('Trays: 1-4, Q-R, A-F.  Dressing: Z, X.  Make and serve: Space.  Change room: Tab.  Peek: V.  Start over: Backspace.  Shoo: G.  Mute: M', 640, 600, 21, '#ffe9bd'); },
   },
   over: {
-    buttons() { return [{ x: 470, y: 500, w: 340, h: 88, label: 'Back to day 8', sub: 'you keep your upgrades', size: 27, key: ['KeyR', 'Enter', 'Space'], act() { const m = state.meta; m.day = RETRY_DAY; m.favour = m.favour8; m.heard = 0; state.cook = null; save(); morning(); } }]; },
+    buttons() { return [{ x: 470, y: 500, w: 340, h: 88, label: 'Back to day 8', sub: 'you keep your upgrades', size: 27, act() { const m = state.meta; m.day = RETRY_DAY; m.favour = m.favour8; m.heard = 0; state.cook = null; save(); morning(); } }]; },
     update(dt) { state.t += dt; runButtons(this.buttons()); },
     draw() { ART.draw(ctx, 'bg_street', 0, 0, { ax: 0, ay: 0 }); ctx.fillStyle = 'rgba(26,20,48,.6)'; ctx.fillRect(0, 0, W, H); person('dev', 'ok', 230, 724, 1); person('blaine', 'happy', 1050, 724, 1); outlined('MegaLeaf wins', 640, 190, 68, '#8fe6e2', INK, 14); const v = state.verdict; if (v) text(`${v.you} to ${v.them}. ${v.them - v.you < 15 ? 'That was close.' : 'It is only a save file.'}`, 640, 280, 34, '#fff3d0'); text('A better reputation wins the crowd. The stranger’s riddles say what the judge likes.', 640, 350, 25, '#ffe9bd'); this.buttons().forEach(drawButton); },
   },
   results: {
-    buttons() { return [{ x: 480, y: 606, w: 320, h: 76, label: 'Play again', size: 26, key: ['Enter', 'Space'], act() { reset(); go('title'); } }]; },
+    buttons() { return [{ x: 480, y: 606, w: 320, h: 76, label: 'Play again', size: 26, act() { reset(); go('title'); } }]; },
     update(dt) { state.t += dt; music('legion'); runButtons(this.buttons()); },
     draw() { const m = state.meta; ART.draw(ctx, 'bg_legion', 0, 0, { ax: 0, ay: 0 }); ctx.fillStyle = 'rgba(18,13,28,.62)'; ctx.fillRect(0, 0, W, H); outlined('Chapter 1 complete', 640, 96, 62, GOLD, INK, 14); text('Chapter 2: The Legion of Bowls. Dev is still building it.', 640, 162, 28, '#ffe9bd'); panel(390, 206, 500, 366, '#fffaf0', { r: 14 }); text(m.shop, 640, 246, 28, GREEN, 'center', DISPLAY); [['Head chef', m.player], ['Signature bowl', m.bowl || 'none'], ['Bowls served', m.served], ['Perfect bowls', m.perfect], ['Money earned', money(Math.round(m.earned))], ['Street favor', Math.round(m.favour) + '%'], ['Cook-offs it took', m.tries]].forEach(([a, b], i) => { text(a, 422, 292 + i * 38, 25, '#8a5a34', 'left'); text(b, 858, 292 + i * 38, 25, INK, 'right'); }); this.buttons().forEach(drawButton); person('cobb', 'happy', 180, 724, 0.95); person('dev', 'happy', 1090, 724, 0.95); },
   },
 };
 
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------------
-function step() { if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); } scenes[scene].update(STEP); hit.clear(); clicks = []; }
+function step() { scenes[scene].update(STEP); clicks = []; }
 let last, acc = 0;
 function tick() { const now = clock.now(); acc += Math.min(now - last, 0.25); last = now; while (acc >= STEP) { step(); acc -= STEP; } drawFrame(); }
 function drawFrame() { scenes[scene].draw(); }
@@ -566,7 +554,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // ---- What a check can read and drive ----------------------------------------------------------
 window.game = {
-  get scene() { return scene; }, get state() { return state; }, press(code) { hit.add(code); }, hold(code, on) { on ? down.add(code) : down.delete(code); }, get events() { return events; },
+  get scene() { return scene; }, get state() { return state; }, get events() { return events; },
   step(n = 1, draw = true) { for (let i = 0; i < n; i++) step(); if (draw) drawFrame(); },
 };
 ART.load(); if (document.fonts) { document.fonts.load(`20px 'Bowlby One'`); document.fonts.load(`20px 'Patrick Hand'`); }

@@ -52,11 +52,13 @@ On the hairstyles: "lets do the same hair in black, with no yellow thing"
 
 After that, on the mornings: "Start the day already fully prepper, "dev did that before you came in""
 
+After that, on the controls: "remove hotkeys"
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you.
 
 **Genre:** Cooking and shop sim (management-tycoon)
 
-**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop. Keys on a computer: 1-4, Q-R, A-F and Z, X add ingredients, Space makes and serves, Tab changes room, V peeks, P pauses, M mutes.
+**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop. No hotkeys: typing is only for the names at the start.
 
 **Question:** Is juggling customers and shrinking prep bins fun for 12 days? *(guessed)*
 
