@@ -8,3 +8,4 @@ iteration 3 (proposed)	morning prep screen removed: every day opens on full tray
 iteration 3 accepted	days open on full trays, as committed in 7694fb3	-	-
 iteration 4 (proposed)	hotkeys and their on-screen labels removed; mouse and touch only; the M button now says Sound or Muted	errors: none	evidence/iteration-4-kitchen.png
 iteration 4 accepted	mouse and touch only, as committed in bc708c6	-	-
+iteration 5 (proposed)	chicken and steak cooked on a grill the player works; carrot meter replaced by faces and foot-tapping; 12 days to 24, an ingredient on odd days and a MegaLeaf trick on even days, per-day difficulty steps halved, later upgrade levels cost more, retry from day 16; five small stories and four secrets; leftover key labels on the title and pause screens removed	errors: none; balance not checked	evidence/iteration-5-grill.png evidence/iteration-5-tapping.png evidence/iteration-5-parking.png evidence/iteration-5-upside-down.png evidence/iteration-5-small.png

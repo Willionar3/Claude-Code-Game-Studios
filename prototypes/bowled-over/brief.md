@@ -54,13 +54,17 @@ After that, on the mornings: "Start the day already fully prepper, "dev did that
 
 After that, on the controls: "remove hotkeys"
 
+After play, all the way through: "okay its cool. My one complaint is that I would like at least 2 proteins, which take much longer to prep. Also, remove the carrot meter. Lastly, I think it should be twice as many days, unlocking an ingredient every other day instead of every days. Make some smaller little easter egg and trickle plots to keep the user entertained. Run the ideas by me"
+
+On the numbered ideas: "1a, 2a, I like 4, 5, 6, 7, 8, 9, 10, 12, 13" (1a: chicken and steak on a grill you work yourself. 2a: no meter, only faces and foot-tapping. 4: Gran's secret. 5: Sir Crispin goes stale. 6: the four-minute businessperson. 7: the rabbit suit. 8: BowlBot. 9: stolen avocados. 10: say "Yes?" three times. 12: tap the lamp. 13: the upside-down customer. Not picked: 11, special shop names, and 14, the toy piano.)
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you.
 
 **Genre:** Cooking and shop sim (management-tycoon)
 
-**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop. No hotkeys: typing is only for the names at the start.
+**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop; tap the grill to start meat and to take it off. No hotkeys: typing is only for the names at the start.
 
-**Question:** Is juggling customers and shrinking prep bins fun for 12 days? *(guessed)*
+**Question:** Is juggling customers and shrinking prep bins fun for 24 days? *(guessed)*
 
 **Hooks:** Prep that never stays done, and a fourth-wall-breaking assistant.
 
@@ -76,32 +80,38 @@ After that, on the controls: "remove hotkeys"
 *(guessed)* Dev greets you, complaining about the tutorial budget. The trays are already full, because Dev did that before you came in, and the doors open. A clear order comes first, then a riddle. Then the lettuce runs out with someone waiting: chop it yourself, or wait for Dev?
 
 ## Challenge
-*(guessed)* The first real rush is on day 3. A bad day costs money and reputation but never ends the game. Only the cook-off can be lost.
+*(guessed)* The first real rush is on day 6. A bad day costs money and reputation but never ends the game. Only the cook-off can be lost.
 
 ## Core loop
 - Morning: a bit of story, then the doors open on full trays. Dev did that before you came in.
 - Day: read the order in the shop, go to the kitchen, tap the bowl together, serve it back in the shop and get paid for speed and correctness.
 - Bins run low: Dev refills them all day without being asked. Chop one yourself when it cannot wait, or tap a tray to make Dev do it next.
+- The grill: chicken and steak are yours to cook, one piece at a time. About 20 seconds, then 10 more before it burns.
+- Patience: no meter. A customer starts tapping a foot, then gets angry and taps faster, then walks out.
 - Night: leftovers spoil, you buy upgrades, and the story moves on.
 
 ## Goal & fail state
-- Win the day 13 cook-off against MegaLeaf. Lose it and you replay the standoff from day 8 and keep your upgrades.
+- Win the cook-off after day 24 against MegaLeaf. Lose it and you replay the standoff from day 16 and keep your upgrades.
 
 ## Features
 - [x] Tap-to-build bowls, with clear and riddle orders
-- [x] Patience meter and a visible line
+- [x] A visible line, with impatience shown by faces and foot-tapping (no meter)
 - [x] Two rooms: the shop front with depth, and a top-down kitchen
 - [x] Swipe chopping, mid-day, when a tray cannot wait for Dev
 - [x] Dev: helps, jokes, and complains about being upgraded
-- [x] 12 days, with new ingredients along the way (about 4 growing to 14)
+- [x] 24 days, with a new ingredient every other day (4 growing to 15) and a MegaLeaf trick on the days between, from day 6
+- [x] Two proteins, chicken (day 5) and steak (day 13), cooked on a grill you watch yourself
+- [x] Five small stories that come back every few days: Gran, Sir Crispin, Ms. Park, Harold in the rabbit suit, and BowlBot
+- [x] Four secrets: the stolen avocados, selling the shop, the lamp, and the upside-down customer
 - [x] Upgrades, reputation and saving after each day
 - [x] MegaLeaf's tricks, the cook-off and the scouting scene
 
 ## Story *(guessed)*
-- Days 1-3: you learn the shop. MegaLeaf opens on day 3.
-- Days 4-9: MegaLeaf pulls a new trick each day. A stranger in sunglasses keeps ordering riddles.
-- Days 10-12: they offer to buy you out, then things get desperate.
-- Day 13: the cook-off: speed, riddles, then your own signature bowl. The mystery judge is Cobb, the Western United States rep, who scouts you for the Legion of Bowls.
+- Days 1-5: you learn the shop and the grill. Someone is building across the street.
+- Days 6-19: MegaLeaf opens on day 6 and pulls a new trick every other day. A stranger in sunglasses keeps ordering riddles.
+- Days 20-24: they offer to buy you out, then things get desperate.
+- After day 24, the cook-off: speed, riddles, then your own signature bowl. The mystery judge is Cobb, the Western United States rep, who scouts you for the Legion of Bowls.
+- Small stories: Gran once held a Legion seat and wrote to them about you. Sir Crispin sneaks in for your salads; feed him well twice and he steals nobody on day 24. Ms. Park has a little more time each visit, then quits her job. Harold gives a new excuse for the rabbit suit every time, never the real one. BowlBot, MegaLeaf's robot, asks Dev what lettuce tastes like.
 - Names: MegaLeaf's mascot is Sir Crispin the Crouton; the assistant is Dev. The player types their own name (suggested: Sage Romero) and the shop's (suggested: Leaf It to Me).
 
 ## Keep
@@ -117,7 +127,7 @@ After that, on the controls: "remove hotkeys"
 
 ## Build order
 1. One great day: chop, serve, refill, close
-2. All 12 days, MegaLeaf's tricks and the upgrades
+2. All 24 days, MegaLeaf's tricks and the upgrades
 3. The cook-off and the ending
 
 ---

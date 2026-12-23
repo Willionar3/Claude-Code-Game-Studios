@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Is juggling customers and shrinking prep bins fun for 12 days?
+// Question: Is juggling customers and shrinking prep bins fun for 24 days?
 // Date: 2026-12-23
 // The game's art. Each piece has a name, a size and a drawing. The game shows
 // assets/art/<name>.png when it is there, and draws the piece from here when it is not, so a
@@ -322,6 +322,16 @@ function frill(cx, cy, rx, ry, bumps, depth, rnd, rot = 0) { const o = []; for (
 const seeds = (p, l, f) => l.forEach(([x, y, r = 3, k = 1.5]) => p.flat(ell(x, y, r, r * k, x), f));
 
 // raw: whole on the board, 420 x 190; cut left to right
+// The two meats, in one shape for raw, cooked and burnt
+function BIRD(p, f, sh, mark) {
+  p.shape(smooth([[20, 110], [44, 58], [130, 34], [260, 40], [360, 66], [404, 108], [360, 144], [240, 160], [110, 158], [44, 146]]), { f, sh, d: [-4, -14] });
+  if (mark) for (let i = 0; i < 6; i++) p.line([[70 + i * 50, 140 - i * 2], [116 + i * 48, 58 + i * 5]], { w: 9, ink: mark });
+}
+function STEAK(p, f, sh, fat, mark) {
+  p.shape(smooth([[18, 92], [48, 44], [140, 24], [236, 40], [318, 30], [392, 62], [404, 112], [350, 156], [230, 150], [120, 172], [44, 146]]), { f: fat, sh, d: [-3, -10] });
+  p.shape(smooth([[42, 92], [66, 58], [142, 42], [234, 56], [316, 46], [374, 72], [384, 108], [342, 138], [228, 132], [122, 152], [62, 132]]), { f, w: 3 });
+  p.line(smooth([[150, 60], [176, 90], [166, 132]], false), { w: 7, ink: fat }); if (mark) for (let i = 0; i < 6; i++) p.line([[72 + i * 50, 134 - i * 3], [112 + i * 48, 62 + i * 2]], { w: 9, ink: mark });
+}
 const RAW = {
   lettuce(p) {
     p.shape(frill(214, 95, 192, 82, 15, 0.13, p.r), { f: '#7cc24f', sh: '#549a35', d: [-4, -12], a: 2.4 });
@@ -355,10 +365,8 @@ const RAW = {
   onion(p) {
     for (const x of [112, 304]) { p.shape(smooth([[x - 98, 96], [x - 72, 42], [x, 22], [x + 62, 40], [x + 86, 84], [x + 106, 96], [x + 86, 110], [x + 62, 152], [x, 170], [x - 72, 150]]), { f: '#b04a86', sh: '#7f2c5f', d: [-4, -12], hi: { e: [x - 30, 56, 24, 10, -0.4] } }); for (const k of [-34, -12, 12, 34]) p.line(smooth([[x - 90, 96], [x, 96 + k * 1.9], [x + 88, 97]], false), { w: 2.6, ink: '#e09cc3' }); }
   },
-  chicken(p) {
-    p.shape(smooth([[20, 110], [44, 58], [130, 34], [260, 40], [360, 66], [404, 108], [360, 144], [240, 160], [110, 158], [44, 146]]), { f: '#e3a45a', sh: '#b87431', d: [-4, -14] });
-    for (let i = 0; i < 6; i++) p.line([[70 + i * 50, 140 - i * 2], [116 + i * 48, 58 + i * 5]], { w: 9, ink: '#7b4018' });
-  },
+  chicken(p) { BIRD(p, '#e3a45a', '#b87431', '#7b4018'); },
+  steak(p) { STEAK(p, '#8a4a2c', '#5e2d1a', '#f0d9b0', '#3b1a10'); },
   kale(p) {
     p.shape(frill(224, 94, 184, 84, 22, 0.24, p.r), { f: '#3f7f4a', sh: '#275a35', d: [-4, -12], a: 3 }); p.shape(frill(220, 95, 146, 56, 19, 0.24, p.r), { f: '#5a9c5a', sh: '#3f7f4a', w: 3, a: 2.5 });
     p.shape(smooth([[10, 86], [140, 88], [340, 95], [140, 104], [10, 108]]), { f: '#c9e0a5', w: 3 }); for (let i = 0; i < 6; i++) { p.line([[110 + i * 36, 90], [130 + i * 36, 56]], { w: 2.8, ink: '#c9e0a5' }); p.line([[110 + i * 36, 102], [130 + i * 36, 136]], { w: 2.8, ink: '#c9e0a5' }); }
@@ -377,12 +385,13 @@ const PIECE = {
   feta(p) { for (const [x, y, r] of [[34, 36, 16], [66, 30, 14], [90, 50, 16], [54, 60, 17], [80, 72, 10], [26, 62, 10]]) p.shape([[x - r, y - r * 0.4], [x - r * 0.2, y - r], [x + r, y - r * 0.5], [x + r * 0.8, y + r * 0.7], [x - r * 0.3, y + r], [x - r, y + r * 0.4]], { f: '#fffdf4', sh: '#d5d6c9', d: [-2, -4], w: 3 }); },
   onion(p) { for (const [x, y, r] of [[40, 38, 0.2], [80, 40, -0.3], [58, 60, 0]]) { p.line(ell(x, y, 26, 18, r), { w: 12, t: false }); p.line(ell(x, y, 26, 18, r), { w: 6.5, ink: '#c869a0', t: false }); p.line(ell(x, y, 21, 14, r), { w: 2.4, ink: '#f6e1ee', t: false }); } },
   chicken(p) { for (const [x, y] of [[56, 28], [64, 48], [56, 68]]) { p.shape(smooth([[x - 44, y + 2], [x - 26, y - 11], [x + 30, y - 11], [x + 46, y], [x + 28, y + 11], [x - 28, y + 11]]), { f: '#f0c285', sh: '#c68642', d: [-1, -5], w: 3.2 }); for (const k of [-20, 2, 24]) p.line([[x + k - 5, y + 8], [x + k + 5, y - 8]], { w: 4.5, ink: '#7b4018' }); } },
+  steak(p) { for (const [x, y] of [[54, 27], [66, 48], [54, 69]]) { p.shape(smooth([[x - 42, y + 1], [x - 26, y - 12], [x + 28, y - 12], [x + 44, y + 1], [x + 26, y + 12], [x - 28, y + 12]]), { f: '#7a3d24', sh: '#532716', d: [-1, -5], w: 3.2 }); p.shape(smooth([[x - 32, y + 1], [x - 20, y - 6], [x + 22, y - 6], [x + 33, y + 1], [x + 20, y + 6], [x - 22, y + 6]]), { f: '#d9696a', w: 0 }); } },
   kale(p) { for (const [x, y, r] of [[42, 38, 0.5], [82, 38, -0.5], [60, 58, 0]]) { p.shape(frill(x, y, 34, 25, 11, 0.32, p.r, r), { f: '#3f7f4a', sh: '#275a35', d: [-2, -5], w: 3.2 }); p.line([[x - 20, y + 8 * Math.sign(r)], [x + 18, y - 4]], { w: 3, ink: '#c9e0a5' }); } },
   egg(p) { for (const [x, y, r] of [[40, 40, -0.3], [80, 48, 0.3]]) { p.shape(ell(x, y, 31, 25, r), { f: '#fffaf0', sh: '#dccfc6', d: [-3, -4], w: 3.2 }); p.shape(ell(x + 2, y, 15, 13), { f: '#f7b52e', sh: '#dc8d1b', d: [-2, -3], w: 2 }); } },
   strawberry(p) { for (const [x, y, r] of [[38, 40, -0.4], [80, 38, 0.4], [60, 62, 0]]) { const q = smooth([[-22, -10], [0, -18], [22, -10], [15, 10], [0, 22], [-15, 10]].map(([a, b]) => [x + a * Math.cos(r) - b * Math.sin(r), y + a * Math.sin(r) + b * Math.cos(r)])); p.shape(q, { f: '#ea3f4d', sh: '#b62239', d: [-2, -4], w: 3.2 }); p.flat(ell(x, y, 9, 11, r), '#f9b3ae'); } },
 };
-const FOOD = { lettuce: 'lettuce', tomato: 'tomato', cucumber: 'cucumber', crouton: 'croutons (a baguette when whole)', carrot: 'carrot', avocado: 'avocado', feta: 'feta', onion: 'red onion', chicken: 'grilled chicken', kale: 'kale', egg: 'boiled egg', strawberry: 'strawberry' };
-for (const k in RAW) { def('raw_' + k, 420, 190, `${FOOD[k]}, whole, lying left to right; the game slices it`, RAW[k]); def('piece_' + k, 120, 90, `${FOOD[k]}, a small handful of cut pieces`, PIECE[k]); }
+const FOOD = { lettuce: 'lettuce', tomato: 'tomato', cucumber: 'cucumber', crouton: 'croutons (a baguette when whole)', carrot: 'carrot', avocado: 'avocado', feta: 'feta', onion: 'red onion', chicken: 'grilled chicken', steak: 'grilled steak', kale: 'kale', egg: 'boiled egg', strawberry: 'strawberry' };
+for (const k in RAW) { def('raw_' + k, 420, 190, `${FOOD[k]}, whole, lying left to right`, RAW[k]); def('piece_' + k, 120, 90, `${FOOD[k]}, a small handful of cut pieces`, PIECE[k]); }
 
 function bottle(p, body, bs, lab, cap, glass) {
   p.shape([[52, 6], [68, 6], [70, 44], [50, 44]], { f: cap, w: 3.4 }); p.shape(smooth([[44, 44], [76, 44], [96, 74], [98, 190], [88, 202], [32, 202], [22, 190], [24, 74]]), { f: body, sh: bs, d: [-8, -4], hi: { e: [38, 100, 6, 34] } });
@@ -396,6 +405,11 @@ for (const [k, a, b, n] of [['ranch', '#fffdf6', '#d8d2c4', 'ranch'], ['vinaigre
   def('piece_' + k, 120, 90, `${n}, a small splash, for the order bubble`, p => p.shape(smooth([[60, 10], [82, 44], [76, 72], [44, 72], [38, 44]]), { f: a, sh: b, d: [-5, -5], hi: { e: [52, 50, 5, 10] } }));
 }
 
+def('grill_chicken_raw', 420, 190, 'chicken, raw, as it goes on the grill (same outline as raw_chicken, which is the cooked one)', p => BIRD(p, '#f6c3b4', '#e09a8c'));
+def('grill_chicken_burnt', 420, 190, 'chicken, burnt (same outline as raw_chicken)', p => BIRD(p, '#4a332a', '#2c1d18', '#1a100d'));
+def('grill_steak_raw', 420, 190, 'steak, raw, as it goes on the grill (same outline as raw_steak, which is the cooked one)', p => STEAK(p, '#d2403f', '#a92c33', '#ffe9dc'));
+def('grill_steak_burnt', 420, 190, 'steak, burnt (same outline as raw_steak)', p => STEAK(p, '#33221d', '#1a100d', '#5b4438', '#120a08'));
+
 // ==== Props ===============================================================================
 def('bowl_back', 280, 90, 'the bowl: its far rim and inside (food goes on top of this)', p => { p.shape(ell(140, 46, 132, 38), { f: '#8a5429', sh: '#6d3e1b', d: [0, 9] }); });
 def('bowl_front', 280, 130, 'the bowl: its near rim and body (drawn over the food)', p => { p.shape(smooth([[8, 8], [40, 30], [140, 45], [240, 30], [272, 8], [262, 60], [214, 112], [140, 122], [66, 112], [18, 60]]), { f: '#c98544', sh: '#9c5f29', d: [-8, -9] }); for (const [a, b] of [[60, 54], [110, 66], [176, 62]]) p.line(smooth([[a, b], [a + 26, b + 7], [a + 54, b + 3]], false), { w: 3, ink: '#9c5f29' }); });
@@ -403,7 +417,7 @@ def('bin', 116, 92, 'an ingredient tray, empty', p => { p.shape(rr(4, 8, 108, 78
 def('board', 640, 270, 'the cutting board', p => { p.shape(rr(8, 10, 624, 248, 34), { f: '#dfae6c', sh: '#b9803f', d: [-4, -12] }); for (const [y, a, b] of [[44, 60, 420], [96, 180, 560], [156, 50, 330], [206, 240, 540]]) p.line(smooth([[a, y], [(a + b) / 2, y + 7], [b, y]], false), { w: 3, ink: '#c08b4a' }); p.shape(ell(594, 48, 15), { f: '#6a4220', w: 3.6 }); });
 def('knife', 110, 260, 'the kitchen knife, point down', p => { p.shape(smooth([[30, 92], [84, 92], [84, 200], [70, 250], [44, 214], [30, 150]]), { f: '#e4ebef', sh: '#a9b7c2', d: [-14, -4] }); p.shape(rr(34, 6, 46, 90, 13), { f: '#7a4524', sh: '#57301a' }); for (const y of [30, 64]) p.shape(ell(57, y, 5), { f: '#e7edf0', w: 2.4 }); });
 def('coin', 60, 60, 'a coin', p => { p.shape(ell(30, 30, 25, 25), { f: '#f7c840', sh: '#d3962a', d: [-4, -4], hi: { e: [21, 20, 6, 4, -0.6] } }); p.line(ell(30, 30, 16, 16), { w: 2.4, ink: '#d3962a' }); p.shape(smooth([[20, 28], [40, 28], [36, 39], [24, 39]]), { f: '#fff1b8', w: 2.4 }); });
-def('meter_carrot', 220, 56, 'the patience meter: a carrot, eaten from the left', p => { p.shape(smooth([[186, 22], [214, 4], [204, 22], [218, 30], [202, 34], [208, 50], [184, 36]]), { f: '#5da53c', sh: '#43802b', w: 3 }); p.shape(smooth([[4, 30], [50, 19], [180, 8], [194, 28], [180, 48], [50, 41]]), { f: '#f08a2c', sh: '#c9631a', d: [-2, -7], w: 3.6 }); for (const x of [60, 100, 140]) p.line([[x, 18], [x + 3, 30]], { w: 2.6, ink: '#b3520f' }); });
+def('avocado_stolen', 64, 48, 'a stolen avocado with a teal MegaLeaf sticker: one hides in the shop each day', p => { p.shape(smooth([[4, 26], [16, 12], [34, 5], [52, 9], [60, 24], [52, 40], [34, 44], [16, 39]]), { f: '#476d31', sh: '#2f4c22', d: [-2, -5], w: 3.6 }); p.shape(ell(38, 24, 9, 9), { f: '#35bdb9', w: 2.2 }); p.flat(ell(38, 24, 3, 5, 0.6), '#e8fffd'); });
 def('padlock', 80, 90, 'a padlock, on a tray MegaLeaf has emptied', p => { p.line(smooth([[20, 44], [20, 18], [40, 6], [60, 18], [60, 44]], false), { w: 12, t: false }); p.line(smooth([[20, 44], [20, 18], [40, 6], [60, 18], [60, 44]], false), { w: 5, ink: '#c4ccd4', t: false }); p.shape(rr(8, 40, 64, 46, 8), { f: '#35bdb9', sh: '#1f8f8f' }); p.shape(smooth([[40, 50], [48, 60], [43, 76], [37, 76], [32, 60]]), { f: '#0f4b50', w: 0 }); });
 def('note', 60, 70, 'a teal music note from the MegaLeaf jingle', p => { p.line([[42, 54], [42, 10]], { w: 7, t: false }); p.shape(smooth([[42, 8], [58, 18], [56, 34], [42, 26]]), { f: '#35bdb9', w: 3 }); p.shape(ell(30, 55, 16, 11, -0.3), { f: '#35bdb9', sh: '#1f8f8f', w: 3.4 }); });
 def('logo_bowl', 520, 350, 'the title bowl, tipped, with salad flying out', p => {
@@ -485,13 +499,19 @@ def('counter', 1280, 250, 'your counter from behind, with the register and tip j
   p.shape(smooth([[212, 116], [262, 116], [268, 140], [264, 196], [210, 196], [206, 140]], true, 5), { f: 'rgba(222,243,244,.85)', sh: 'rgba(170,210,214,.9)', d: [-6, 0], w: 4 }); p.shape(ell(237, 114, 27, 7), { f: '#eef9f9', w: 3.4 }); for (const [x, y, f] of [[224, 184, '#f7c840'], [246, 186, '#f7c840'], [236, 172, '#f7c840']]) p.shape(ell(x, y, 12, 8), { f, sh: '#d3962a', w: 2.6 }); p.shape([[222, 160], [250, 152], [254, 166], [226, 174]], { f: '#8fc765', sh: '#5f9a45', w: 2.6 }); p.shape(rr(215, 134, 44, 18, 3), { f: '#fffaf0', w: 2.4 }); c.fillStyle = '#c8402f'; c.font = '900 13px sans-serif'; c.fillText('TIPS', 237, 148);
 });
 // The kitchen is seen from straight above: a tiled worktop on the left, a steel frame of trays on the right.
-def('bg_kitchen', 1280, 720, 'your kitchen worktop from straight above: pale tiles on the left, a steel frame for a 4 by 4 grid of trays on the right (from x 606)', (p, c) => {
+def('bg_kitchen', 1280, 720, 'your kitchen worktop from straight above: pale tiles on the left, a steel frame for three rows of five trays, with Dev and the grill under them, on the right (from x 606)', (p, c) => {
   for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) { c.fillStyle = (i + j) % 2 ? '#f7ecd2' : '#e6eed0'; c.fillRect(i * 80 - 20, j * 80 + 4, 80, 80); } c.save(); c.globalAlpha = 0.55; for (let i = 0; i < 8; i++) p.line([[i * 80 + 60, 0], [i * 80 + 60, 720]], { w: 2.4, ink: '#b9bf97', t: false }); for (let j = 0; j < 9; j++) p.line([[0, j * 80 + 4], [606, j * 80 + 4]], { w: 2.4, ink: '#b9bf97', t: false }); c.restore();
   p.shape([[-10, 620], [606, 620], [606, 730], [-10, 730]], { f: '#dfa765', sh: '#c08a4a', d: [0, 8], w: 4 }); for (let i = 0; i < 9; i++) { const x = p.r() * 480, y = 640 + p.r() * 66; p.line(smooth([[x, y], [x + 50, y + 3], [x + 110, y]], false), { w: 2.4, ink: '#c08a4a' }); }
   p.flat([[592, 0], [608, 0], [608, 720], [592, 720]], 'rgba(70,60,30,.16)'); p.shape(rr(606, 40, 690, 700, 12), { f: '#cfd9dd', sh: '#a9b7be', d: [-6, -6], w: 5 }); for (const [x, y] of [[612, 46]]) p.shape(ell(x + 1, y + 2, 3), { f: '#8b98a0', w: 0 });
 });
-def('bin_top', 158, 128, 'an ingredient tray from straight above, empty', p => { p.shape(rr(3, 3, 152, 122, 13), { f: '#eef3f5', sh: '#b3c0c7', d: [-4, -5] }); p.shape(rr(13, 13, 132, 100, 10), { f: '#75848e', sh: '#56646d', d: [6, 9], w: 3.2 }); });
-def('bin_lid', 158, 158, 'a closed steel lid, over a tray you have not unlocked yet', p => { p.shape(rr(3, 3, 152, 150, 13), { f: '#dfe7ea', sh: '#b3c0c7', d: [-5, -6] }); p.shape(rr(17, 17, 124, 122, 9), { f: '#d3dde1', sh: '#bccacf', d: [4, 5], w: 2.6, ink: '#8b98a0' }); p.shape(rr(50, 68, 58, 20, 9), { f: '#8b98a0', sh: '#66737b', d: [0, -5], w: 3.4 }); });
+def('bin_top', 126, 128, 'an ingredient tray from straight above, empty', p => { p.shape(rr(3, 3, 120, 122, 13), { f: '#eef3f5', sh: '#b3c0c7', d: [-4, -5] }); p.shape(rr(12, 13, 102, 100, 10), { f: '#75848e', sh: '#56646d', d: [6, 9], w: 3.2 }); });
+def('bin_lid', 126, 158, 'a closed steel lid, over a tray you have not unlocked yet', p => { p.shape(rr(3, 3, 120, 150, 13), { f: '#dfe7ea', sh: '#b3c0c7', d: [-5, -6] }); p.shape(rr(15, 17, 96, 122, 9), { f: '#d3dde1', sh: '#bccacf', d: [4, 5], w: 2.6, ink: '#8b98a0' }); p.shape(rr(37, 68, 52, 20, 9), { f: '#8b98a0', sh: '#66737b', d: [0, -5], w: 3.4 }); });
+def('grill', 326, 158, 'the grill from straight above, hot and empty: room for one piece of meat on the left, a plain steel shelf on the right (from x 216)', p => {
+  p.shape(rr(3, 3, 320, 150, 15), { f: '#5a6269', sh: '#3b4147', d: [-4, -6], w: 4.6 }); p.shape(rr(14, 14, 196, 124, 9), { f: '#d8501f', sh: '#8f2a12', d: [5, 8], w: 3.6 });
+  p.clip(rr(16, 16, 192, 120, 8), () => { for (let i = 0; i < 26; i++) p.flat(ell(24 + p.r() * 176, 24 + p.r() * 106, 5 + p.r() * 9, 4 + p.r() * 6), ['#ff9a3c', '#ffd15c', '#a8330f'][i % 3]); });
+  for (let i = 0; i < 8; i++) p.line([[30 + i * 23, 17], [30 + i * 23, 135]], { w: 8, ink: '#262b30', t: false }); p.line([[17, 76], [208, 76]], { w: 6, ink: '#262b30', t: false });
+});
+def('grill_lid', 326, 158, 'the grill with its lid down, before you have any meat', p => { p.shape(rr(3, 3, 320, 150, 24), { f: '#6b747b', sh: '#474e54', d: [-6, -9], w: 4.6 }); p.line(smooth([[30, 34], [120, 24], [230, 26]], false), { w: 5, ink: '#98a3aa' }); p.shape(rr(103, 108, 120, 20, 10), { f: '#a5622f', sh: '#7a4524', d: [0, -5], w: 3.6 }); });
 def('board_round', 500, 390, 'a round wooden serving board with its handle to the left, from above (the bowl stands on it)', p => { const o = smooth([[10, 195], [18, 168], [70, 164], [126, 154], [148, 98], [204, 34], [298, 8], [396, 36], [470, 110], [490, 195], [470, 280], [396, 354], [298, 382], [204, 356], [148, 292], [126, 236], [70, 226], [18, 222]]); p.flat(o.map(([x, y]) => [x + 5, y + 8]), 'rgba(80,60,30,.25)'); p.shape(o, { f: '#dfae6c', sh: '#b9803f', d: [-7, -9], w: 4.6 }); for (const [x, y, w] of [[180, 90, 120], [330, 70, 90], [160, 300, 100], [350, 330, 80], [60, 196, 60]]) p.line(smooth([[x, y], [x + w / 2, y + 5], [x + w, y]], false), { w: 3, ink: '#c08b4a' }); p.shape(ell(36, 195, 10), { f: '#e6eed0', w: 3.4 }); });
 def('bowl_top', 360, 360, 'the bowl from straight above, empty', p => { p.flat(ell(186, 190, 170, 168), 'rgba(80,50,20,.28)'); p.shape(ell(180, 180, 170, 168), { f: '#cf8c4a', sh: '#a5672f', d: [-7, -9], w: 5 }); p.shape(ell(180, 180, 147, 145), { f: '#935b2e', sh: '#6d3e1b', d: [9, 12], w: 4 }); for (const [r, a, b] of [[158, 3.5, 4.6], [159, 0.4, 1.3], [120, 0.3, 1.2], [104, 0.5, 1.1]]) p.line(ell(180, 180, r, r * 0.985, 0, a, b), { w: 3, ink: r > 140 ? '#a5672f' : '#7a4823' }); });
 def('bg_street', 1280, 720, 'the street at dusk: your warm shop on the left, MegaLeaf on the right', (p, c) => {
@@ -503,6 +523,20 @@ def('bg_street', 1280, 720, 'the street at dusk: your warm shop on the left, Meg
   for (let i = 0; i < 6; i++) p.shape(smooth([[40 + i * 64, 300], [104 + i * 64, 300], [106 + i * 64, 338], [72 + i * 64, 352], [38 + i * 64, 338]], true, 4), { f: i % 2 ? '#fff4dd' : '#5da53c', sh: i % 2 ? '#dccbaa' : '#43802b', d: [0, -6] }); plant(p, 450, 530, 1.1);
   p.shape(rr(830, 150, 420, 412, 4), { f: '#dff3f4', sh: '#a9cfd4', w: 5 }); p.shape(rr(814, 176, 452, 78, 5), { f: '#1fa3a3', sh: '#14797d', w: 5 }); c.fillStyle = '#fff'; c.font = '900 52px sans-serif'; c.textAlign = 'center'; c.fillText('MegaLeaf', 1056, 234); p.shape(smooth([[884, 238], [852, 210], [874, 188], [902, 196], [902, 226]]), { f: '#8ee6cf', sh: '#56bfae' });
   for (const x of [856, 1110]) { p.shape(rr(x, 300, 114, 190, 4), { f: '#8fe6e2', sh: '#5cc3c4' }); p.line([[x + 20, 460], [x + 80, 330]], { w: 8, ink: '#dffaf8' }); } p.shape(rr(994, 320, 92, 242, 4), { f: '#14797d', sh: '#0e5c60' });
+});
+def('bg_avocados', 1280, 720, "Blaine's avocado room at MegaLeaf: a cold teal vault, avocados to the ceiling, one on a velvet cushion", (p, c) => {
+  c.fillStyle = '#bfe6e4'; c.fillRect(0, 0, 1280, 720); for (let i = 0; i < 9; i++) p.line([[i * 160, 0], [i * 160, 470]], { w: 3, ink: '#8fcfcd', t: false }); p.flat([[0, 470], [1280, 470], [1280, 720], [0, 720]], '#8ec9c8'); p.flat([[0, 462], [1280, 462], [1280, 476], [0, 476]], '#14797d');
+  const avo = (x, y, r, k) => { const q = smooth([[-34, 4], [-20, -14], [4, -24], [28, -18], [38, 2], [28, 20], [4, 26], [-20, 18]].map(([a, b]) => [x + (a * Math.cos(r) - b * Math.sin(r)) * k, y + (a * Math.sin(r) + b * Math.cos(r)) * k])); p.shape(q, { f: '#54803a', sh: '#365728', d: [-4, -6], w: 3.4 }); };
+  for (const [cx, n] of [[190, 7], [1090, 7]]) for (let row = 0; row < n; row++) for (let i = 0; i <= n - row; i++) avo(cx + (i - (n - row) / 2) * 62, 480 - row * 44 + 40, (p.r() - 0.5) * 1.6, 1);
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 12 - row; i++) avo(300 + row * 28 + i * 62, 440 - row * 40, (p.r() - 0.5) * 1.8, 0.9);
+  p.flat([[520, 0], [760, 0], [860, 560], [420, 560]], 'rgba(255,245,190,.28)'); p.shape(rr(560, 400, 160, 190, 6), { f: '#fffdf6', sh: '#cfdcdb', d: [-8, -6], w: 5 }); p.shape(smooth([[536, 398], [560, 372], [640, 384], [720, 372], [744, 398], [720, 416], [560, 416]]), { f: '#a5355f', sh: '#73203f', w: 4.4 }); avo(640, 356, 0, 1.25);
+  p.shape(rr(470, 60, 340, 74, 8), { f: '#1fa3a3', sh: '#14797d', w: 5 }); c.fillStyle = '#fff'; c.font = '900 38px sans-serif'; c.textAlign = 'center'; c.fillText('THE ROOM', 640, 110);
+});
+def('bg_parking', 1280, 720, 'the ending Dev drew in ten seconds, in marker on lined paper: a parking lot with one sad car (the game writes the words)', (p, c) => {
+  c.fillStyle = '#fdfbf0'; c.fillRect(0, 0, 1280, 720); for (let y = 60; y < 720; y += 44) { c.fillStyle = '#c4dbea'; c.fillRect(0, y, 1280, 2.5); } c.fillStyle = '#eba4a4'; c.fillRect(110, 0, 3, 720); const L = (q, w = 9, ink = '#2b3a67', a = 5) => p.line(q, { w, ink, a, t: false });
+  L([[150, 420], [1230, 400]]); for (let i = 0; i < 6; i++) L([[240 + i * 170, 418], [190 + i * 190, 540]]); for (let i = 0; i < 16; i++) L([[170 + i * 66, 100 + (i % 2) * 40], [220 + i * 66, 108 + (i % 3) * 20]], 5, '#8fb6dd', 8);
+  L(smooth([[520, 480], [530, 420], [590, 412], [620, 350], [740, 346], [780, 408], [850, 424], [852, 484], [520, 486]], false), 11, '#c8402f', 6); for (const x of [596, 776]) { L(ell(x, 490, 30, 28), 10); L(ell(x, 490, 7, 6), 7); } L([[636, 410], [648, 368], [724, 366], [746, 408], [634, 412]], 6); for (const x of [664, 712]) L(ell(x, 386, 4, 5), 6); L(smooth([[668, 446], [690, 436], [714, 447]], false), 7);
+  L(ell(1120, 130, 44, 40), 9, '#e0a21c'); for (let i = 0; i < 8; i++) L([[1120 + Math.cos(i * 0.785) * 60, 130 + Math.sin(i * 0.785) * 56], [1120 + Math.cos(i * 0.785) * 88, 130 + Math.sin(i * 0.785) * 82]], 7, '#e0a21c', 3); L(ell(1125, 134, 12, 8, 0, 3.4, 6), 5);
 });
 def('bg_arena', 1280, 440, 'the cook-off: a stage in the street with a crowd and bunting', (p, c) => {
   const g = c.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, '#26315c'); g.addColorStop(1, '#8a4a76'); c.fillStyle = g; c.fillRect(0, 0, 1280, 440);

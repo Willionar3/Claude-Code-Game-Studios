@@ -63,29 +63,31 @@ Nothing else has to change.
 | `cobb_happy.png` | 600 x 760 | Cobb, bust, happy, cut off at the bottom edge |
 | `cobb_ok.png` | 600 x 760 | Cobb, bust, neutral, cut off at the bottom edge |
 | `cobb_mad.png` | 600 x 760 | Cobb, bust, angry, cut off at the bottom edge |
-| `raw_lettuce.png` | 840 x 380 | lettuce, whole, lying left to right; the game slices it |
+| `raw_lettuce.png` | 840 x 380 | lettuce, whole, lying left to right |
 | `piece_lettuce.png` | 240 x 180 | lettuce, a small handful of cut pieces |
-| `raw_tomato.png` | 840 x 380 | tomato, whole, lying left to right; the game slices it |
+| `raw_tomato.png` | 840 x 380 | tomato, whole, lying left to right |
 | `piece_tomato.png` | 240 x 180 | tomato, a small handful of cut pieces |
-| `raw_cucumber.png` | 840 x 380 | cucumber, whole, lying left to right; the game slices it |
+| `raw_cucumber.png` | 840 x 380 | cucumber, whole, lying left to right |
 | `piece_cucumber.png` | 240 x 180 | cucumber, a small handful of cut pieces |
-| `raw_crouton.png` | 840 x 380 | croutons (a baguette when whole), whole, lying left to right; the game slices it |
+| `raw_crouton.png` | 840 x 380 | croutons (a baguette when whole), whole, lying left to right |
 | `piece_crouton.png` | 240 x 180 | croutons (a baguette when whole), a small handful of cut pieces |
-| `raw_carrot.png` | 840 x 380 | carrot, whole, lying left to right; the game slices it |
+| `raw_carrot.png` | 840 x 380 | carrot, whole, lying left to right |
 | `piece_carrot.png` | 240 x 180 | carrot, a small handful of cut pieces |
-| `raw_avocado.png` | 840 x 380 | avocado, whole, lying left to right; the game slices it |
+| `raw_avocado.png` | 840 x 380 | avocado, whole, lying left to right |
 | `piece_avocado.png` | 240 x 180 | avocado, a small handful of cut pieces |
-| `raw_feta.png` | 840 x 380 | feta, whole, lying left to right; the game slices it |
+| `raw_feta.png` | 840 x 380 | feta, whole, lying left to right |
 | `piece_feta.png` | 240 x 180 | feta, a small handful of cut pieces |
-| `raw_onion.png` | 840 x 380 | red onion, whole, lying left to right; the game slices it |
+| `raw_onion.png` | 840 x 380 | red onion, whole, lying left to right |
 | `piece_onion.png` | 240 x 180 | red onion, a small handful of cut pieces |
-| `raw_chicken.png` | 840 x 380 | grilled chicken, whole, lying left to right; the game slices it |
+| `raw_chicken.png` | 840 x 380 | grilled chicken, whole, lying left to right |
 | `piece_chicken.png` | 240 x 180 | grilled chicken, a small handful of cut pieces |
-| `raw_kale.png` | 840 x 380 | kale, whole, lying left to right; the game slices it |
+| `raw_steak.png` | 840 x 380 | grilled steak, whole, lying left to right |
+| `piece_steak.png` | 240 x 180 | grilled steak, a small handful of cut pieces |
+| `raw_kale.png` | 840 x 380 | kale, whole, lying left to right |
 | `piece_kale.png` | 240 x 180 | kale, a small handful of cut pieces |
-| `raw_egg.png` | 840 x 380 | boiled egg, whole, lying left to right; the game slices it |
+| `raw_egg.png` | 840 x 380 | boiled egg, whole, lying left to right |
 | `piece_egg.png` | 240 x 180 | boiled egg, a small handful of cut pieces |
-| `raw_strawberry.png` | 840 x 380 | strawberry, whole, lying left to right; the game slices it |
+| `raw_strawberry.png` | 840 x 380 | strawberry, whole, lying left to right |
 | `piece_strawberry.png` | 240 x 180 | strawberry, a small handful of cut pieces |
 | `bottle_ranch.png` | 240 x 420 | ranch dressing, a squeeze bottle |
 | `bottle_vinaigrette.png` | 240 x 420 | vinaigrette, a glass bottle of oil and vinegar |
@@ -93,13 +95,17 @@ Nothing else has to change.
 | `piece_ranch.png` | 240 x 180 | ranch, a small splash, for the order bubble |
 | `drizzle_vinaigrette.png` | 400 x 180 | vinaigrette drizzled in a zigzag, to lie on top of a bowl |
 | `piece_vinaigrette.png` | 240 x 180 | vinaigrette, a small splash, for the order bubble |
+| `grill_chicken_raw.png` | 840 x 380 | chicken, raw, as it goes on the grill (same outline as raw_chicken, which is the cooked one) |
+| `grill_chicken_burnt.png` | 840 x 380 | chicken, burnt (same outline as raw_chicken) |
+| `grill_steak_raw.png` | 840 x 380 | steak, raw, as it goes on the grill (same outline as raw_steak, which is the cooked one) |
+| `grill_steak_burnt.png` | 840 x 380 | steak, burnt (same outline as raw_steak) |
 | `bowl_back.png` | 560 x 180 | the bowl: its far rim and inside (food goes on top of this) |
 | `bowl_front.png` | 560 x 260 | the bowl: its near rim and body (drawn over the food) |
 | `bin.png` | 232 x 184 | an ingredient tray, empty |
 | `board.png` | 1280 x 540 | the cutting board |
 | `knife.png` | 220 x 520 | the kitchen knife, point down |
 | `coin.png` | 120 x 120 | a coin |
-| `meter_carrot.png` | 440 x 112 | the patience meter: a carrot, eaten from the left |
+| `avocado_stolen.png` | 128 x 96 | a stolen avocado with a teal MegaLeaf sticker: one hides in the shop each day |
 | `padlock.png` | 160 x 180 | a padlock, on a tray MegaLeaf has emptied |
 | `note.png` | 120 x 140 | a teal music note from the MegaLeaf jingle |
 | `logo_bowl.png` | 1040 x 700 | the title bowl, tipped, with salad flying out |
@@ -109,11 +115,15 @@ Nothing else has to change.
 | `megaleaf.png` | 600 x 440 | the MegaLeaf shop across the street: cold teal and white |
 | `megaleaf_soon.png` | 600 x 440 | the MegaLeaf shop before it opens, boarded up |
 | `counter.png` | 2560 x 500 | your counter from behind, with the register and tip jar standing on it (the wooden top starts 130 down) |
-| `bg_kitchen.png` | 2560 x 1440 | your kitchen worktop from straight above: pale tiles on the left, a steel frame for a 4 by 4 grid of trays on the right (from x 606) |
-| `bin_top.png` | 316 x 256 | an ingredient tray from straight above, empty |
-| `bin_lid.png` | 316 x 316 | a closed steel lid, over a tray you have not unlocked yet |
+| `bg_kitchen.png` | 2560 x 1440 | your kitchen worktop from straight above: pale tiles on the left, a steel frame for three rows of five trays, with Dev and the grill under them, on the right (from x 606) |
+| `bin_top.png` | 252 x 256 | an ingredient tray from straight above, empty |
+| `bin_lid.png` | 252 x 316 | a closed steel lid, over a tray you have not unlocked yet |
+| `grill.png` | 652 x 316 | the grill from straight above, hot and empty: room for one piece of meat on the left, a plain steel shelf on the right (from x 216) |
+| `grill_lid.png` | 652 x 316 | the grill with its lid down, before you have any meat |
 | `board_round.png` | 1000 x 780 | a round wooden serving board with its handle to the left, from above (the bowl stands on it) |
 | `bowl_top.png` | 720 x 720 | the bowl from straight above, empty |
 | `bg_street.png` | 2560 x 1440 | the street at dusk: your warm shop on the left, MegaLeaf on the right |
+| `bg_avocados.png` | 2560 x 1440 | Blaine's avocado room at MegaLeaf: a cold teal vault, avocados to the ceiling, one on a velvet cushion |
+| `bg_parking.png` | 2560 x 1440 | the ending Dev drew in ten seconds, in marker on lined paper: a parking lot with one sad car (the game writes the words) |
 | `bg_arena.png` | 2560 x 880 | the cook-off: a stage in the street with a crowd and bunting |
 | `bg_legion.png` | 2560 x 1440 | the Legion of Bowls: five hooded figures and one empty chair (second from the left) at a round table, lit from above |

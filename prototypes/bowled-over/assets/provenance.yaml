@@ -276,11 +276,6 @@
   tool: "tools/bake-art.js, from art.js, written by Claude Code"
   date: 2026-12-23
   ships: true
-- path: assets/art/meter_carrot.png
-  origin: code
-  tool: "tools/bake-art.js, from art.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
 - path: assets/art/note.png
   origin: code
   tool: "tools/bake-art.js, from art.js, written by Claude Code"
@@ -527,6 +522,61 @@
   date: 2026-12-23
   ships: true
 - path: assets/art/shop_tables.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/avocado_stolen.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/bg_avocados.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/bg_parking.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/grill.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/grill_chicken_burnt.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/grill_chicken_raw.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/grill_lid.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/grill_steak_burnt.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/grill_steak_raw.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_steak.png
+  origin: code
+  tool: "tools/bake-art.js, from art.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/raw_steak.png
   origin: code
   tool: "tools/bake-art.js, from art.js, written by Claude Code"
   date: 2026-12-23
