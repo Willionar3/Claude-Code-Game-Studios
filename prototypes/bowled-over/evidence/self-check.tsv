@@ -1,0 +1,23 @@
+time	2026-12-23 14:42:42
+keep	lines	0	pinned	0
+briefword	hand-drawn	shown	evidence/play.png
+briefword	2D	shown	evidence/play.png
+checklist	L1	unlisted	-	Look: hand-drawn 2D cartoon with wobbly ink outlines and exaggerated faces; your shop is warm wood and leafy greens; MegaLeaf is cold teal and white; the Legion gets dramatic spotlights and shadow. Every figure drawn, no emoji, no plain circles. *(guessed)*	
+checklist	L2	unlisted	-	Signature detail: the assistant sometimes appears as an unfinished sketch. *(guessed)*	
+checklist	L3	unlisted	-	References: Good Pizza, Great Pizza (the counter, riddle orders and characters).	
+checklist	L4	unlisted	-	View: 2D · Camera: fixed behind the counter. Every art piece is its own file, so a PNG can replace it by filename.	
+checklist	F1	unlisted	-	Tap-to-build bowls, with clear and riddle orders	
+checklist	F2	unlisted	-	Patience meter and a visible line	
+checklist	F3	unlisted	-	Swipe chopping, in the morning and mid-day	
+checklist	F4	unlisted	-	Dev: helps, jokes, and complains about being upgraded	
+checklist	F5	unlisted	-	12 days, with new ingredients along the way (about 4 growing to 14)	
+checklist	F6	unlisted	-	Upgrades, reputation and saving after each day	
+checklist	F7	unlisted	-	MegaLeaf's tricks, the cook-off and the scouting scene	
+checklist	M1	unlisted	-	*(guessed)* Dev greets you, complaining about the tutorial budget.	
+checklist	M2	unlisted	-	You swipe-chop lettuce together and open the doors.	
+checklist	M3	unlisted	-	A clear order comes first, then a riddle.	
+checklist	M4	unlisted	-	Then the lettuce runs out with someone waiting: chop it yourself, or send Dev?	
+checklist	C1	unlisted	-	*(guessed)* The first real rush is on day 3.	
+checklist	C2	unlisted	-	A bad day costs money and reputation but never ends the game.	
+checklist	C3	unlisted	-	Only the cook-off can be lost.	
+not_assessed	scripted run	the run did not finish (one-shot-run.sh exit 0, no done row)

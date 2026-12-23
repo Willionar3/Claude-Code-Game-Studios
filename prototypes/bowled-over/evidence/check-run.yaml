@@ -1,0 +1,111 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "unknown"
+time: "2026-12-23 14:42:42"
+checks:
+  - id: boots
+    result: not_run
+    mark: not assessed
+    why: "the check reads canvas pixels, which the browser refuses once PNG art is loaded from disk"
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: not_run
+    mark: not assessed
+    why: "the check reads canvas pixels, which the browser refuses once PNG art is loaded from disk; evidence/play.png was taken by hand in a browser"
+    evidence:
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: hand-drawn 2D cartoon with wobbly ink outlines and exaggerated faces; your shop is warm wood and leafy greens; MegaLeaf is cold teal and white; the Legion gets dramatic spotlights and shadow. Every figure drawn, no emoji, no plain circles. *(guessed)*"
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Signature detail: the assistant sometimes appears as an unfinished sketch. *(guessed)*"
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "References: Good Pizza, Great Pizza (the counter, riddle orders and characters)."
+  - id: L4
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D · Camera: fixed behind the counter. Every art piece is its own file, so a PNG can replace it by filename."
+  - id: F1
+    result: pass
+    evidence: "evidence/heist.png"
+    item: "Tap-to-build bowls, with clear and riddle orders"
+  - id: F2
+    result: pass
+    evidence: "evidence/mascot.png"
+    item: "Patience meter and a visible line"
+  - id: F3
+    result: pass
+    evidence: "evidence/swipe.png"
+    item: "Swipe chopping, in the morning and mid-day"
+  - id: F4
+    result: pass
+    evidence: "evidence/night.png"
+    item: "Dev: helps, jokes, and complains about being upgraded"
+  - id: F5
+    result: pass
+    evidence: "data.js:8"
+    item: "12 days, with new ingredients along the way (about 4 growing to 14)"
+  - id: F6
+    result: pass
+    evidence: "evidence/night.png"
+    item: "Upgrades, reputation and saving after each day"
+  - id: F7
+    result: pass
+    evidence: "evidence/verdict.png"
+    item: "MegaLeaf's tricks, the cook-off and the scouting scene"
+  - id: M1
+    result: pass
+    evidence: "data.js:117"
+    item: "*(guessed)* Dev greets you, complaining about the tutorial budget."
+  - id: M2
+    result: pass
+    evidence: "evidence/swipe.png"
+    item: "You swipe-chop lettuce together and open the doors."
+  - id: M3
+    result: pass
+    evidence: "game.js:207"
+    item: "A clear order comes first, then a riddle."
+  - id: M4
+    result: pass
+    evidence: "game.js:235"
+    item: "Then the lettuce runs out with someone waiting: chop it yourself, or send Dev?"
+  - id: C1
+    result: pass
+    evidence: "game.js:189"
+    item: "*(guessed)* The first real rush is on day 3."
+  - id: C2
+    result: pass
+    evidence: "game.js:292"
+    item: "A bad day costs money and reputation but never ends the game."
+  - id: C3
+    result: pass
+    evidence: "game.js:490"
+    item: "Only the cook-off can be lost."
+not_assessed:
+  - what: "scripted run"
+    why: "the run did not finish (one-shot-run.sh exit 0, no done row)"

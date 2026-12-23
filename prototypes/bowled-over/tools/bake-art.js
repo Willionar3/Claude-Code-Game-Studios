@@ -1,0 +1,17 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// Draws every piece in art.js to assets/art/<name>.png and writes ART.md, the list to draw from.
+// Run: node tools/bake-art.js [name ...]   With no names it makes only the PNGs that are missing,
+// so a picture you dropped in is never overwritten. A name remakes that one piece.
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+(async () => {
+  const root = path.join(__dirname, '..'), dir = path.join(root, 'assets/art'), want = process.argv.slice(2);
+  const b = await chromium.launch(), pg = await b.newPage(); await pg.addScriptTag({ path: path.join(root, 'art.js') });
+  const list = await pg.evaluate(() => Object.entries(ART.defs).map(([n, d]) => [n, d.w, d.h, d.note]));
+  for (const [n, w] of list) {
+    const f = path.join(dir, n + '.png'); if (want.length ? !want.includes(n) : fs.existsSync(f)) continue;
+    const k = w >= 1000 ? 1.5 : 2, u = await pg.evaluate(([n, k]) => ART.render(n, k).toDataURL('image/png'), [n, k]); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64'));
+  }
+  const rows = list.map(([n, w, h, d]) => `| \`${n}.png\` | ${w * 2} x ${h * 2} | ${d} |`).join('\n');
+  fs.writeFileSync(path.join(root, 'ART.md'), `# Bowled Over: the art list\n\nTo replace a picture, save yours over the same filename in \`assets/art/\` and reload the game.\nNothing else has to change.\n\n- PNG, transparent background (the \`bg_\` pictures and \`counter\` fill their whole frame).\n- Keep each picture's shape (width to height). The size below is a good one; bigger works too.\n- People are busts that touch the bottom edge: the counter hides the rest. Draw the same person\n  in all three moods, in the same place in the frame.\n- Style to match: hand-drawn 2D cartoon, wobbly dark-brown ink outlines, exaggerated faces, flat\n  colour with one hard shadow. Your shop is warm wood and leafy greens; MegaLeaf is cold teal and white.\n\n| File | Size | What it is |\n|---|---|---|\n${rows}\n`);
+  console.log(list.length + ' pieces'); await b.close();
+})();

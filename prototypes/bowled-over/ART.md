@@ -1,0 +1,111 @@
+# Bowled Over: the art list
+
+To replace a picture, save yours over the same filename in `assets/art/` and reload the game.
+Nothing else has to change.
+
+- PNG, transparent background (the `bg_` pictures and `counter` fill their whole frame).
+- Keep each picture's shape (width to height). The size below is a good one; bigger works too.
+- People are busts that touch the bottom edge: the counter hides the rest. Draw the same person
+  in all three moods, in the same place in the frame.
+- Style to match: hand-drawn 2D cartoon, wobbly dark-brown ink outlines, exaggerated faces, flat
+  colour with one hard shadow. Your shop is warm wood and leafy greens; MegaLeaf is cold teal and white.
+
+| File | Size | What it is |
+|---|---|---|
+| `gran_happy.png` | 600 x 760 | Gran, bust, happy, cut off at the bottom edge |
+| `gran_ok.png` | 600 x 760 | Gran, bust, neutral, cut off at the bottom edge |
+| `gran_mad.png` | 600 x 760 | Gran, bust, angry, cut off at the bottom edge |
+| `gym_happy.png` | 600 x 760 | Rex, bust, happy, cut off at the bottom edge |
+| `gym_ok.png` | 600 x 760 | Rex, bust, neutral, cut off at the bottom edge |
+| `gym_mad.png` | 600 x 760 | Rex, bust, angry, cut off at the bottom edge |
+| `teen_happy.png` | 600 x 760 | Milo, bust, happy, cut off at the bottom edge |
+| `teen_ok.png` | 600 x 760 | Milo, bust, neutral, cut off at the bottom edge |
+| `teen_mad.png` | 600 x 760 | Milo, bust, angry, cut off at the bottom edge |
+| `suit_happy.png` | 600 x 760 | Ms. Park, bust, happy, cut off at the bottom edge |
+| `suit_ok.png` | 600 x 760 | Ms. Park, bust, neutral, cut off at the bottom edge |
+| `suit_mad.png` | 600 x 760 | Ms. Park, bust, angry, cut off at the bottom edge |
+| `kid_happy.png` | 600 x 760 | Pip, bust, happy, cut off at the bottom edge |
+| `kid_ok.png` | 600 x 760 | Pip, bust, neutral, cut off at the bottom edge |
+| `kid_mad.png` | 600 x 760 | Pip, bust, angry, cut off at the bottom edge |
+| `beard_happy.png` | 600 x 760 | Gus, bust, happy, cut off at the bottom edge |
+| `beard_ok.png` | 600 x 760 | Gus, bust, neutral, cut off at the bottom edge |
+| `beard_mad.png` | 600 x 760 | Gus, bust, angry, cut off at the bottom edge |
+| `punk_happy.png` | 600 x 760 | Vex, bust, happy, cut off at the bottom edge |
+| `punk_ok.png` | 600 x 760 | Vex, bust, neutral, cut off at the bottom edge |
+| `punk_mad.png` | 600 x 760 | Vex, bust, angry, cut off at the bottom edge |
+| `farmer_happy.png` | 600 x 760 | June, bust, happy, cut off at the bottom edge |
+| `farmer_ok.png` | 600 x 760 | June, bust, neutral, cut off at the bottom edge |
+| `farmer_mad.png` | 600 x 760 | June, bust, angry, cut off at the bottom edge |
+| `rabbit_happy.png` | 600 x 760 | Harold, bust, happy, cut off at the bottom edge |
+| `rabbit_ok.png` | 600 x 760 | Harold, bust, neutral, cut off at the bottom edge |
+| `rabbit_mad.png` | 600 x 760 | Harold, bust, angry, cut off at the bottom edge |
+| `influ_happy.png` | 600 x 760 | Bree, bust, happy, cut off at the bottom edge |
+| `influ_ok.png` | 600 x 760 | Bree, bust, neutral, cut off at the bottom edge |
+| `influ_mad.png` | 600 x 760 | Bree, bust, angry, cut off at the bottom edge |
+| `stranger_happy.png` | 600 x 760 | The Stranger, bust, happy, cut off at the bottom edge |
+| `stranger_ok.png` | 600 x 760 | The Stranger, bust, neutral, cut off at the bottom edge |
+| `stranger_mad.png` | 600 x 760 | The Stranger, bust, angry, cut off at the bottom edge |
+| `inspector_happy.png` | 600 x 760 | Inspector, bust, happy, cut off at the bottom edge |
+| `inspector_ok.png` | 600 x 760 | Inspector, bust, neutral, cut off at the bottom edge |
+| `inspector_mad.png` | 600 x 760 | Inspector, bust, angry, cut off at the bottom edge |
+| `dev_happy.png` | 600 x 760 | Dev, bust, happy, cut off at the bottom edge |
+| `dev_ok.png` | 600 x 760 | Dev, bust, neutral, cut off at the bottom edge |
+| `dev_mad.png` | 600 x 760 | Dev, bust, angry, cut off at the bottom edge |
+| `blaine_happy.png` | 600 x 760 | Blaine, bust, happy, cut off at the bottom edge |
+| `blaine_ok.png` | 600 x 760 | Blaine, bust, neutral, cut off at the bottom edge |
+| `blaine_mad.png` | 600 x 760 | Blaine, bust, angry, cut off at the bottom edge |
+| `crispin_happy.png` | 600 x 760 | Sir Crispin, bust, happy, cut off at the bottom edge |
+| `crispin_ok.png` | 600 x 760 | Sir Crispin, bust, neutral, cut off at the bottom edge |
+| `crispin_mad.png` | 600 x 760 | Sir Crispin, bust, angry, cut off at the bottom edge |
+| `cobb_happy.png` | 600 x 760 | Cobb, bust, happy, cut off at the bottom edge |
+| `cobb_ok.png` | 600 x 760 | Cobb, bust, neutral, cut off at the bottom edge |
+| `cobb_mad.png` | 600 x 760 | Cobb, bust, angry, cut off at the bottom edge |
+| `dev_sketch.png` | 600 x 760 | Dev as an unfinished pencil sketch |
+| `raw_lettuce.png` | 840 x 380 | lettuce, whole, lying left to right; the game slices it |
+| `piece_lettuce.png` | 240 x 180 | lettuce, a small handful of cut pieces |
+| `raw_tomato.png` | 840 x 380 | tomato, whole, lying left to right; the game slices it |
+| `piece_tomato.png` | 240 x 180 | tomato, a small handful of cut pieces |
+| `raw_cucumber.png` | 840 x 380 | cucumber, whole, lying left to right; the game slices it |
+| `piece_cucumber.png` | 240 x 180 | cucumber, a small handful of cut pieces |
+| `raw_crouton.png` | 840 x 380 | croutons (a baguette when whole), whole, lying left to right; the game slices it |
+| `piece_crouton.png` | 240 x 180 | croutons (a baguette when whole), a small handful of cut pieces |
+| `raw_carrot.png` | 840 x 380 | carrot, whole, lying left to right; the game slices it |
+| `piece_carrot.png` | 240 x 180 | carrot, a small handful of cut pieces |
+| `raw_avocado.png` | 840 x 380 | avocado, whole, lying left to right; the game slices it |
+| `piece_avocado.png` | 240 x 180 | avocado, a small handful of cut pieces |
+| `raw_feta.png` | 840 x 380 | feta, whole, lying left to right; the game slices it |
+| `piece_feta.png` | 240 x 180 | feta, a small handful of cut pieces |
+| `raw_onion.png` | 840 x 380 | red onion, whole, lying left to right; the game slices it |
+| `piece_onion.png` | 240 x 180 | red onion, a small handful of cut pieces |
+| `raw_chicken.png` | 840 x 380 | grilled chicken, whole, lying left to right; the game slices it |
+| `piece_chicken.png` | 240 x 180 | grilled chicken, a small handful of cut pieces |
+| `raw_kale.png` | 840 x 380 | kale, whole, lying left to right; the game slices it |
+| `piece_kale.png` | 240 x 180 | kale, a small handful of cut pieces |
+| `raw_egg.png` | 840 x 380 | boiled egg, whole, lying left to right; the game slices it |
+| `piece_egg.png` | 240 x 180 | boiled egg, a small handful of cut pieces |
+| `raw_strawberry.png` | 840 x 380 | strawberry, whole, lying left to right; the game slices it |
+| `piece_strawberry.png` | 240 x 180 | strawberry, a small handful of cut pieces |
+| `bottle_ranch.png` | 240 x 420 | ranch dressing, a squeeze bottle |
+| `bottle_vinaigrette.png` | 240 x 420 | vinaigrette, a glass bottle of oil and vinegar |
+| `drizzle_ranch.png` | 400 x 180 | ranch drizzled in a zigzag, to lie on top of a bowl |
+| `piece_ranch.png` | 240 x 180 | ranch, a small splash, for the order bubble |
+| `drizzle_vinaigrette.png` | 400 x 180 | vinaigrette drizzled in a zigzag, to lie on top of a bowl |
+| `piece_vinaigrette.png` | 240 x 180 | vinaigrette, a small splash, for the order bubble |
+| `bowl_back.png` | 560 x 180 | the bowl: its far rim and inside (food goes on top of this) |
+| `bowl_front.png` | 560 x 260 | the bowl: its near rim and body (drawn over the food) |
+| `bin.png` | 232 x 184 | an ingredient tray, empty |
+| `board.png` | 1280 x 540 | the cutting board |
+| `knife.png` | 220 x 520 | the kitchen knife, point down |
+| `coin.png` | 120 x 120 | a coin |
+| `meter_carrot.png` | 440 x 112 | the patience meter: a carrot, eaten from the left |
+| `padlock.png` | 160 x 180 | a padlock, on a tray MegaLeaf has emptied |
+| `note.png` | 120 x 140 | a teal music note from the MegaLeaf jingle |
+| `logo_bowl.png` | 1040 x 700 | the title bowl, tipped, with salad flying out |
+| `bg_shop.png` | 2560 x 880 | inside your shop: warm wood; the street shows in the window at x 40-370, y 84-336 |
+| `window_frame.png` | 760 x 640 | the shop window frame, open in the middle (300 x 224 at 40, 44) |
+| `megaleaf.png` | 600 x 440 | the MegaLeaf shop across the street: cold teal and white |
+| `megaleaf_soon.png` | 600 x 440 | the MegaLeaf shop before it opens, boarded up |
+| `counter.png` | 2560 x 660 | your counter, seen from behind: the top edge, then the work surface |
+| `bg_street.png` | 2560 x 1440 | the street at dusk: your warm shop on the left, MegaLeaf on the right |
+| `bg_arena.png` | 2560 x 880 | the cook-off: a stage in the street with a crowd and bunting |
+| `bg_legion.png` | 2560 x 1440 | the Legion of Bowls: five hooded figures and one empty chair (second from the left) at a round table, lit from above |

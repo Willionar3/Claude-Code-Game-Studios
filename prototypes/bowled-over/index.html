@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is juggling customers and shrinking prep bins fun for 12 days? -->
+<!-- Date: 2026-12-23 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bowled Over</title>
+<meta name="claude:search" content="Bowled Over is a cartoon salad shop game played in the browser. Swipe to chop vegetables, tap to build bowls, solve riddle orders and keep the trays full while a chain across the street plays tricks on you. A cooking and shop management game over 12 days and a cook-off, for mouse or touch.">
+<style>
+  @font-face { font-family: 'Bowlby One'; src: url(assets/fonts/bowlby-one.woff2) format('woff2'); }
+  @font-face { font-family: 'Patrick Hand'; src: url(assets/fonts/patrick-hand.woff2) format('woff2'); }
+  html, body { margin: 0; height: 100%; background: #2a1a14; overflow: hidden; overscroll-behavior: none; }
+  body { font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; margin: 0 auto; touch-action: none; }
+  #form { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-family: 'Patrick Hand', cursive; }
+  #form form { width: min(440px, 86vw); max-height: 94vh; box-sizing: border-box; overflow: auto; background: #fff6e0; border: 4px solid #2f1c14; border-radius: 22px 18px 24px 16px; padding: 22px 28px; box-shadow: 0 10px 0 rgba(47,28,20,.35); }
+  #form h2 { font: 400 26px/1.15 'Bowlby One', sans-serif; color: #2f1c14; margin: 0 0 12px; }
+  #form label { display: block; font-size: 21px; color: #2f1c14; margin: 10px 0; }
+  #form input { display: block; width: 100%; box-sizing: border-box; font: 24px 'Patrick Hand', cursive; color: #2f1c14; background: #fff; border: 3px solid #2f1c14; border-radius: 10px; padding: 7px 12px; margin-top: 4px; -webkit-user-select: text; user-select: text; }
+  #form input:focus { outline: 4px solid #f5bf35; }
+  #form button { font: 400 21px 'Bowlby One', sans-serif; color: #fff; background: #4f8f3c; border: 4px solid #2f1c14; border-radius: 14px; padding: 9px 24px; margin-top: 10px; cursor: pointer; }
+  #turn { display: none; position: fixed; left: 0; right: 0; bottom: 9vh; text-align: center; color: #ffe9bd; font: 24px 'Patrick Hand', cursive; padding: 0 20px; pointer-events: none; }
+  @media (orientation: portrait) and (max-width: 700px) { #turn { display: block; } }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Bowled Over, a salad shop game"></canvas>
+<div id="form"></div>
+<div id="turn">Turn your phone sideways for a bigger counter.</div>
+<script src="config.js"></script>
+<script src="art.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

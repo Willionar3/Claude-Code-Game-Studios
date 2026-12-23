@@ -1,0 +1,18 @@
+L1	pass	evidence/play.png	inked cartoon shop in warm wood; MegaLeaf teal (d3.png); Legion under spotlights (legion.png)
+L2	pass	evidence/play.png	Dev shown as an uncolored pencil sketch while talking
+L3	pass	evidence/play.png	counter, one customer at a time, clear and riddle orders, own cast
+L4	pass	evidence/play.png	fixed 2D counter view; every piece loads from assets/art/<name>.png, listed in ART.md
+F1	pass	evidence/heist.png	tapped portions in the bowl; riddles in data.js RIDDLES
+F2	pass	evidence/mascot.png	carrot patience meter and a line of customers
+F3	pass	evidence/swipe.png	swiped cuts in the morning; same board mid-day
+F4	pass	evidence/night.png	Dev talks, chops, and has a gripe for each upgrade level (data.js UPGRADES)
+F5	pass	data.js:8	4 ingredients on day 1, 14 by day 11; all 12 days were stepped through
+F6	pass	evidence/night.png	upgrades, favor bar, day saved by nextDay
+F7	pass	evidence/verdict.png	tricks on days 3 to 12, three cook-off rounds, then the Legion scene
+M1	pass	data.js:117	Dev welcomes the player and says the tutorial was cut and the art budget went on lettuce
+M2	pass	evidence/swipe.png	player on lettuce, Dev on tomato, then doors open
+M3	pass	game.js:207	first customer clear, second a riddle
+M4	pass	game.js:235	tray set to 0 after the second bowl; choice shown in popup.png
+C1	pass	game.js:189	no midday rush before day 3
+C2	pass	game.js:292	rent, fines and favor drop; the till stops at 0 and the next day always comes
+C3	pass	game.js:490	the only way to the over scene
