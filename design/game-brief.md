@@ -50,6 +50,8 @@ On the five tweaks: "generate different hair options and remove the letters on h
 
 On the hairstyles: "lets do the same hair in black, with no yellow thing"
 
+After that, on the mornings: "Start the day already fully prepper, "dev did that before you came in""
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you.
 
 **Genre:** Cooking and shop sim (management-tycoon)
@@ -69,13 +71,13 @@ On the hairstyles: "lets do the same hair in black, with no yellow thing"
 - View: 2D · Camera: two rooms. The shop, from behind the counter, with depth: tiled floor, tables, a big window onto MegaLeaf. The kitchen, from straight above: the bowl on the left, an organized steel grid of trays on the right. Every art piece is its own file, so a PNG can replace it by filename.
 
 ## First minute
-*(guessed)* Dev greets you, complaining about the tutorial budget. You swipe-chop lettuce together and open the doors. A clear order comes first, then a riddle. Then the lettuce runs out with someone waiting: chop it yourself, or send Dev?
+*(guessed)* Dev greets you, complaining about the tutorial budget. The trays are already full, because Dev did that before you came in, and the doors open. A clear order comes first, then a riddle. Then the lettuce runs out with someone waiting: chop it yourself, or wait for Dev?
 
 ## Challenge
 *(guessed)* The first real rush is on day 3. A bad day costs money and reputation but never ends the game. Only the cook-off can be lost.
 
 ## Core loop
-- Morning: you and Dev chop against the clock; ingredients are free.
+- Morning: a bit of story, then the doors open on full trays. Dev did that before you came in.
 - Day: read the order in the shop, go to the kitchen, tap the bowl together, serve it back in the shop and get paid for speed and correctness.
 - Bins run low: Dev refills them all day without being asked. Chop one yourself when it cannot wait, or tap a tray to make Dev do it next.
 - Night: leftovers spoil, you buy upgrades, and the story moves on.
@@ -87,7 +89,7 @@ On the hairstyles: "lets do the same hair in black, with no yellow thing"
 - [x] Tap-to-build bowls, with clear and riddle orders
 - [x] Patience meter and a visible line
 - [x] Two rooms: the shop front with depth, and a top-down kitchen
-- [x] Swipe chopping, in the morning and mid-day
+- [x] Swipe chopping, mid-day, when a tray cannot wait for Dev
 - [x] Dev: helps, jokes, and complains about being upgraded
 - [x] 12 days, with new ingredients along the way (about 4 growing to 14)
 - [x] Upgrades, reputation and saving after each day

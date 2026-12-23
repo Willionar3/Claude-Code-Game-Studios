@@ -4,3 +4,4 @@ iteration 2 (proposed)	Dev refills trays all day; the half-drawn Dev is gone; in
 iteration 2 (proposed)	the letters on Dev's sweatshirt are gone; eight hairstyles to choose from	errors: none	evidence/dev-hair.png
 iteration 2 (proposed)	Dev keeps his hair, now black, and loses the pencil	errors: none	evidence/iteration-2-shop.png
 iteration 2 accepted	Dev refills all day, black hair, plain sweatshirt, as committed in d30e1e9	-	-
+iteration 3 (proposed)	morning prep screen removed: every day opens on full trays, and Dev says he did it before you came in; morning_time and morning_step removed	errors: none	evidence/iteration-3-open.png evidence/iteration-3-chop.png

@@ -22,8 +22,6 @@ window.CONFIG = {
   peek_cost: { value: 0.12, min: 0, max: 0.5, step: 0.01 },       // patience a peek at the code costs (0 to 1)
   peek_time: { value: 1.3, min: 0.2, max: 5, step: 0.1 },         // seconds
   // Prep
-  morning_time: { value: 30, min: 10, max: 90, step: 1 },         // seconds to chop before opening
-  morning_step: { value: 1, min: 0, max: 5, step: 0.5 },          // more seconds each day, as the trays multiply
   tray_size: { value: 8, min: 4, max: 20, step: 1 },              // portions a tray holds
   tray_bonus: { value: 2, min: 1, max: 6, step: 1 },              // per Deeper trays level
   portions: { value: 3, min: 1, max: 8, step: 1 },                // portions from one item you chop

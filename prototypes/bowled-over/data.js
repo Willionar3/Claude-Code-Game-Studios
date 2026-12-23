@@ -103,7 +103,7 @@ const TRICKS = {
   6:  { id: 'heist',     name: 'The avocado heist', tip: 'They bought every avocado in town. When someone orders avocado, use CUCUMBER instead.' },
   7:  { id: 'reviews',   name: 'Fake reviews', tip: 'Everyone is watching you today. Good and bad bowls both count double for the street.' },
   8:  { id: 'jingle',    name: 'The jingle', tip: 'Their speakers drown out your customers. Read each order before the notes cover it.' },
-  9:  { id: 'poach',     name: 'Dev quit', tip: 'MegaLeaf hired Dev. No help this morning, and no peeking at the code.' },
+  9:  { id: 'poach',     name: 'Dev quit', tip: 'MegaLeaf hired Dev. The trays start full, but nobody refills them, and there is no peeking.' },
   10: { id: 'inspector', name: 'Surprise inspection', tip: 'An inspector will join the line. Serve a perfect bowl or pay a $30 fine.' },
   11: { id: 'coupons',   name: 'Coupon flood', tip: 'They mailed out coupons with YOUR address on them. Nearly everyone comes at once.' },
   12: { id: 'all',       name: 'Everything at once', tip: 'The price war, the jingle and Sir Crispin. All of it. Hold the line.' },
@@ -115,7 +115,8 @@ const STORY = {
     ['dev', 'happy', "{P}! You made it. Welcome to {S}. I'm Dev. I chop things, and I also made this game."],
     ['dev', 'mad', "Please ignore how I look right now. We spent the art budget on the lettuce."],
     ['dev', 'ok', 'There was going to be a tutorial, but it got cut, so you get me, talking.'],
-    ['new', 'lettuce', 'People want salads. Salads need chopped things. Swipe down through the lettuce, on the dotted lines. I will help, slowly.'],
+    ['dev', 'happy', 'The trays are already full. I did that before you came in.'],
+    ['new', 'lettuce', 'I refill the trays all day, too. If one runs out and you cannot wait, tap it and swipe down through the food, on the dotted lines.'],
   ] },
   2: { bg: 'bg_shop', lines: [
     ['dev', 'happy', 'Day two! Statistically, most players quit before this. I am so proud of us.'],
@@ -162,6 +163,7 @@ const STORY = {
   ] },
   9: { bg: 'bg_shop', lines: [
     ['narr', '', 'A sticky note is on the cutting board. "Went to MegaLeaf. They have a budget. And chairs. Sorry. Dev."'],
+    ['narr', '', 'The note goes on: "I filled the trays before you came in. After that, you are on your own."'],
     ['blaine', 'happy', 'Your little assistant signed this morning. We gave Dev a lanyard. You should have seen that face.'],
     ['kid', 'mad', 'You have to do ALL the chopping? By yourself? That is so unfair. Can I have a salad?'],
     ['new', 'kale', 'The note goes on: "New today: kale. Massage it. I am serious. Look it up."'],
@@ -241,7 +243,7 @@ const DEV = {
   stolen: ['The crouton took one! Go out front and tap him next time!'],
   heist: ['No avocado! Use cucumber! Be cool about it!'],
   back: ["I'm back. Do not say anything. Their chairs were TOO good."],
-  open: ['Doors open. Everyone act three-dimensional.', 'And we are live. No take-backs.', 'Showtime. I hope I saved.'],
+  open: ['The trays are full. I did that before you came in.', 'Everything is prepped. I did it before you came in. You are welcome.', 'I filled every tray before you came in. I also practised looking casual about it.', 'Doors open, trays full. I did that before you came in. Everyone act three-dimensional.', 'All prepped before you came in. I hope I saved.'],
   spoiled: ['{n} portions went to the compost. The compost is a trash can I tinted green.', 'We threw out {n} portions. Fresh start tomorrow. That is a mechanic AND a life lesson.'],
   spotless: ['Nothing left over. I am not crying, that is a particle effect.'],
 };
