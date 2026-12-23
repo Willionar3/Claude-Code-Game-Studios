@@ -1,8 +1,8 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Question: Do a cat, your own decor and friends at the tables make the shop feel like yours?
 // Date: 2026-12-23
-// Pictures for the cozy side of the shop: the cat, what you can buy for the walls, Dev's hidden files and
-// the old lunch counter. A PNG of the same name in assets/art/ replaces any of them (see ART.md).
+// Pictures for the cozy side of the shop: the cat, what you can buy for the walls, and the look of
+// Dev's hidden files. A PNG of the same name in assets/art/ replaces any of them (see ART.md).
 'use strict';
 (function () {
 const { INK, ell, smooth, rr } = ART, { def, plant, lamp, shelf } = ART.kit, TAU = Math.PI * 2;
@@ -84,14 +84,4 @@ def('heart', 44, 44, 'a small heart, over the cat and between friends', p => p.s
 
 // ==== Dev's secret folder ===============================================================================
 def('file_icon', 70, 84, 'one of Dev\'s hidden files: a paper icon with a small pixel face', (p, c) => { p.shape([[6, 6], [46, 6], [64, 24], [64, 78], [6, 78]], { f: '#fffdf6', sh: '#cfd6e4', d: [-4, -4], w: 4 }); p.shape([[46, 6], [46, 24], [64, 24]], { f: '#a8b6d6', w: 3 }); c.fillStyle = '#4b63b8'; for (const [x, y, w, h] of [[20, 36, 7, 9], [42, 36, 7, 9], [16, 54, 7, 6], [22, 60, 26, 6], [48, 54, 7, 6]]) c.fillRect(x, y, w, h); });
-def('photo_first', 140, 110, 'a framed photo: Dev as a kid and his dad behind a small counter', (p, c) => { p.shape(rr(4, 4, 132, 102, 4), { f: '#8d4f29', sh: '#6b3a1d', w: 4 }); p.shape(rr(15, 15, 110, 80, 2), { f: '#f3d9a4', sh: '#d9b071', d: [0, -12], w: 3 }); p.clip(rr(16, 16, 108, 78, 2), () => { for (let i = 0; i < 6; i++) p.flat(rr(14 + i * 19, 16, 19, 12, 2), i % 2 ? '#fff6e0' : '#4f8f3c'); p.shape(smooth([[34, 96], [36, 66], [56, 60], [76, 66], [78, 96]]), { f: '#f3ead6', sh: '#cdbf9f', w: 2.6 }); p.shape(ell(56, 48, 14, 16), { f: '#eab98c', w: 2.6 }); p.flat(smooth([[41, 46], [44, 32], [58, 28], [71, 36], [70, 44], [56, 38]]), '#2b2024'); p.line(smooth([[48, 54], [56, 51], [64, 54]], false), { w: 5, ink: '#2b2024' }); p.shape(smooth([[78, 96], [80, 78], [92, 73], [104, 78], [106, 96]]), { f: '#4a8a5a', w: 2.6 }); p.shape(ell(92, 64, 10, 11), { f: '#eab98c', w: 2.6 }); p.flat(smooth([[81, 62], [82, 50], [92, 46], [103, 52], [102, 60], [92, 55]]), '#2b2024'); p.line(smooth([[87, 68], [92, 71], [97, 68]], false), { w: 2.2 }); p.shape([[10, 82], [130, 82], [130, 100], [10, 100]], { f: '#c98544', w: 2.6 }); p.shape(smooth([[58, 76], [80, 76], [76, 86], [62, 86]], true, 4), { f: '#fff6e0', w: 2.2 }); }); });
-def('bg_counter', 1280, 720, 'a very small old lunch counter late in the day: striped awning inside the window, six stools, a chopping board. People stand left and right; words cover the bottom 180', (p, c) => {
-  const g = c.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#e9a45e'); g.addColorStop(1, '#f8d79a'); c.fillStyle = g; c.fillRect(0, 0, 1280, 720); for (let i = 0; i < 17; i++) p.line([[i * 80, 0], [i * 80 + 2, 520]], { w: 2.4, ink: 'rgba(150,84,40,.35)', t: false });
-  p.shape(rr(420, 60, 440, 280, 6), { f: '#7d4a2a', sh: '#5b3319', w: 6 }); p.shape(rr(442, 82, 396, 236, 3), { f: '#ffe7ad', sh: '#f6bd6c', d: [0, -50], w: 4 }); p.shape(rr(556, 176, 176, 142, 3), { f: '#dfeef0', sh: '#b4ced4', w: 3.4 }); p.shape(rr(546, 158, 196, 40, 4), { f: '#4f9ea8', sh: '#387884', w: 3.4 }); for (const x of [574, 662]) { p.shape(rr(x, 212, 54, 62, 3), { f: '#fff3c8', w: 3 }); p.line([[x + 14, 262], [x + 14, 240], [x + 34, 240], [x + 34, 262]], { w: 4, ink: '#8d4f29' }); }
-  for (let i = 0; i < 8; i++) p.shape(smooth([[432 + i * 52, 70], [484 + i * 52, 70], [484 + i * 52, 104], [458 + i * 52, 116], [432 + i * 52, 104]], true, 4), { f: i % 2 ? '#fff6e0' : '#4f8f3c', sh: i % 2 ? '#dccbaa' : '#38692a', d: [0, -6], w: 3.4 });
-  p.flat([[470, 340], [810, 340], [1010, 560], [270, 560]], 'rgba(255,240,180,.35)'); for (const x of [120, 1010]) { p.shape(rr(x, 150, 150, 12, 3), { f: '#8d4f29', w: 3.4 }); for (const [i, f] of ['#c8402f', '#e8c14a', '#7fab64', '#d98f52'].entries()) p.shape(rr(x + 10 + i * 35, 106, 26, 44, 5), { f, sh: 'rgba(60,30,20,.35)', d: [-5, 0], w: 3 }); }
-  p.shape(rr(930, 200, 64, 84, 3), { f: '#fffaf0', w: 3 }); for (const y of [222, 238, 254]) p.line([[940, y], [984, y + 1]], { w: 3, ink: '#c79a5d' });
-  p.shape([[-20, 410], [1300, 410], [1300, 446], [-20, 446]], { f: '#e3ab66', sh: '#b97c3f', d: [0, -9], w: 5 }); p.shape([[-20, 446], [1300, 446], [1300, 730], [-20, 730]], { f: '#a8602f', sh: '#7f4420', d: [0, -60], w: 5 }); for (let i = 0; i < 6; i++) { const x = 250 + i * 156; p.shape(rr(x - 6, 500, 12, 120, 3), { f: '#9aa7ae', w: 3 }); p.shape(ell(x, 494, 44, 15), { f: '#c8402f', sh: '#8e2a20', d: [0, -5] }); }
-  p.shape(rr(566, 392, 150, 22, 5), { f: '#efc07c', sh: '#c98f4c', w: 3.4 }); for (const [x, f] of [[592, '#8fd05f'], [622, '#e2483d'], [652, '#8fd05f']]) p.shape(ell(x, 392, 13, 8), { f, w: 2.6 }); p.line([[676, 390], [712, 384]], { w: 7, ink: '#6d7f8a' });
-});
 })();

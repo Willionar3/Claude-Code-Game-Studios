@@ -108,34 +108,5 @@ const CAT = {
 const TOSSED = ['Did you TOSS that? It is all mixed!', 'Dressing in every bite. Who are you?', 'Shaken like you meant it.'];
 const TOSS_TIP = 'New trick: grab the bowl and shake it, and people tip more. Dressing goes on in a zigzag now. Get some on everything.';
 
-// ==== Dev's hidden files. They come out in this order, wherever you find them ============================
-const FILES = [
-  ['readme.txt', ['If you are reading this, you clicked on something that was not a button. I do that too.', 'This folder is not part of the game. Please do not look for the other nine.']],
-  ['cast.txt', ['GRAN: real. The stool by the door, tap water, stayed until four.', 'MS. PARK: real. Four minutes, every single day.', 'HAROLD: I promised not to say.', 'I did not make these people up. I just remembered them.']],
-  ['milk_crate.txt', ['I could chop before I could spell.', 'He gave me the lettuce, because you cannot really hurt lettuce. I stood on a milk crate to reach the board.', 'That is why I am drawn a little short.']],
-  ['names_for_the_game.txt', ['Lettuce Begin', 'Salad Days', 'Romaine Calm', 'Bowled Over   <- this was the name on HIS sign. Ask him first.']],
-  ['window.txt', ['The window in the shop is the window from the shop. I counted the tiles from an old photo.', 'The lamps took nine hours, because I could not remember the color, and I did not want to call and ask.']],
-  ['across_the_street.txt', ['They opened when I was eleven. Big sign. Salads for a dollar.', 'Dad said, "Good. Now there are two places to eat."', 'He believed that for about a year.']],
-  ['chairs.txt', ['I went in there once. I was twelve. They had really good chairs.', 'I had a free sample, and I did not tell him. I smelled like their dressing.', 'He only asked me if it was any good.']],
-  ['last_day.txt', ['On the last day he filled every tray before I came in. For a lunch that nobody was coming to.', 'I asked him why. He said, "You open like it is a good day."', 'So I fill the trays before you come in.']],
-  ['why.txt', ['You can win this one.', 'I checked. It is hard, and they cheat, but you can win it.', 'That is the whole game. That is the only thing I actually made.']],
-  ['unsent_message.txt', ['Dad, I made a thing. It has everybody in it except you. I could not get you right.', 'Do you want to come over and play it?', '// TODO: press send']],
-];
-STORY.home = { bg: 'bg_counter', lines: [
-  ['narr', '', 'There is no code on Dev\'s console this morning. There is an address.'],
-  ['dev', 'ok', 'It is a laundromat now. But I had the photo, so I drew the rest.'],
-  ['narr', '', 'Six stools. A chopping board. A milk crate. Somebody has filled every tray.'],
-  ['dad', 'ok', 'You made the counter too clean.'],
-  ['dev', 'mad', 'I can add dirt. I can add SO much dirt.'],
-  ['dad', 'happy', 'So where do I press?'],
-  ['narr', '', 'He plays until day nine. He talks to Gran for twenty minutes. She only has about six lines.'],
-  ['dad', 'ok', 'That big place across the street. Can you really beat it?'],
-  ['dev', 'ok', 'You can. I checked.'],
-  ['dad', 'ok', 'I liked their chairs too, you know.'],
-  ['dev', 'mad', 'You went IN there?'],
-  ['dad', 'happy', 'Twice.'],
-  ['dad', 'ok', 'And who is this one, who fills the trays before anybody comes in?'],
-  ['dev', 'ok', 'That is nobody. That is just the assistant.'],
-  ['dad', 'happy', 'He is good. Keep him.'],
-  ['dev', 'happy', '{P}. Thank you for clicking on things that were not buttons.'],
-] };
+// ==== Dev's hidden files. They come out in this order, wherever you find them. Their words are in data4.js =====
+const FILES = [];

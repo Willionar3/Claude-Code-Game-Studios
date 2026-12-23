@@ -186,6 +186,41 @@ window.CONFIG = {
   pals_pull: { value: 0.6, min: 0, max: 1, step: 0.05 }, // chance the next customer is someone a seated regular is getting to know
   pals_gift: { value: 15, min: 0, max: 100, step: 1 }, // dollars two new friends leave
   pals_favour: { value: 3, min: 0, max: 20, step: 0.5 }, // and how much of the street they bring
+  // After the ten files: one bad day, the fight, and doing Dev's job
+  scare_day: { value: 95, min: 30, max: 240, step: 5 }, // seconds the corrupted day is open
+  scare_customers: { value: 9, min: 3, max: 20, step: 1 }, // people who come in on it
+  scare_patience: { value: 1.3, min: 0.5, max: 4, step: 0.05 }, // times longer they wait
+  scare_tiles: { value: 12, min: 4, max: 24, step: 1 }, // squares of your kitchen he has to break to win
+  scare_mend: { value: 2, min: 0, max: 12, step: 1 }, // squares put back before rounds two and three
+  last_slow: { value: 30, min: 6, max: 120, step: 1 }, // round one: seconds before he takes a square for waiting
+  last_slow_fed: { value: 12, min: 0, max: 60, step: 1 }, // and how much sooner if he was fed all day
+  giant_hits: { value: 9, min: 2, max: 40, step: 1 }, // round two: throws that land before he falls apart
+  giant_hits_fed: { value: 6, min: 0, max: 30, step: 1 }, // and how many more if he was fed all day
+  giant_grab: { value: 3.4, min: 0.6, max: 12, step: 0.1 }, // seconds between his grabs at the start
+  giant_grab_end: { value: 1.9, min: 0.4, max: 12, step: 0.1 }, // and near the end
+  giant_reach: { value: 2.1, min: 0.5, max: 8, step: 0.1 }, // seconds a hand takes to reach a tray
+  giant_pieces: { value: 3, min: 1, max: 10, step: 1 }, // throws from one chopped item
+  giant_mouth: { value: 5.5, min: 1, max: 30, step: 0.25 }, // seconds between the times he opens his mouth
+  giant_open: { value: 1.7, min: 0.3, max: 8, step: 0.1 }, // seconds it stays open; food thrown then feeds him
+  trash_pop: { value: 4.6, min: 1, max: 20, step: 0.1 }, // round three: seconds between his windows
+  trash_pop_fed: { value: 1.4, min: 0, max: 8, step: 0.1 }, // and how much sooner if he was fed all day
+  trash_many: { value: 6, min: 2, max: 20, step: 1 }, // this many windows open and squares start to break
+  trash_thief: { value: 11, min: 2, max: 60, step: 0.5 }, // seconds between the times his hand takes a file back out
+  trash_grip: { value: 1.3, min: 0.3, max: 6, step: 0.1 }, // seconds you can hold the last file, the first time
+  alone_portions: { value: 2, min: 0, max: 8, step: 1 }, // with Dev gone: more portions from everything you chop
+  alone_prep: { value: 22, min: 0, max: 90, step: 1 }, // seconds before the first customer
+  alone_wait: { value: 1.35, min: 1, max: 4, step: 0.05 }, // times longer customers wait
+  job_day: { value: 48, min: 15, max: 180, step: 1 }, // doing Dev's job: seconds the doors are open
+  job_customers: { value: 5, min: 2, max: 20, step: 1 }, // customers on his day 1
+  job_customers_step: { value: 0.17, min: 0, max: 2, step: 0.01 }, // more each day
+  job_prep: { value: 16, min: 0, max: 90, step: 1 }, // seconds to fill the trays before he comes in
+  job_left: { value: 2, min: 0, max: 8, step: 1 }, // portions each tray starts with
+  job_portions: { value: 2, min: 0, max: 8, step: 1 }, // more portions from everything you chop
+  job_hand: { value: 0.8, min: 0.1, max: 4, step: 0.05 }, // seconds he takes to put one thing in a bowl
+  job_wait: { value: 1.3, min: 0.5, max: 4, step: 0.05 }, // times longer his customers wait
+  job_guess: { value: 0.1, min: 0, max: 0.6, step: 0.01 }, // patience a wrong answer to his riddle costs
+  job_look: { value: 8, min: 2, max: 40, step: 0.5 }, // seconds between his looks into the kitchen
+  job_stare: { value: 2.6, min: 0.5, max: 10, step: 0.1 }, // seconds a look lasts
   // Life: how people move and talk. For show only
   life: { value: 1, min: 0, max: 3, step: 0.1 }, // how much people sway, lean and breathe; 0 is still
   talk_speed: { value: 44, min: 10, max: 120, step: 2 }, // letters a second in a conversation

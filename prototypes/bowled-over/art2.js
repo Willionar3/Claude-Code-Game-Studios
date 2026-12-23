@@ -89,11 +89,10 @@ const CAST2 = {
   usher: ['Kei', { skin: 'a', hair: ['short', ...BLACK], top: ['#b5303a', '#842029'], wear: ['bow', 'badge', 'cap'], trim: '#2a2342', hat: ['#b5303a', '#842029'], jaw: 0.9 }],
   tickets: ['Hana', { skin: 'b', hair: ['bob', '#7c4a8c', '#5a3068'], top: ['#f3c5a0', '#cf9a70'], wear: ['glasses', 'scarf'], trim: '#5a7ab0', lips: true }],
   rival: ['The Adequate Dai', { skin: 'a', hair: ['swept', ...BLACK], top: ['#4a7a52', '#315a38'], wear: ['lapels', 'bow', 'stache'], trim: '#d9a02a', by: -4 }],
-  dad: ["Dev's dad", { skin: 'b', hair: ['short', '#5f5a5c', '#3e393c'], top: ['#f3ead6', '#cdbf9f'], wear: ['apron', 'stache', 'glasses'], trim: '#4f8f3c', gl: '#4a3a30', bags: '#cb9061', w: 60, sw: 100 }],
   critic: ['Ito', { skin: 'b', hair: ['long', ...GREY], top: ['#26222c', '#15121a'], wear: ['glasses', 'scarf'], trim: '#d8d2c4', nose: 'long', h: 78, w: 52, lid: '#b98a70' }],
 };
 ART.kit.SKIN2 = Object.fromEntries(Object.entries(CAST2).map(([id, [, s]]) => [id, [...SKIN[s.skin], ...s.top]])); // art3.js draws their hands
-for (const id in CAST2) { const [label, s] = CAST2[id]; PEOPLE[id] = { label, draw: (p, m) => bust(p, m, s) }; for (const m of MOODS) def(`${id}_${m}`, 300, 380, `${label}${id === 'dad' ? '' : ' (Chapter 2)'}, bust, ${m === 'ok' ? 'neutral' : m === 'mad' ? 'angry' : 'happy'}, cut off at the bottom edge`, p => bust(p, m, s)); }
+for (const id in CAST2) { const [label, s] = CAST2[id]; PEOPLE[id] = { label, draw: (p, m) => bust(p, m, s) }; for (const m of MOODS) def(`${id}_${m}`, 300, 380, `${label} (Chapter 2), bust, ${m === 'ok' ? 'neutral' : m === 'mad' ? 'angry' : 'happy'}, cut off at the bottom edge`, p => bust(p, m, s)); }
 
 // ==== Food: a small handful of each, 120 x 90 =================================================
 const P3 = [[38, 36], [82, 40], [60, 62]], each = (q, fn) => p => q.forEach(([x, y], i) => fn(p, x, y, i));

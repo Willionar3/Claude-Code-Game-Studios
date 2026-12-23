@@ -86,7 +86,7 @@ function dress(d) { // buy it, put it up, or take it down
 const leanOn = (name, x, y, s, side) => { ctx.save(); ctx.translate(x, y); ctx.transform(0.7, 0.1 * side, 0, 1, 0, 0); ART.draw(ctx, name, 0, 0, { s, ay: 0.5 }); ctx.restore(); };
 function drawWalls() { const w = decor('wall'); ctx.drawImage(mini('room' + w, W, H, c => { ART.draw(c, 'bg_shop', 0, 0, { ax: 0, ay: 0 }); if (w) ART.draw(c, w, 0, 0, { ax: 0, ay: 0 }); }), 0, 0, W, H); }
 function drawDecor() {
-  const l = decor('lamp') || 'lamp_plain', p = decor('plant') || 'plant_plain', k = decor('poster'); if (k) { leanOn(k, 58, 236, 1.02, 1); if (!folder().home) leanOn(k, 1236, 344, 0.86, -1); } if (folder().home) leanOn('photo_first', 1236, 340, 0.76, -1);
+  const l = decor('lamp') || 'lamp_plain', p = decor('plant') || 'plant_plain', k = decor('poster'); if (k) { leanOn(k, 58, 236, 1.02, 1); leanOn(k, 1236, 344, 0.86, -1); }
   ART.draw(ctx, p, 76, 520, { s: 1, ay: 1 }); ART.draw(ctx, p, 1212, 498, { s: 0.92, ay: 1 }); for (const [x, y] of [[362, 0], [1168, -6]]) ART.draw(ctx, l, x, y, { ay: 0 });
   if (l === 'lamp_disco') { ctx.save(); for (let i = 0; i < 22; i++) { const a = state.t * 0.35 + i * 1.7, x = 640 + Math.cos(a) * (180 + i * 27), y = 300 + Math.sin(a * 1.3 + i) * 190; ctx.globalAlpha = 0.34; ctx.fillStyle = ['#ffd0ec', '#fff3b0', '#c9ecff'][i % 3]; ctx.beginPath(); ctx.ellipse(x, y, 13, 8, 0.3, 0, 7); ctx.fill(); } ctx.restore(); }
 }
@@ -160,21 +160,15 @@ Object.assign(scenes, {
     draw() { const [name, L] = FILES[state.file]; ctx.fillStyle = '#2b3350'; ctx.fillRect(0, 0, W, H); dust(); windowBox(250, 90, 780, 480, name); let y = 178; for (const l of L) y += para(l, 290, y, 700, 27, '#26304f', 'left', 1.22) * 33 + 16; text(`File ${state.file + 1} of ${FILES.length}. They are all in Dev's folder on the title screen.`, 640, 540, 20, '#6b769c'); this.buttons().forEach(drawButton); },
   },
   folder: {
-    buttons() { const n = fileCount(), l = FILES.map((f, i) => ({ x: 214 + (i % 5) * 174, y: 170 + Math.floor(i / 5) * 178, w: 156, h: 160, ghost: true, i, off: i >= n, act() { state.file = i; state.fileFrom = 'folder'; sfx.tap(); go('file'); } })); l.push({ x: 60, y: 636, w: 190, h: 60, label: 'Title', size: 21, f: '#6b4a38', act() { go('title'); } }); if (n >= FILES.length) l.push({ x: 480, y: 612, w: 320, h: 82, label: folder().home ? 'Read it again' : 'Press send', sub: folder().home ? '' : 'unsent_message.txt', size: 26, f: GREEN, act() { sfx.buy(); state.meta = { ...newMeta(), ...((loadSave() || {}).meta || {}) }; startStory('home', () => { const f = folder(); f.home = true; keepFolder(); sfx.win(); go('home'); }); } }); return l; },
+    buttons() { const n = fileCount(), l = FILES.map((f, i) => ({ x: 214 + (i % 5) * 174, y: 170 + Math.floor(i / 5) * 178, w: 156, h: 160, ghost: true, i, off: i >= n, act() { state.file = i; state.fileFrom = 'folder'; sfx.tap(); go('file'); } })); l.push({ x: 60, y: 636, w: 190, h: 60, label: 'Title', size: 21, f: '#6b4a38', act() { go('title'); } }); if (n >= FILES.length) l.push({ x: 480, y: 612, w: 320, h: 82, label: 'Press send', sub: 'unsent_message.txt', size: 26, f: GREEN, act() { sfx.tap(); go('send'); } }); return l; },
     update(dt) { state.t += dt; runButtons(this.buttons()); },
-    draw() { const n = fileCount(); ctx.fillStyle = '#2b3350'; ctx.fillRect(0, 0, W, H); dust(); windowBox(180, 80, 920, 500, 'C:/dev/private/do_not_open'); for (const b of this.buttons()) { if (b.i === undefined) { drawButton(b); continue; } const hot = !b.off && !ptr.touch && inside(b, ptr.x, ptr.y); ART.draw(ctx, 'file_icon', b.x + 78, b.y + 58 - (hot ? 4 : 0), { s: 1.1, ay: 0.5, alpha: b.off ? 0.18 : 1 }); text(b.off ? '?' : FILES[b.i][0], b.x + 78, b.y + 128, b.off ? 26 : Math.min(20, 270 / FILES[b.i][0].length * 1.3), b.off ? '#a7b0cc' : '#26304f', 'center', BODY); } text(n < FILES.length ? `${n} of ${FILES.length}. The rest are hidden around the shop, the menus and Chapter 2.` : folder().home ? 'All of them. He read all of them too.' : 'That is all of them. One is not finished.', 640, 548, 22, '#6b769c'); },
-  },
-  home: {
-    buttons() { return [{ x: 500, y: 616, w: 280, h: 70, label: 'Title', size: 24, act() { reset(); go('title'); } }]; },
-    update(dt) { state.t += dt; music('shop'); runButtons(this.buttons()); },
-    draw() { backdrop('bg_counter'); ctx.fillStyle = 'rgba(47,28,20,.5)'; ctx.fillRect(0, 0, W, H); person('dad', 'happy', 210, 724, 1.05, { id: 1 }); person('dev', 'happy', 1070, 724, 1.05, { id: 2 }); ctx.save(); ctx.translate(640, 330); ctx.rotate(-0.03); ART.draw(ctx, 'photo_first', 0, 0, { s: 2.3, ay: 0.5 }); ctx.restore(); outlined('The secret ending', 640, 88, 54, GOLD, INK, 14); text('Dev hung this up in your shop, under the shelf.', 640, 500, 28, '#fff3d0'); text(`Named bowls: ${found().length} of ${RECIPES.length}. Files: all of them.`, 640, 544, 24, '#ffe0a8'); this.buttons().forEach(drawButton); },
+    draw() { const n = fileCount(); ctx.fillStyle = '#2b3350'; ctx.fillRect(0, 0, W, H); dust(); windowBox(180, 80, 920, 500, 'C:/dev/private/do_not_open'); for (const b of this.buttons()) { if (b.i === undefined) { drawButton(b); continue; } const hot = !b.off && !ptr.touch && inside(b, ptr.x, ptr.y); ART.draw(ctx, 'file_icon', b.x + 78, b.y + 58 - (hot ? 4 : 0), { s: 1.1, ay: 0.5, alpha: b.off ? 0.18 : 1 }); text(b.off ? '?' : FILES[b.i][0], b.x + 78, b.y + 128, b.off ? 26 : Math.min(20, 270 / FILES[b.i][0].length * 1.3), b.off ? '#a7b0cc' : '#26304f', 'center', BODY); } text(n < FILES.length ? `${n} of ${FILES.length}. The rest are hidden around the shop, the menus and Chapter 2.` : 'That is all of them. One was never sent.', 640, 548, 22, '#6b769c'); },
   },
 });
-function counterSign() { panel(478, 8, 324, 46, '#fff3d0', { r: 6 }); text('BOWLED OVER', 640, 32, 27, '#c8402f', 'center', DISPLAY); }
 function dust() { ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#9fb0ff'; for (let i = 0; i < 40; i++) ctx.fillRect(hash01(i) * W, (hash01(i + 50) * H + state.t * (6 + i % 7)) % H, 5, 5); ctx.restore(); }
 function windowBox(x, y, w, h, name) { panel(x, y, w, h, '#eef1fa', { sh: '#c4cce4', r: 8 }); ctx.fillStyle = '#4b63b8'; ctx.fillRect(x + 5, y + 5, w - 10, 42); text(name, x + 22, y + 27, 20, '#fff', 'left', MONO); [RED, GOLD, '#79b84f'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + w - 28 - i * 26, y + 26, 8, 0, 7); ctx.fill(); }); }
 const FSAVE = 'bowled-over-folder'; let kept = null; // the folder outlives both chapters
-function folder() { if (kept) return kept; try { kept = JSON.parse(localStorage.getItem(FSAVE)); } catch (e) { /* no save */ } if (!kept || !kept.at) kept = { at: {}, home: false }; return kept; }
+function folder() { if (kept) return kept; try { kept = JSON.parse(localStorage.getItem(FSAVE)); } catch (e) { /* no save */ } if (!kept || !kept.at) kept = { at: {} }; return kept; }
 function keepFolder() { try { localStorage.setItem(FSAVE, JSON.stringify(kept)); } catch (e) { /* a private window */ } }
 const fileCount = () => Object.keys(folder().at).length;
 // Where each file hides: the screen, whether it is there yet, and the place on it
@@ -187,7 +181,7 @@ function filesHere() { if (state.popup || state.slide > 0 && scene === 'play' ||
 function findFile(id) { const n = fileCount(); if (n >= FILES.length) return; folder().at[id] = n + 1; keepFolder(); [880, 1175, 1568].forEach((f, i) => tone(f, 0.18, 'square', 0.07, f, i * 0.09)); state.file = n; state.fileFrom = scene; go('file'); }
 const fileButtons = () => filesHere().map(f => ({ x: f.x - 24, y: f.y - 28, w: 48, h: 56, ghost: true, act() { findFile(f.id); } }));
 function drawFiles() { for (const f of filesHere()) ART.draw(ctx, 'file_icon', f.x, f.y + Math.sin(state.t * 2) * 2, { s: 0.46, ay: 0.5, rot: Math.sin(state.t * 1.3) * 0.06, alpha: 0.92 }); }
-function folderButton(l) { const n = fileCount(); if (n) l.push({ x: 1040, y: 18, w: 222, h: 52, label: folder().home ? "Dev's folder" : `Dev's folder: ${n} of ${FILES.length}`, size: 15, f: '#4b63b8', act() { sfx.tap(); go('folder'); } }); }
+function folderButton(l) { const n = fileCount(); if (n) l.push({ x: 1040, y: 18, w: 222, h: 52, label: `Dev's folder: ${n} of ${FILES.length}`, size: 15, f: '#4b63b8', act() { sfx.tap(); go('folder'); } }); }
 
 // ==== The night, with three tabs: what the shop can do, how it looks, and the book ==========================
 const NIGHT_TABS = [['up', 'Upgrades'], ['decor', 'Decorate'], ['book', 'The book']];

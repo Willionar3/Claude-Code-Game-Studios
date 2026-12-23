@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => {
   const root = path.join(__dirname, '..'), dir = path.join(root, 'assets/art'), want = process.argv.slice(2);
-  const b = await chromium.launch(), pg = await b.newPage(); for (const f of ['art.js', 'art2.js', 'art3.js', 'art4.js']) await pg.addScriptTag({ path: path.join(root, f) });
+  const b = await chromium.launch(), pg = await b.newPage(); for (const f of ['art.js', 'art2.js', 'art3.js', 'art4.js', 'art5.js']) await pg.addScriptTag({ path: path.join(root, f) });
   const list = await pg.evaluate(() => Object.entries(ART.defs).map(([n, d]) => [n, d.w, d.h, d.note, ART.path(n), !!d.face]));
   fs.mkdirSync(path.join(dir, 'faces'), { recursive: true });
   for (const [n, w, , , file] of list) {
@@ -19,6 +19,8 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   picture, replace their files in \`faces/\` too, or delete them: their mouth then just stays still. A frame
   can be the whole person, or only the mouth or eyes on a transparent background.
 - **Hands.** \`dev_open.png\` and \`dev_point.png\` slide up beside a person when they talk.
+- **The two at the end.** \`notdev_*\` is Dev after he stops pretending; \`you_*\` is you in his green sweater. The
+  pixel smiles, pink squares and missing pieces of his face are laid on by the game, over whatever picture is there.
 - **Decorations.** \`wall_*\` is a see-through sheet laid over \`bg_shop\` (paint only the wall). \`lamp_*\` hangs from its\n  top edge, \`plant_*\` stands on its bottom edge, \`poster_*\` is centred. The \`_plain\` ones are there from day 1.\n- **The cat.** \`cat_sit\`, \`cat_happy\`, \`cat_walk1\`, \`cat_walk2\` (two steps, facing left), and \`cat_curl\`, \`cat_wake\` from above.\n- The shop is stacked back to front: \`bg_shop\`, your wallpaper, \`megaleaf\`, \`window_frame\`, \`shop_tables\`, the\n  customers, \`counter\`. Keep the empty parts of each one transparent.\n- The kitchen (\`bg_kitchen\`, \`bin_top\`, \`bin_lid\`, \`bowl_top\`, \`board_round\`) is seen from straight above.\n- Style to match: hand-drawn 2D cartoon, wobbly dark-brown ink outlines, exaggerated faces, flat\n  colour with one hard shadow. Your shop is warm wood and leafy greens; MegaLeaf is cold teal and white.\n\n| File | Size | What it is |\n|---|---|---|\n${rows}\n`);
   console.log(list.length + ' pieces'); await b.close();
 })();

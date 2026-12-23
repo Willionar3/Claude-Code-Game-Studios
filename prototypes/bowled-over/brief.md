@@ -76,6 +76,16 @@ After play, on Chapter 2 once accepted: "give the game more life. Add animations
 
 On twelve numbered ideas for what comes next: "i like 1, 2, 6, 7, 8, 12", and "you csn build them one at a time unless you think you can handle all 6 st once" (1: hands-on Chapter 1, dressing in a zigzag and the salad tossed by shaking the bowl. 2: secret recipes, named bowls that fill a book. 6: decorate the shop. 7: a shop cat. 8: regulars who sit at the tables and become friends. 12: Dev's secret folder, leading to a secret ending. Not picked: 3 fighting back, 4 event days, 5 Dev's day off, 9 a Chapter 3 at MegaLeaf Tower, 10 an endless shift, 11 a daily bowl)
 
+After play, on Dev's ten files: "change the ten to be scary, and make the game turn scary when you send all 10. Run ideas and looks through me"
+
+On the ideas and looks: "1c, 2a, 4b. i want to think on how the game will be played after the reveal, so hold on 3" (1c, the look: corrupted, with glitch slices, pink-and-black missing squares, customers wearing the file icon's pixel smile, and part of Dev's face gone. 2a, the story: that is not Dev. The real one quit years ago, and the files are his notes. 4b, how scary: creepy, with a few jump scares.)
+
+On early warnings as files are found: "Keep it a surprise" (none; the game is normal until you press Send)
+
+On what comes after: "i want an ending where you have to fight dev and either win or lose. Generate ways that can play out and what it could look like"
+
+On the fights and endings: "1e, 3b, 4=one day of corruption. if you lose, chapter 1 plays through, but you know do devs job until the end of the chapter, and then the game restarts" (1e, the fight: three rounds, the last customer and his riddles, then the giant, then deleting him. 3b: losing sticks, with no second try. 4: one corrupted day comes before the fight.)
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
@@ -134,6 +144,7 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 ## Goal & fail state
 - Win the cook-off after day 24 against MegaLeaf. Lose it and you replay the standoff from day 16 and keep your upgrades.
 - Chapter 2: win six votes, name the traitor, and keep the seat you took.
+- The secret fight: beat Dev, or lose for good. Losing cannot be retried, and it ends with every save erased, Chapter 2 included.
 
 ## Features
 - [x] Tap-to-build bowls, with clear and riddle orders
@@ -150,7 +161,11 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] Decorating: 12 pieces of wallpaper, lamps, plants and posters. Regulars comment, and some people only come in for the right piece
 - [x] A shop cat from day 3: sits on trays, chases Sir Crispin away, likes to be petted. Dev files it as a bug
 - [x] Regulars who sit down after a perfect bowl and talk; eight pairs slowly become friends, over four conversations each
-- [x] Dev's secret folder: ten hidden files, kept across saves, and a secret ending
+- [x] Dev's secret folder: ten hidden files, kept across saves. Send all ten and the game turns on you
+- [x] One corrupted day: he fills your trays, but serving his food makes him stronger. Throw it out and chop your own
+- [x] The fight, in three rounds with no health bars: his riddles, answered from the files; the giant, whose hands you swipe away and whose face you throw food at; and dragging the ten files into the trash
+- [x] Win: Chapter 1 starts again without him, and you do your own prep
+- [x] Lose: 24 days of doing Dev's job while he runs your shop, nine files to hide when he is not looking, and then the game erases itself
 - [x] Upgrades, reputation and saving after each day
 - [x] MegaLeaf's tricks, the cook-off and the scouting scene
 - [x] Chapter 2: six kitchens of 24 days, each with its own mechanic, story, regulars and upgrades, in the order you choose
@@ -166,7 +181,7 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - Days 20-24: they offer to buy you out, then things get desperate.
 - After day 24, the cook-off: speed, riddles, then your own signature bowl. The mystery judge is Cobb, the Western United States rep, who scouts you for the Legion of Bowls.
 - Small stories: Gran once held a Legion seat and wrote to them about you. Sir Crispin sneaks in for your salads; feed him well twice and he steals nobody on day 24. Ms. Park has a little more time each visit, then quits her job. Harold gives a new excuse for the rabbit suit every time, never the real one. BowlBot, MegaLeaf's robot, asks Dev what lettuce tastes like.
-- Dev's files *(guessed)*: his dad ran a lunch counter that closed when a chain opened across the street. The game is that counter, with a different ending. With all ten files, you send the message he never sent.
+- Dev's files: the real Dev quit years ago and never made an assistant. What fills your trays is something else, and it wants you to stay. Beat it and he thanks you. *(details guessed)*
 - Names: MegaLeaf's mascot is Sir Crispin the Crouton; the assistant is Dev. The player types their own name (suggested: Sage Romero) and the shop's (suggested: Leaf It to Me).
 
 ## Keep

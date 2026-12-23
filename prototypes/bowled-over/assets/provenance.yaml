@@ -4711,11 +4711,6 @@
   tool: "tools/bake-art.js, from art3.js, written by Claude Code"
   date: 2026-12-23
   ships: true
-- path: assets/art/bg_counter.png
-  origin: code
-  tool: "tools/bake-art.js, from art4.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
 - path: assets/art/cat_curl.png
   origin: code
   tool: "tools/bake-art.js, from art4.js, written by Claude Code"
@@ -4746,96 +4741,6 @@
   tool: "tools/bake-art.js, from art4.js, written by Claude Code"
   date: 2026-12-23
   ships: true
-- path: assets/art/dad_happy.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/dad_mad.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/dad_ok.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/dad_open.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/dad_point.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_happy_blink.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_happy_talk1.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_happy_talk2.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_happy_talk3.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_mad_blink.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_mad_talk1.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_mad_talk2.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_mad_talk3.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_ok_blink.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_ok_look.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_ok_talk1.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_ok_talk2.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/faces/dad_ok_talk3.png
-  origin: code
-  tool: "tools/bake-art.js, from art2.js and art3.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
 - path: assets/art/file_icon.png
   origin: code
   tool: "tools/bake-art.js, from art4.js, written by Claude Code"
@@ -4862,11 +4767,6 @@
   date: 2026-12-23
   ships: true
 - path: assets/art/lamp_plain.png
-  origin: code
-  tool: "tools/bake-art.js, from art4.js, written by Claude Code"
-  date: 2026-12-23
-  ships: true
-- path: assets/art/photo_first.png
   origin: code
   tool: "tools/bake-art.js, from art4.js, written by Claude Code"
   date: 2026-12-23
@@ -4919,5 +4819,35 @@
 - path: assets/art/wall_stripes.png
   origin: code
   tool: "tools/bake-art.js, from art4.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/notdev_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art5.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/notdev_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art5.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/notdev_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art5.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/you_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art5.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/you_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art5.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/you_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art5.js, written by Claude Code"
   date: 2026-12-23
   ships: true

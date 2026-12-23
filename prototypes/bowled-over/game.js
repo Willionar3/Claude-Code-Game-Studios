@@ -123,7 +123,7 @@ function music(name) {
 }
 
 // ---- State ------------------------------------------------------------------------------
-let scene, state;
+let scene, state, mode = ''; // mode: '' as usual, 'scare', 'won' or 'job' once the ten files are sent (scare.js)
 const S = () => state;
 function newMeta() { return { day: 1, money: 0, favour: tune.favour_start, player: 'Sage Romero', shop: 'Leaf It to Me', up: {}, heard: 0, served: 0, perfect: 0, earned: 0, tries: 0, favourBack: tune.favour_start, bowl: '', crispin: 0, rabbit: 0, avos: 0, room: false, told: {}, recipes: {}, own: {}, decor: {}, pals: {}, cat: 0 }; }
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; state = { t: 0, gained: '', meta: newMeta(), fx: [] }; }
@@ -137,7 +137,7 @@ const cap = k => ING[k].meat ? tune.meat_tray + tune.meat_bonus * up('bins') : t
 const cuts = () => Math.max(2, tune.cuts - up('knife'));
 const devTime = () => tune.dev_time * (1 - tune.dev_bonus) ** up('dev');
 const isOpen = () => state.meta.day >= OPEN_DAY; // MegaLeaf, across the street
-const trick = id => { const t = TRICKS[state.meta.day]; return !!t && !state.cook && (t.id === id || (t.id === 'all' && ['war', 'mascot', 'jingle'].includes(id))); };
+let trick = id => { const t = TRICKS[state.meta.day]; return !!t && !state.cook && (t.id === id || (t.id === 'all' && ['war', 'mascot', 'jingle'].includes(id))); };
 const money = n => '$' + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0);
 
 function go(name) { scene = name; clicks = []; strokes = []; form(null); }
@@ -212,7 +212,8 @@ function hello(who) { // Ms. Park gets more time and Harold a new excuse as the 
 }
 const suitNow = () => SUIT.filter(q => q[0] <= state.meta.day).pop();
 function addCustomer(over) {
-  const D = state.day, ids = Object.keys(FOLK), fresh = ids.filter(i => !D.recent.includes(i)), up2 = fresh.filter(i => !state.sit.some(q => q.who === i)); let who = seekFriend(up2) || pick(up2.length ? up2 : fresh); // nobody who is sitting down, if there is anybody else if (state.meta.day === 1 && D.n < 3 && !over) who = ['gran', 'kid', 'gym'][D.n]; D.recent.push(who); if (D.recent.length > 6) D.recent.shift();
+  const D = state.day, ids = Object.keys(FOLK), fresh = ids.filter(i => !D.recent.includes(i)), up2 = fresh.filter(i => !state.sit.some(q => q.who === i)); let who = seekFriend(up2) || pick(up2.length ? up2 : fresh); // nobody who is sitting down, if there is anybody else
+  if (state.meta.day === 1 && D.n < 3 && !over) who = ['gran', 'kid', 'gym'][D.n]; D.recent.push(who); if (D.recent.length > 6) D.recent.shift();
   const d = state.meta.day, mid = Math.floor(D.total / 2), c = { who, id: D.n, x: -150, patience: 1, mood: 'ok', shown: 0 };
   if (over) Object.assign(c, over); else if (STRANGER[d] && D.n === mid) { const s = STRANGER[d]; c.who = 'stranger'; c.order = { t: s.t, r: s.r, any: s.any, s }; } else if (trick('inspector') && D.n === mid - 2) { c.who = 'inspector'; c.order = { r: clearOrder(true), fine: true }; }
   else if (D.visits && D.visits[D.n]) { const v = D.visits[D.n]; c.who = v.who; c.flip = v.flip; c.order = { r: v.r ? { ...v.r } : clearOrder(), v }; }
@@ -238,7 +239,7 @@ function serve() {
   else if (c.order.v && (res === 'bad' ? c.order.v.bad : c.order.v.ok)) { if (res !== 'bad' && c.who === 'crispin') m.crispin++; c.quip = res === 'bad' ? c.order.v.bad : c.order.v.ok; } else c.quip = pick(res === 'perfect' ? c.guest ? c.guest.guest.happy : made.best && rng() < 0.4 ? TOSSED : F.happy : res === 'ok' ? F.meh : F.mad);
   if (c.flip) sayText(FLIPPED[1], 5); else if (res !== 'perfect' && !c.order.any) sayText('That should have been ' + listOf(w) + '.', 5); else if (rng() < 0.45) say(res); if (res === 'perfect') meetRecipe(state.bowl);
   c.bowl = [...state.bowl]; if (res === 'perfect') sitDown(c); c.out = 1.9; c.dir = 1; state.leaving.push(c); state.line.shift(); state.bowl = [];
-  if (m.day === 1 && D.n === 2 && m.served === 2) { state.trays.lettuce = 0; sayText('So, I ate the rest of the lettuce. Playtesting. I am refilling it. In a hurry? Tap the empty tray in the kitchen and chop it yourself.', 9); state.dev.job = null; state.dev.kept = {}; }
+  if (m.day === 1 && D.n === 2 && m.served === 2 && !mode) { state.trays.lettuce = 0; sayText('So, I ate the rest of the lettuce. Playtesting. I am refilling it. In a hurry? Tap the empty tray in the kitchen and chop it yourself.', 9); state.dev.job = null; state.dev.kept = {}; }
 }
 function walkout(c, stolen) { c.mood = 'mad'; c.out = 1.6; c.dir = -1; c.quip = stolen ? 'Ooh, dollar salad!' : "I'm out."; state.leaving.push(c); state.line.splice(state.line.indexOf(c), 1); if (stolen) { state.day.stolen++; favour(-tune.favour_walkout / 2); say('stolen'); } else { state.day.walk++; favour(-tune.favour_walkout); say('walk'); if (c.ready) state.bowl = []; if (inKitchen()) float(BOWL.x, 300, 'They walked out!', '#ffb3a5'); } sfx.bad(); }
 
@@ -249,6 +250,7 @@ function addToBowl(k) {
   if (state.trays[k] > 0) { state.trays[k]--; state.bowl.push(k); if (state.mix) state.mix.toss *= 0.6; state.fx.push({ kind: 'drop', name: 'piece_' + k, from: trayAt(k), t: 0.18, life: 0.18 }); sfx.plop(); if (state.trays[k] === 0) say('out', ING[k].name, { now: false }); else if (state.trays[k] === 2 && rng() < 0.5) say('low', ING[k].name, { now: false }); } else openRefill(k);
 }
 function openRefill(k) { if (trick('heist') && k === 'avocado') return say('heist'); if (state.trays[k] >= cap(k)) return sfx.no(); if (ING[k].meat) return state.grill ? tapGrill() : startGrill(k); state.popup = { k }; sfx.tap(); }
+const perItem = () => tune.portions + (mode === 'won' ? tune.alone_portions + up('auto') : mode === 'job' ? tune.job_portions : 0); // portions from one item you chop
 const devBatch = () => tune.dev_batch + tune.dev_board * up('auto');
 // Dev refills without stopping. Sending Dev somewhere else keeps the half-done tray's progress for later, and a peek only pauses it.
 function devStart(k) { const d = state.dev, max = devTime(); if (d.job && d.job.kind === 'chop') d.kept[d.job.k] = d.job.t; d.job = { kind: 'chop', k, t: Math.min(max, d.kept[k] || max), max }; delete d.kept[k]; }
@@ -284,7 +286,7 @@ function updateChop(dt) {
   const c = state.chop, b = BOARD(); state.knife = Math.max(0, state.knife - dt); if (!c) { strokes = []; return; } c.in = Math.max(0, c.in - dt);
   for (const [x, y, start] of strokes) { const s = y < b.y - 30 ? -1 : y > b.y + 30 ? 1 : 0; if (start) state.side = 0; if (s && s !== state.side) { if (state.side) { const mx = (x + state.sideX) / 2; if (mx > b.x - 225 && mx < b.x + 225) cutAt(mx); } state.side = s; } if (s) state.sideX = x; } strokes = [];
   if (c.out > 0) { c.out -= dt; if (c.out <= 0) {
-    const clean = c.clean === c.done.length, n = tune.portions + (clean ? tune.clean_bonus : 0), had = state.trays[c.k]; state.trays[c.k] = Math.min(cap(c.k), had + n); float(b.x, b.y - 90, clean ? `Clean cuts! +${n}` : `+${n}`, clean ? '#fff3b0' : '#fff', 34); if (clean && rng() < 0.2) say('clean', '', { now: false }); sfx.plop();
+    const clean = c.clean === c.done.length, n = perItem() + (clean ? tune.clean_bonus : 0), had = state.trays[c.k]; state.trays[c.k] = Math.min(cap(c.k), had + n); float(b.x, b.y - 90, clean ? `Clean cuts! +${n}` : `+${n}`, clean ? '#fff3b0' : '#fff', 34); if (clean && rng() < 0.2) say('clean', '', { now: false }); sfx.plop();
     if (state.trays[c.k] < cap(c.k)) startChop(c.k); else state.chop = null;
   } }
 }
@@ -491,7 +493,7 @@ function playButtons() {
   }
   if (state.popup) {
     const k = state.popup.k, dv = state.dev, on = !!dv.job && dv.job.k === k, busy = dv.away || on || (!!dv.job && dv.job.kind === 'peek'); l.length = 0; l.push({ x: 0, y: 0, w: W, h: H, ghost: true, act() { state.popup = null; } }, { x: 30, y: 330, w: 550, h: 264, ghost: true, act() { } },
-      { x: 50, y: 444, w: 246, h: 130, label: "I'll chop", sub: `+${tune.portions} an item, or +${tune.portions + tune.clean_bonus} if clean`, act() { startChop(k); } },
+      { x: 50, y: 444, w: 246, h: 130, label: "I'll chop", sub: `+${perItem()} an item, or +${perItem() + tune.clean_bonus} if clean`, act() { startChop(k); } },
       { x: 312, y: 444, w: 246, h: 130, label: on ? 'Dev is on it' : 'Dev, do this', size: on ? 20 : 24, sub: dv.away ? 'Dev is not here' : `+${devBatch()} in ${Math.ceil(on ? dv.job.t : dv.kept[k] || devTime())} seconds`, off: busy, f: '#5b6fa8', act() { if (sendDev('chop', k)) say('sent', ING[k].name); state.popup = null; } },
       { x: 526, y: 340, w: 42, h: 40, label: 'X', size: 18, f: RED, act() { state.popup = null; } }); return l;
   }
@@ -533,7 +535,7 @@ const scenes = {
     } music(s.id === 'scout' || STORY[s.id].dark ? 'legion' : 'shop'); runButtons(this.buttons()); },
     draw() {
       const s = state.story, l = s.said || s.lines[s.i], bg = (l[0] !== 'new' && l[0] !== 'choice' && l[3]) || STORY[s.id].bg; ctx.fillStyle = '#8a4d22'; ctx.fillRect(0, 0, W, H); if (bg === 'bg_shop') drawRoom(); else if (bg === 'bg_arena') { ctx.save(); ctx.scale(1.3, 1.3); ART.draw(ctx, bg, -150, 0, { ax: 0, ay: 0 }); ctx.restore(); } else backdrop(bg);
-      if (bg === 'bg_counter') counterSign(); if (bg === 'bg_parking') { ctx.save(); ctx.translate(360, 262); ctx.rotate(-0.06); text('PARKNG LOT', 0, 0, 92, '#2b3a67'); ctx.restore(); } else if (bg !== 'bg_legion') { ctx.fillStyle = 'rgba(47,28,20,.22)'; ctx.fillRect(0, 0, W, H); } const cast = []; for (let i = 0; i <= s.i; i++) { const w = s.lines[i][0]; if (ART.PEOPLE[w] && !cast.includes(w)) cast.push(w); } const card = l[0] === 'item' || l[0] === 'clue', who = l[0] === 'new' || l[0] === 'item' ? 'dev' : l[0] === 'choice' ? 'blaine' : l[0], other = cast.filter(w => w !== who).pop(), left = w => ['dev', 'cobb'].includes(w) || (w !== 'blaine' && w !== 'crispin' && cast.indexOf(w) % 2 === 0 && !cast.includes('dev'));
+      if (bg === 'bg_parking') { ctx.save(); ctx.translate(360, 262); ctx.rotate(-0.06); text('PARKNG LOT', 0, 0, 92, '#2b3a67'); ctx.restore(); } else if (bg !== 'bg_legion') { ctx.fillStyle = 'rgba(47,28,20,.22)'; ctx.fillRect(0, 0, W, H); } const cast = []; for (let i = 0; i <= s.i; i++) { const w = s.lines[i][0]; if (ART.PEOPLE[w] && !cast.includes(w)) cast.push(w); } const card = l[0] === 'item' || l[0] === 'clue', who = l[0] === 'new' || l[0] === 'item' ? 'dev' : l[0] === 'choice' ? 'blaine' : l[0], other = cast.filter(w => w !== who).pop(), left = w => ['dev', 'cobb'].includes(w) || (w !== 'blaine' && w !== 'crispin' && cast.indexOf(w) % 2 === 0 && !cast.includes('dev'));
       const line = fill(l[2] || ''), going = live => live && s.chars < line.length, seen = s.seen = s.seen || {}, moods = {}; for (const q of s.lines.slice(0, s.i)) if (ART.PEOPLE[q[0]] && ['happy', 'ok', 'mad'].includes(q[1])) moods[q[0]] = q[1];
       const put = (w, mood, live) => { // whoever talks steps forward; the other one listens, nods and blinks
         const L = left(w), v = seen[w] = seen[w] && state.t - seen[w].last < 0.2 ? seen[w] : { at: state.t, near: live ? 1 : 0 }; v.near += ((live ? 1 : 0) - v.near) * 0.12; v.last = state.t; const come = 1 - Math.pow(1 - clamp((state.t - v.at) / 0.45, 0, 1), 3), x = (L ? 300 : 960) + (L ? -1 : 1) * ((1 - come) * 460 - v.near * 14), h = Math.abs(ART.hash(line)) % 10;
@@ -552,7 +554,7 @@ const scenes = {
     buttons: playButtons,
     update(dt) {
       if (formDone) { clicks = []; return; } state.t += dt; state.slide = Math.max(0, state.slide - dt / 0.2); const D = state.day, rush = state.line.length >= 3 || !!state.cook; music(rush ? 'rush' : 'shop'); runButtons(this.buttons()); if (scene !== 'play') return;
-      updateHands(dt); if (state.news && (state.news.t -= dt) <= 0) state.news = null; updateChop(dt); updateCat(dt); updateTables(dt); updateDev(dt); updateGrill(dt); updateFx(dt); updateLine(dt); updateTap(dt); state.lampT = Math.max(0, (state.lampT || 0) - dt); if (state.cook) return updateCook(dt); D.t += dt; while (D.arrive.length && D.arrive[0] <= D.t) { D.arrive.shift(); addCustomer(); } if (!state.line.length && D.arrive.length && D.arrive[0] - D.t > 4) D.arrive[0] = D.t + 1.5; updateTricks(dt); if (!D.arrive.length && !state.line.length && !state.leaving.length) endDay();
+      updateHands(dt); if (state.news && (state.news.t -= dt) <= 0) state.news = null; updateChop(dt); updateCat(dt); updateTables(dt); updateDev(dt); updateGrill(dt); updateFx(dt); updateLine(dt); updateTap(dt); state.lampT = Math.max(0, (state.lampT || 0) - dt); if (state.cook) return updateCook(dt); D.t += dt; while (D.arrive.length && D.arrive[0] <= D.t) { D.arrive.shift(); addCustomer(); } if (!state.line.length && D.arrive.length && D.arrive[0] - D.t > 4 && D.n) D.arrive[0] = D.t + 1.5; updateTricks(dt); if (!D.arrive.length && !state.line.length && !state.leaving.length) endDay();
     },
     draw() {
       const s = state.slide * state.slide, k = state.view === 'kitchen'; if (s > 0) { ctx.save(); ctx.translate(0, k ? -(1 - s) * H : (1 - s) * H); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); k ? this.shop(false) : this.kitchen(false); ctx.restore(); }
