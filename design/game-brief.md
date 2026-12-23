@@ -58,11 +58,21 @@ After play, all the way through: "okay its cool. My one complaint is that I woul
 
 On the numbered ideas: "1a, 2a, I like 4, 5, 6, 7, 8, 9, 10, 12, 13" (1a: chicken and steak on a grill you work yourself. 2a: no meter, only faces and foot-tapping. 4: Gran's secret. 5: Sir Crispin goes stale. 6: the four-minute businessperson. 7: the rabbit suit. 8: BowlBot. 9: stolen avocados. 10: say "Yes?" three times. 12: tap the lamp. 13: the upside-down customer. Not picked: 11, special shop names, and 14, the toy piano.)
 
-**Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you.
+After play, starting Chapter 2: "Okay lets start chapter two. My idea is that each legion member will have a storyline with a similar amount of time. Come up with the identities of each legion member and the function of their bowl meal"
+
+On the six members: "redo 6" (the first ramen member)
+
+On the ramen member's kitchen: "generate more ideas for the kitchen function", then "Kitchen 1 with Sora" (everything lands at once)
+
+On the length: "24 days per kitchen"
+
+On the paths: "also Cobb has his own section, so he doesnt come with. The player can choose which legion member they want to follow first. At the end, the player can choose what path they want to follow and continue the storyline with. I think that the hints the player gets can point towards any of the legion members, so the player gets to accuse and replace whatever legion member they want to"
+
+**Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
 
-**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop; tap the grill to start meat and to take it off. No hotkeys: typing is only for the names at the start.
+**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop; tap the grill to start meat and to take it off. No hotkeys: typing is only for the names at the start. Chapter 2 is taps only, and each kitchen has its own (see Chapter 2).
 
 **Question:** Is juggling customers and shrinking prep bins fun for 24 days? *(guessed)*
 
@@ -90,8 +100,25 @@ On the numbered ideas: "1a, 2a, I like 4, 5, 6, 7, 8, 9, 10, 12, 13" (1a: chicke
 - Patience: no meter. A customer starts tapping a foot, then gets angry and taps faster, then walks out.
 - Night: leftovers spoil, you buy upgrades, and the story moves on.
 
+## Chapter 2: the Legion of Bowls
+Someone at the table sells recipes to MegaLeaf. You work 24 days in each member's kitchen, in any order you like; Dev comes with you.
+
+| Member | Bowl | What it does | The kitchen |
+|---|---|---|---|
+| Cobb | Salad | It wakes you up | Plant it, pick it, and serve it before it wilts |
+| Marisol Vega | Burrito bowl | It keeps you moving | The line never stops: fill each bowl as it passes |
+| Dot Kowalski | Soup | It makes you feel better | Stir, salt and thin every pot; good pots carry over to tomorrow and tip more |
+| Layla Haddad | Mezze bowl | It brings a table together | One big bowl for the table: everyone must reach what they like, and not what they hate |
+| Luo Min | Rice bowl | It gets you through the day | The right order, the right flame, and keep tossing |
+| Sora Mori | Ramen | It surprises you | Start each thing at the right second, so it all lands at once |
+
+- Each kitchen: its own regulars, new ingredients on set days, an odd day every few days, four upgrades, and a test on day 24. Pass it for that member's vote. Fail and you go back to day 17, with your upgrades.
+- Each kitchen gives six clues, one about every member. None of them settles it.
+- With six votes you accuse whoever you like. They leave, you take their seat and kitchen, and that path's story goes on for 12 more days. Afterwards you can keep cooking, or go back and accuse someone else.
+
 ## Goal & fail state
 - Win the cook-off after day 24 against MegaLeaf. Lose it and you replay the standoff from day 16 and keep your upgrades.
+- Chapter 2: win six votes, name the traitor, and keep the seat you took.
 
 ## Features
 - [x] Tap-to-build bowls, with clear and riddle orders
@@ -105,6 +132,9 @@ On the numbered ideas: "1a, 2a, I like 4, 5, 6, 7, 8, 9, 10, 12, 13" (1a: chicke
 - [x] Four secrets: the stolen avocados, selling the shop, the lamp, and the upside-down customer
 - [x] Upgrades, reputation and saving after each day
 - [x] MegaLeaf's tricks, the cook-off and the scouting scene
+- [x] Chapter 2: six kitchens of 24 days, each with its own mechanic, story, regulars and upgrades, in the order you choose
+- [x] Clues that can point at any of the six, a board to read them on, and an accusation that is yours to make
+- [x] Six paths, one for each seat you can take, of 12 days each
 
 ## Story *(guessed)*
 - Days 1-5: you learn the shop and the grill. Someone is building across the street.
@@ -121,7 +151,6 @@ On the numbered ideas: "1a, 2a, I like 4, 5, 6, 7, 8, 9, 10, 12, 13" (1a: chicke
 - National stereotypes in the Legion *(guessed)*
 
 ## Out of scope
-- Chapter 2, working in all six reps' shops, each with its own mechanic: add it after you've played Chapter 1
 - Buying ingredients: they are free
 - Loans: change it after play
 
@@ -129,6 +158,7 @@ On the numbered ideas: "1a, 2a, I like 4, 5, 6, 7, 8, 9, 10, 12, 13" (1a: chicke
 1. One great day: chop, serve, refill, close
 2. All 24 days, MegaLeaf's tricks and the upgrades
 3. The cook-off and the ending
+4. Chapter 2: the six kitchens, then the accusation and the paths
 
 ---
 **Kill condition:** Refilling prep feels like a chore, not a choice, after two tuning rounds. *(guessed)*

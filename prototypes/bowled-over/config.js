@@ -80,6 +80,83 @@ window.CONFIG = {
   sign_rival: { value: 42, min: 0, max: 60, step: 1 },            // MegaLeaf's signature bowl, out of 60
   sign_max: { value: 8, min: 4, max: 14, step: 1 },               // portions in your signature bowl
   crowd: { value: 25, min: 0, max: 80, step: 1 },                 // points the crowd shares by favour
+  // Chapter 2, every kitchen
+  k_day_length: { value: 70, min: 30, max: 180, step: 5 }, // seconds the doors are open, day 1
+  k_day_step: { value: 2, min: 0, max: 10, step: 0.5 }, // more each day
+  k_day_max: { value: 115, min: 40, max: 240, step: 5 },
+  k_base: { value: 5, min: 0, max: 20, step: 0.5 }, // dollars before ingredients
+  k_tip: { value: 5, min: 0, max: 20, step: 0.5 }, // the most tip for a perfect bowl
+  k_test_share: { value: 0.6, min: 0.2, max: 1, step: 0.05 }, // share of the points you need on the test day
+  k_bench: { value: 0.12, min: 0, max: 0.5, step: 0.01 }, // more patience per Comfy benches level
+  k_menu: { value: 0.12, min: 0, max: 0.5, step: 0.01 }, // more pay per Fancy menu level
+  k_rush: { value: 0.35, min: 0, max: 0.9, step: 0.05 }, // share of customers who come in the midday rush
+  k_riddles: { value: 0.22, min: 0, max: 1, step: 0.02 }, // share of riddle orders, in Cobb's and Dot's kitchens
+  cobb_customers: { value: 6, min: 2, max: 30, step: 1 }, // customers on day 1
+  cobb_customers_step: { value: 0.3, min: 0, max: 2, step: 0.05 }, // more each day
+  cobb_patience: { value: 42, min: 10, max: 160, step: 1 }, // seconds at the counter
+  cobb_patience_step: { value: 0.4, min: 0, max: 3, step: 0.05 }, // fewer seconds each day
+  dot_customers: { value: 6, min: 2, max: 30, step: 1 }, // customers on day 1
+  dot_customers_step: { value: 0.35, min: 0, max: 2, step: 0.05 }, // more each day
+  dot_patience: { value: 38, min: 10, max: 160, step: 1 }, // seconds at the counter
+  dot_patience_step: { value: 0.35, min: 0, max: 3, step: 0.05 }, // fewer seconds each day
+  layla_customers: { value: 4, min: 2, max: 30, step: 1 }, // customers on day 1
+  layla_customers_step: { value: 0.1, min: 0, max: 2, step: 0.05 }, // more each day
+  layla_patience: { value: 80, min: 10, max: 160, step: 1 }, // seconds at the counter
+  layla_patience_step: { value: 0.6, min: 0, max: 3, step: 0.05 }, // fewer seconds each day
+  luo_customers: { value: 5, min: 2, max: 30, step: 1 }, // customers on day 1
+  luo_customers_step: { value: 0.1, min: 0, max: 2, step: 0.05 }, // more each day
+  luo_patience: { value: 52, min: 10, max: 160, step: 1 }, // seconds at the counter
+  luo_patience_step: { value: 0.35, min: 0, max: 3, step: 0.05 }, // fewer seconds each day
+  sora_customers: { value: 5, min: 2, max: 30, step: 1 }, // customers on day 1
+  sora_customers_step: { value: 0.1, min: 0, max: 2, step: 0.05 }, // more each day
+  sora_patience: { value: 52, min: 10, max: 160, step: 1 }, // seconds at the counter
+  sora_patience_step: { value: 0.35, min: 0, max: 3, step: 0.05 }, // fewer seconds each day
+  // Cobb's greenhouse
+  cobb_ripe: { value: 15, min: 3, max: 60, step: 1 }, // seconds a plant stays fresh
+  cobb_tired: { value: 10, min: 2, max: 60, step: 1 }, // seconds more before it is lost
+  cobb_pick: { value: 2, min: 1, max: 6, step: 1 }, // portions from one bed
+  cobb_soil: { value: 0.12, min: 0, max: 0.4, step: 0.01 }, // faster growing per Better soil level
+  cobb_frost: { value: 1.4, min: 1, max: 3, step: 0.1 }, // times slower in a cold snap
+  cobb_snail: { value: 7, min: 2, max: 30, step: 0.5 }, // seconds between snails
+  cobb_snail_eats: { value: 5, min: 1, max: 20, step: 0.5 }, // seconds until a snail has eaten the bed
+  // Marisol's line
+  marisol_gap: { value: 8, min: 2, max: 20, step: 0.25 }, // seconds between customers, day 1
+  marisol_gap_step: { value: 0.12, min: 0, max: 0.4, step: 0.01 }, // fewer each day
+  marisol_cross: { value: 25, min: 8, max: 60, step: 1 }, // seconds a customer takes to pass, day 1
+  marisol_cross_step: { value: 0.3, min: 0, max: 1, step: 0.05 }, // fewer each day
+  marisol_belt: { value: 0.07, min: 0, max: 0.3, step: 0.01 }, // slower per Smoother line level
+  marisol_rope: { value: 0.08, min: 0, max: 0.3, step: 0.01 }, // more space per Queue ropes level
+  marisol_minds: { value: 0.25, min: 0, max: 1, step: 0.05 }, // share who change their mind, from day 4
+  marisol_whistle: { value: 14, min: 4, max: 60, step: 1 }, // seconds between whistles
+  marisol_express: { value: 1.9, min: 1, max: 4, step: 0.1 }, // times faster while it blows
+  marisol_hush: { value: 4.5, min: 1, max: 15, step: 0.5 }, // seconds you can read an order on a mumbling day
+  // Dot's pots
+  dot_bowls: { value: 8, min: 2, max: 20, step: 1 }, // bowls in a pot
+  dot_deep: { value: 3, min: 0, max: 10, step: 1 }, // more per Bigger pots level
+  dot_thicken: { value: 0.011, min: 0, max: 0.1, step: 0.001 }, // how fast soup thickens, a second
+  dot_stick: { value: 0.024, min: 0, max: 0.2, step: 0.002 }, // how fast soup sticks, a second
+  dot_heavy: { value: 0.15, min: 0, max: 0.4, step: 0.01 }, // slower sticking per Heavy pots level
+  dot_brew: { value: 9, min: 1, max: 40, step: 1 }, // seconds a new pot needs
+  dot_age: { value: 0.12, min: 0, max: 0.5, step: 0.01 }, // more tip for each day a pot has kept going
+  // Layla's table
+  layla_spin: { value: 15, min: 4, max: 60, step: 1 }, // seconds between turns of the turning table
+  layla_change: { value: 12, min: 3, max: 60, step: 1 }, // seconds until a guest changes their mind
+  layla_band: { value: 0.12, min: 0, max: 0.5, step: 0.01 }, // more patience per Live music level
+  layla_cards: { value: 0.3, min: 0, max: 1, step: 0.05 }, // more tip per Name cards level
+  // Luo Min's wok
+  luo_cook: { value: 2.8, min: 0.5, max: 10, step: 0.1 }, // seconds each thing cooks on the right flame
+  luo_hold: { value: 5, min: 1, max: 20, step: 0.5 }, // seconds it waits for the next thing before it overcooks
+  luo_scorch: { value: 0.042, min: 0, max: 0.3, step: 0.002 }, // how fast the wok scorches, a second for each step of flame
+  luo_iron: { value: 0.15, min: 0, max: 0.4, step: 0.01 }, // slower scorching per Seasoned wok level
+  luo_burner: { value: 0.1, min: 0, max: 0.4, step: 0.01 }, // faster cooking per Bigger burner level
+  luo_gust: { value: 7, min: 2, max: 30, step: 0.5 }, // seconds between gusts on a windy day
+  // Sora's stage
+  sora_land: { value: 2.5, min: 0.5, max: 10, step: 0.1 }, // seconds apart that still counts as landing together
+  sora_cold: { value: 7, min: 2, max: 20, step: 0.5 }, // seconds after which food has gone cold
+  sora_lid: { value: 0.6, min: 0, max: 3, step: 0.1 }, // more seconds per Heavier lid level
+  sora_drum: { value: 0.3, min: 0, max: 1, step: 0.05 }, // more tip per Drum roll level
+  sora_slow: { value: 1.35, min: 1, max: 3, step: 0.05 }, // times slower on a cold stage
+  sora_vanish: { value: 10, min: 3, max: 40, step: 1 }, // seconds between vanishings
   // Sound
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
   music: { value: 0.35, min: 0, max: 1, step: 0.05 },

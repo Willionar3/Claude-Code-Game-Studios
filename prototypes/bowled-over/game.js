@@ -507,14 +507,14 @@ function hintFor(c) { if (state.meta.day !== 1 || state.day.n > 1 || !c || !c.re
 // ==== Scenes ==============================================================================
 const NEWGAME = () => { reset(); go('names'); };
 const scenes = {
-  figures: { update(dt) { state.t += dt; }, draw() { ctx.fillStyle = '#d98f52'; ctx.fillRect(0, 0, W, H); Object.keys(ART.PEOPLE).forEach((id, i) => { const x = 82 + (i % 8) * 159, y = i < 8 ? 306 : 652; person(id, 'ok', x, y, 0.52); text(ART.PEOPLE[id].label, x, y + 24, 23, INK); }); } },
+  figures: { update(dt) { state.t += dt; }, draw() { ctx.fillStyle = '#d98f52'; ctx.fillRect(0, 0, W, H); Object.keys(ART.PEOPLE).forEach((id, i) => { const x = 82 + (i % 8) * 159, y = 306 + Math.floor(i / 8) * 346; person(id, 'ok', x, y, 0.52); text(ART.PEOPLE[id].label, x, y + 24, 23, INK); }); } },
   title: {
-    buttons() { const s = loadSave(), l = []; if (s) l.push({ x: 500, y: 520, w: 280, h: 70, label: 'Continue', sub: s.meta.day > LAST_DAY ? 'the cook-off' : `day ${s.meta.day}`, size: 25, act() { reset(); seed = s.seed; state.meta = Object.assign(newMeta(), s.meta); sfx.buy(); morning(); } }); l.push({ x: 500, y: s ? 602 : 540, w: 280, h: s ? 52 : 70, label: 'New game', size: s ? 21 : 27, f: s ? '#a5622f' : GREEN, act() { sfx.buy(); NEWGAME(); } }); return l; },
+    buttons() { const s = loadSave(), l = []; if (s) l.push({ x: 368, y: 520, w: 262, h: 70, label: 'Continue', sub: s.meta.day > LAST_DAY ? 'the cook-off' : `day ${s.meta.day}`, size: 25, act() { reset(); seed = s.seed; state.meta = Object.assign(newMeta(), s.meta); sfx.buy(); morning(); } }); l.push({ x: 368, y: s ? 602 : 540, w: 262, h: s ? 52 : 70, label: s ? 'New game' : 'Chapter 1', size: s ? 21 : 27, f: s ? '#a5622f' : GREEN, act() { sfx.buy(); NEWGAME(); } }); legionTitle(l); return l; },
     update(dt) { state.t += dt; runButtons(this.buttons()); },
     draw() {
       ART.draw(ctx, 'bg_street', 0, 0, { ax: 0, ay: 0 }); const y = Math.sin(state.t * 1.6) * 5; person('dev', 'ok', 250, 724, 0.92, { id: 1 }); person('crispin', 'mad', 1040, 724, 0.92, { id: 3 }); ART.draw(ctx, 'logo_bowl', 640, 520 + y, { s: 0.78, rot: Math.sin(state.t * 1.1) * 0.03 });
       ctx.save(); ctx.translate(640, 150); ctx.rotate(-0.035); outlined('BOWLED', -8, -44, 104, '#fff3d0', INK, 24); outlined('OVER', 46, 52, 104, GOLD, INK, 24); ctx.restore(); this.buttons().forEach(drawButton);
-      ctx.fillStyle = 'rgba(47,28,20,.78)'; ctx.fillRect(0, 670, W, 50); text('Take the order, build it in the kitchen, serve. Twenty-four days, then the cook-off.', 640, 696, 23, '#fff3d0');
+      ctx.fillStyle = 'rgba(47,28,20,.78)'; ctx.fillRect(0, 670, W, 50); text('Chapter 1: hold the street against MegaLeaf. Chapter 2: six kitchens, six suspects, one empty chair.', 640, 696, 23, '#fff3d0');
     },
   },
   names: {
@@ -527,15 +527,16 @@ const scenes = {
       return [{ x: 0, y: 0, w: W, h: H, ghost: true, act: () => { const w = fill((s.said || l)[2]); if (s.chars < w.length) s.chars = 999; else scenes.story.next(); } }, { x: 1150, y: 16, w: 112, h: 42, label: 'Skip', size: 18, f: '#6b4a38', act() { s.next(); } }];
     },
     next() { const s = state.story; sfx.tap(); s.chars = 0; if (s.said) { s.said = null; return; } if (++s.i >= s.lines.length) { s.i--; s.next(); } },
-    update(dt) { state.t += dt; const s = state.story, l = s.said || s.lines[s.i], w = fill(l[2]); if (s.chars < w.length) { s.chars += dt * 55; if ((state.t * 14 | 0) !== ((state.t - dt) * 14 | 0) && l[0] !== 'narr') tone(l[0] === 'legion' ? 70 : l[0] === 'bot' ? 880 : 190 + Math.abs(ART.hash(l[0])) % 260, 0.04, 'triangle', 0.08); } music(s.id === 'scout' ? 'legion' : 'shop'); runButtons(this.buttons()); },
+    update(dt) { state.t += dt; const s = state.story, l = s.said || s.lines[s.i], w = fill(l[2]); if (s.chars < w.length) { s.chars += dt * 55; if ((state.t * 14 | 0) !== ((state.t - dt) * 14 | 0) && l[0] !== 'narr') tone(l[0] === 'legion' ? 70 : l[0] === 'bot' ? 880 : 190 + Math.abs(ART.hash(l[0])) % 260, 0.04, 'triangle', 0.08); } music(s.id === 'scout' || STORY[s.id].dark ? 'legion' : 'shop'); runButtons(this.buttons()); },
     draw() {
       const s = state.story, l = s.said || s.lines[s.i], bg = (l[0] !== 'new' && l[0] !== 'choice' && l[3]) || STORY[s.id].bg; ctx.fillStyle = '#8a4d22'; ctx.fillRect(0, 0, W, H); if (bg === 'bg_shop') drawRoom(); else if (bg === 'bg_arena') { ctx.save(); ctx.scale(1.3, 1.3); ART.draw(ctx, bg, -150, 0, { ax: 0, ay: 0 }); ctx.restore(); } else ART.draw(ctx, bg, 0, 0, { ax: 0, ay: 0 });
-      if (bg === 'bg_parking') { ctx.save(); ctx.translate(360, 262); ctx.rotate(-0.06); text('PARKNG LOT', 0, 0, 92, '#2b3a67'); ctx.restore(); } else if (bg !== 'bg_legion') { ctx.fillStyle = 'rgba(47,28,20,.22)'; ctx.fillRect(0, 0, W, H); } const cast = []; for (let i = 0; i <= s.i; i++) { const w = s.lines[i][0]; if (ART.PEOPLE[w] && !cast.includes(w)) cast.push(w); } const who = l[0] === 'new' ? 'dev' : l[0] === 'choice' ? 'blaine' : l[0], other = cast.filter(w => w !== who).pop(), left = w => ['dev', 'cobb'].includes(w) || (w !== 'blaine' && w !== 'crispin' && cast.indexOf(w) % 2 === 0 && !cast.includes('dev'));
+      if (bg === 'bg_parking') { ctx.save(); ctx.translate(360, 262); ctx.rotate(-0.06); text('PARKNG LOT', 0, 0, 92, '#2b3a67'); ctx.restore(); } else if (bg !== 'bg_legion') { ctx.fillStyle = 'rgba(47,28,20,.22)'; ctx.fillRect(0, 0, W, H); } const cast = []; for (let i = 0; i <= s.i; i++) { const w = s.lines[i][0]; if (ART.PEOPLE[w] && !cast.includes(w)) cast.push(w); } const card = l[0] === 'item' || l[0] === 'clue', who = l[0] === 'new' || l[0] === 'item' ? 'dev' : l[0] === 'choice' ? 'blaine' : l[0], other = cast.filter(w => w !== who).pop(), left = w => ['dev', 'cobb'].includes(w) || (w !== 'blaine' && w !== 'crispin' && cast.indexOf(w) % 2 === 0 && !cast.includes('dev'));
       const put = (w, mood, live) => { const L = left(w), x = L ? 300 : 960, up2 = live ? Math.abs(Math.sin(state.t * 7)) * (s.chars < fill(l[2]).length ? 7 : 0) : 0; ctx.save(); if (!live) ctx.filter = 'brightness(.62) saturate(.7)'; person(w, mood, x, 566 - up2, 1.14, { id: 2 }); ctx.restore(); };
-      if (l[0] !== 'legion' && l[0] !== 'narr' && bg !== 'bg_parking') { if (other && left(other) !== left(who) && l[0] !== 'new' && !(bg === 'bg_legion')) put(other, 'ok', false); if (ART.PEOPLE[who]) put(who, l[0] === 'new' || l[0] === 'choice' ? 'happy' : l[1], true); }
+      if (l[0] !== 'legion' && l[0] !== 'narr' && l[0] !== 'clue' && bg !== 'bg_parking') { if (other && left(other) !== left(who) && l[0] !== 'new' && !card && !(bg === 'bg_legion')) put(other, 'ok', false); if (ART.PEOPLE[who]) put(who, l[0] === 'new' || card || l[0] === 'choice' ? 'happy' : l[1], true); }
       if (l[0] === 'new') { panel(610, 126, 540, 380, '#fff1c9', { r: 24 }); text('NEW INGREDIENT', 880, 168, 25, '#a5622f', 'center', DISPLAY); const k = l[1], b = ING[k].bottle; ART.draw(ctx, b ? 'bottle_' + k : 'raw_' + k, 880, 306 + Math.sin(state.t * 2.4) * 6, { s: b ? 1 : 1.05, ay: 0.5 }); text(ING[k].name, 880, 462, 42, INK, 'center', DISPLAY); if (state.meta.day === 1) text('(and tomato, cucumber and ranch)', 880, 492, 20, INK); }
+      if (card) drawStoryCard(l); if (STORY[s.id].twist && s.i === s.lines.length - 1) drawTwist(STORY[s.id].twist);
       if (TRICKS[s.id] && s.i === s.lines.length - 1 && !s.said) { panel(180, 16, 920, 78, '#14797d', { sh: '#0e5c60' }); text("MegaLeaf's move: " + TRICKS[s.id].name, 640, 40, 24, '#fff', 'center', DISPLAY); text(TRICKS[s.id].tip, 640, 72, 22, '#dffaf8'); }
-      const legion = l[0] === 'legion', bot = l[0] === 'bot', narr = l[0] === 'narr' || l[0] === 'choice'; panel(110, 552, 1060, 148, legion ? '#1b1429' : bot ? '#1e2430' : narr ? '#f0dfbd' : CREAM, { r: 22, key: legion ? 'l' : '' }); const name = legion ? 'The Legion' : bot ? "Dev's console" : l[0] === 'new' ? 'Dev' : l[0] === 'choice' ? '' : narr ? '' : ART.PEOPLE[l[0]].label;
+      const legion = l[0] === 'legion', bot = l[0] === 'bot', narr = l[0] === 'narr' || l[0] === 'choice'; panel(110, 552, 1060, 148, legion ? '#1b1429' : bot ? '#1e2430' : narr ? '#f0dfbd' : CREAM, { r: 22, key: legion ? 'l' : '' }); const name = legion ? 'The Legion' : bot ? "Dev's console" : l[0] === 'new' || l[0] === 'item' ? 'Dev' : l[0] === 'clue' ? 'A clue' : l[0] === 'choice' ? '' : narr ? '' : ART.PEOPLE[l[0]].label;
       if (name) { ctx.font = `22px ${DISPLAY}`; panel(140, 530, ctx.measureText(name).width + 40, 42, l[0] === 'blaine' || l[0] === 'crispin' ? TEAL : legion ? '#5a2140' : bot ? '#3b4660' : l[0] === 'stranger' || l[0] === 'cobb' ? '#5a4a7a' : GREEN, { r: 10 }); text(name, 160, 551, 22, '#fff', 'left', DISPLAY); }
       const whole = fill(l[2]), font = bot ? MONO : BODY, ink = legion ? '#ffe08a' : bot ? '#a8e07a' : INK, ls = wrap(whole, 990, 28, font); let left2 = Math.floor(s.chars); ls.forEach((q, i) => { text(q.slice(0, Math.max(0, left2)), 145, 598 + i * 33, bot ? 25 : 28, ink, 'left', font); left2 -= q.length + 1; }); if (s.chars >= whole.length && l[0] !== 'choice') text('tap to go on', 1140, 680, 20, legion || bot ? ink : '#8a5a34', 'right'); this.buttons().forEach(drawButton);
     },
@@ -580,7 +581,7 @@ const scenes = {
     },
   },
   verdict: {
-    buttons() { return state.verdict.t > 6.4 ? [{ x: 880, y: 620, w: 330, h: 74, label: state.verdict.win ? 'You won!' : 'Oh no.', sub: 'go on', size: 25, act() { if (state.verdict.win) startStory('win', () => startStory('scout', () => { state.gained = 'win'; try { localStorage.removeItem(SAVE); } catch (e) { /* nothing saved */ } sfx.win(); go('results'); })); else startStory('lose', () => { sfx.lose(); go('over'); }); } }] : [{ x: 0, y: 0, w: W, h: H, ghost: true, act() { state.verdict.t = 6.5; } }]; },
+    buttons() { return state.verdict.t > 6.4 ? [{ x: 880, y: 620, w: 330, h: 74, label: state.verdict.win ? 'You won!' : 'Oh no.', sub: 'go on', size: 25, act() { if (state.verdict.win) startStory('win', () => startStory('scout', () => { state.gained = 'win'; legionInvite(); try { localStorage.removeItem(SAVE); } catch (e) { /* nothing saved */ } sfx.win(); go('results'); })); else startStory('lose', () => { sfx.lose(); go('over'); }); } }] : [{ x: 0, y: 0, w: W, h: H, ghost: true, act() { state.verdict.t = 6.5; } }]; },
     update(dt) { state.t += dt; const v = state.verdict, a = v.t; v.t += dt; for (let i = 0; i < 5; i++) if (a < 1 + i * 1.1 && v.t >= 1 + i * 1.1) i === 4 ? (v.win ? sfx.win() : sfx.lose()) : sfx.chop(); music('rush'); runButtons(this.buttons()); },
     draw() {
       const v = state.verdict, m = state.meta; ctx.save(); ctx.scale(1.64, 1.64); ART.draw(ctx, 'bg_arena', -250, 0, { ax: 0, ay: 0 }); ctx.restore(); ctx.fillStyle = 'rgba(26,20,48,.35)'; ctx.fillRect(0, 0, W, H); outlined('The verdict', 640, 56, 48, '#fff3d0'); person('stranger', v.t > 5.4 && v.win ? 'happy' : 'ok', 190, 724, 0.9);
@@ -599,9 +600,9 @@ const scenes = {
     draw() { ART.draw(ctx, 'bg_street', 0, 0, { ax: 0, ay: 0 }); ctx.fillStyle = 'rgba(26,20,48,.6)'; ctx.fillRect(0, 0, W, H); person('dev', 'ok', 230, 724, 1); person('blaine', 'happy', 1050, 724, 1); outlined('MegaLeaf wins', 640, 190, 68, '#8fe6e2', INK, 14); const v = state.verdict; if (v) text(`${v.you} to ${v.them}. ${v.them - v.you < 15 ? 'That was close.' : 'It is only a save file.'}`, 640, 280, 34, '#fff3d0'); text('A better reputation wins the crowd. The stranger’s riddles say what the judge likes.', 640, 350, 25, '#ffe9bd'); this.buttons().forEach(drawButton); },
   },
   results: {
-    buttons() { return [{ x: 480, y: 606, w: 320, h: 76, label: 'Play again', size: 26, act() { reset(); go('title'); } }]; },
+    buttons() { return [{ x: 390, y: 606, w: 330, h: 76, label: 'On to Chapter 2', size: 25, act() { startLegion(); } }, { x: 736, y: 616, w: 154, h: 60, label: 'Title', size: 21, f: '#6b4a38', act() { reset(); go('title'); } }]; },
     update(dt) { state.t += dt; music('legion'); runButtons(this.buttons()); },
-    draw() { const m = state.meta; ART.draw(ctx, 'bg_legion', 0, 0, { ax: 0, ay: 0 }); ctx.fillStyle = 'rgba(18,13,28,.62)'; ctx.fillRect(0, 0, W, H); outlined('Chapter 1 complete', 640, 96, 62, GOLD, INK, 14); text('Chapter 2: The Legion of Bowls. Dev is still building it.', 640, 162, 28, '#ffe9bd'); panel(390, 206, 500, 366, '#fffaf0', { r: 14 }); text(m.shop, 640, 246, 28, GREEN, 'center', DISPLAY); [['Head chef', m.player], ['Signature bowl', m.bowl || 'none'], ['Bowls served', m.served], ['Perfect bowls', m.perfect], ['Money earned', money(Math.round(m.earned))], ['Street favor', Math.round(m.favour) + '%'], ['Cook-offs it took', m.tries]].forEach(([a, b], i) => { text(a, 422, 292 + i * 38, 25, '#8a5a34', 'left'); text(b, 858, 292 + i * 38, 25, INK, 'right'); }); this.buttons().forEach(drawButton); person('cobb', 'happy', 180, 724, 0.95); person('dev', 'happy', 1090, 724, 0.95); },
+    draw() { const m = state.meta; ART.draw(ctx, 'bg_legion', 0, 0, { ax: 0, ay: 0 }); ctx.fillStyle = 'rgba(18,13,28,.62)'; ctx.fillRect(0, 0, W, H); outlined('Chapter 1 complete', 640, 96, 62, GOLD, INK, 14); text('Chapter 2: The Legion of Bowls. Six kitchens, and one of them sold you out.', 640, 162, 28, '#ffe9bd'); panel(390, 206, 500, 366, '#fffaf0', { r: 14 }); text(m.shop, 640, 246, 28, GREEN, 'center', DISPLAY); [['Head chef', m.player], ['Signature bowl', m.bowl || 'none'], ['Bowls served', m.served], ['Perfect bowls', m.perfect], ['Money earned', money(Math.round(m.earned))], ['Street favor', Math.round(m.favour) + '%'], ['Cook-offs it took', m.tries]].forEach(([a, b], i) => { text(a, 422, 292 + i * 38, 25, '#8a5a34', 'left'); text(b, 858, 292 + i * 38, 25, INK, 'right'); }); this.buttons().forEach(drawButton); person('cobb', 'happy', 180, 724, 0.95); person('dev', 'happy', 1090, 724, 0.95); },
   },
 };
 
@@ -612,7 +613,7 @@ function tick() { const now = clock.now(); acc += Math.min(now - last, 0.25); la
 function drawFrame() { scenes[scene].draw(); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && scene === 'play' && !formDone) { state.back = scene; go('pause'); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ['play', 'kday'].includes(scene) && !formDone) { state.back = scene; go('pause'); } });
 
 // ---- What a check can read and drive ----------------------------------------------------------
 window.game = {
@@ -621,9 +622,8 @@ window.game = {
 };
 ART.load(); if (document.fonts) { document.fonts.load(`20px 'Bowlby One'`); document.fonts.load(`20px 'Patrick Hand'`); }
 reset();
-{ // ?scene=play&day=6 opens that day at once; ?scene=verdict and the like need the game played to them
+function boot() { // ?scene=play&day=6 opens that day at once; ?scene=verdict and the like need the game played to them
   const want = params.get('scene'), day = Number(params.get('day')); if (day) state.meta.day = clamp(day, 1, LAST_DAY + 1); scene = 'title';
   if (want === 'play') { startDay(); if (params.get('view') === 'kitchen') { state.view = 'kitchen'; state.slide = 0; } } else if (want === 'story') { const id = params.get('id') || state.meta.day; if (Number(id)) state.meta.day = Number(id); startStory(id, startDay); } else if (want === 'cook') { state.meta.day = LAST_DAY + 1; startCook(Number(params.get('round')) || 1); if (Number(params.get('round')) > 1) state.cookScore = { you: [40, 45, 0], them: [50, 38, 0] }; } else if (want && scenes[want]) scene = want;
 }
-last = clock.now();
-if (params.get('manual') === '1') drawFrame(); else { requestAnimationFrame(frame); setInterval(timer, 50); }
+function run() { last = clock.now(); if (params.get('manual') === '1') drawFrame(); else { requestAnimationFrame(frame); setInterval(timer, 50); } } // legion.js, loaded last, calls boot() and run()

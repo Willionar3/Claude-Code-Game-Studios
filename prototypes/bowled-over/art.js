@@ -555,5 +555,5 @@ def('bg_legion', 1280, 720, 'the Legion of Bowls: five hooded figures and one em
   [140, 340, 540, 740, 940, 1140].forEach((x, i) => { const y = 536 - Math.sin((x + 60) / 1400 * Math.PI) * 14, col = [['#c98544', '#f08a2c'], ['#c98544', '#8fd05f'], ['#d8d2c4', '#e2733d'], ['#b8863a', '#f3dfb6'], ['#d5dde2', '#fffdf6'], ['#b53030', '#f7c840']][i]; p.shape(ell(x, y, 52, 14), { f: col[1], w: 4 }); p.shape(smooth([[x - 53, y + 2], [x, y + 15], [x + 53, y + 2], [x + 34, y + 42], [x, y + 48], [x - 34, y + 42]]), { f: col[0], sh: '#3a1d1a', d: [-8, -9], w: 4 }); });
 });
 
-window.ART = { loaded: 0, defs, draw, get, load, render, PEOPLE, MOODS, INK, Pen, ell, smooth, rr, hash };
+window.ART = { loaded: 0, defs, draw, get, load, render, PEOPLE, MOODS, INK, Pen, ell, smooth, rr, hash, kit: { def, CX, TAU, mirror, headPts, shoulders, eyes, nose, mouth, neck, ears, blush, frill, seeds, plant, bottle, PIECE } }; // kit: what art2.js draws with
 })();

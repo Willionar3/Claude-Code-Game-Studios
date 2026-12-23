@@ -1,11 +1,11 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Draws every piece in art.js to assets/art/<name>.png and writes ART.md, the list to draw from.
+// Draws every piece in art.js and art2.js to assets/art/<name>.png and writes ART.md, the list to draw from.
 // Run: node tools/bake-art.js [name ...]   With no names it makes only the PNGs that are missing,
 // so a picture you dropped in is never overwritten. A name remakes that one piece.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => {
   const root = path.join(__dirname, '..'), dir = path.join(root, 'assets/art'), want = process.argv.slice(2);
-  const b = await chromium.launch(), pg = await b.newPage(); await pg.addScriptTag({ path: path.join(root, 'art.js') });
+  const b = await chromium.launch(), pg = await b.newPage(); for (const f of ['art.js', 'art2.js']) await pg.addScriptTag({ path: path.join(root, f) });
   const list = await pg.evaluate(() => Object.entries(ART.defs).map(([n, d]) => [n, d.w, d.h, d.note]));
   for (const [n, w] of list) {
     const f = path.join(dir, n + '.png'); if (want.length ? !want.includes(n) : fs.existsSync(f)) continue;

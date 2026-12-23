@@ -127,3 +127,163 @@ Nothing else has to change.
 | `bg_parking.png` | 2560 x 1440 | the ending Dev drew in ten seconds, in marker on lined paper: a parking lot with one sad car (the game writes the words) |
 | `bg_arena.png` | 2560 x 880 | the cook-off: a stage in the street with a crowd and bunting |
 | `bg_legion.png` | 2560 x 1440 | the Legion of Bowls: five hooded figures and one empty chair (second from the left) at a round table, lit from above |
+| `marisol_happy.png` | 600 x 760 | Marisol (Chapter 2), bust, happy, cut off at the bottom edge |
+| `marisol_ok.png` | 600 x 760 | Marisol (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `marisol_mad.png` | 600 x 760 | Marisol (Chapter 2), bust, angry, cut off at the bottom edge |
+| `dot_happy.png` | 600 x 760 | Dot (Chapter 2), bust, happy, cut off at the bottom edge |
+| `dot_ok.png` | 600 x 760 | Dot (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `dot_mad.png` | 600 x 760 | Dot (Chapter 2), bust, angry, cut off at the bottom edge |
+| `layla_happy.png` | 600 x 760 | Layla (Chapter 2), bust, happy, cut off at the bottom edge |
+| `layla_ok.png` | 600 x 760 | Layla (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `layla_mad.png` | 600 x 760 | Layla (Chapter 2), bust, angry, cut off at the bottom edge |
+| `luo_happy.png` | 600 x 760 | Luo Min (Chapter 2), bust, happy, cut off at the bottom edge |
+| `luo_ok.png` | 600 x 760 | Luo Min (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `luo_mad.png` | 600 x 760 | Luo Min (Chapter 2), bust, angry, cut off at the bottom edge |
+| `sora_happy.png` | 600 x 760 | Sora (Chapter 2), bust, happy, cut off at the bottom edge |
+| `sora_ok.png` | 600 x 760 | Sora (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `sora_mad.png` | 600 x 760 | Sora (Chapter 2), bust, angry, cut off at the bottom edge |
+| `hiker_happy.png` | 600 x 760 | Wren (Chapter 2), bust, happy, cut off at the bottom edge |
+| `hiker_ok.png` | 600 x 760 | Wren (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `hiker_mad.png` | 600 x 760 | Wren (Chapter 2), bust, angry, cut off at the bottom edge |
+| `biker_happy.png` | 600 x 760 | Tank (Chapter 2), bust, happy, cut off at the bottom edge |
+| `biker_ok.png` | 600 x 760 | Tank (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `biker_mad.png` | 600 x 760 | Tank (Chapter 2), bust, angry, cut off at the bottom edge |
+| `painter_happy.png` | 600 x 760 | Opal (Chapter 2), bust, happy, cut off at the bottom edge |
+| `painter_ok.png` | 600 x 760 | Opal (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `painter_mad.png` | 600 x 760 | Opal (Chapter 2), bust, angry, cut off at the bottom edge |
+| `ranger_happy.png` | 600 x 760 | Hollis (Chapter 2), bust, happy, cut off at the bottom edge |
+| `ranger_ok.png` | 600 x 760 | Hollis (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `ranger_mad.png` | 600 x 760 | Hollis (Chapter 2), bust, angry, cut off at the bottom edge |
+| `mail_happy.png` | 600 x 760 | Ines (Chapter 2), bust, happy, cut off at the bottom edge |
+| `mail_ok.png` | 600 x 760 | Ines (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `mail_mad.png` | 600 x 760 | Ines (Chapter 2), bust, angry, cut off at the bottom edge |
+| `fixer_happy.png` | 600 x 760 | Toño (Chapter 2), bust, happy, cut off at the bottom edge |
+| `fixer_ok.png` | 600 x 760 | Toño (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `fixer_mad.png` | 600 x 760 | Toño (Chapter 2), bust, angry, cut off at the bottom edge |
+| `nurse2_happy.png` | 600 x 760 | Paloma (Chapter 2), bust, happy, cut off at the bottom edge |
+| `nurse2_ok.png` | 600 x 760 | Paloma (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `nurse2_mad.png` | 600 x 760 | Paloma (Chapter 2), bust, angry, cut off at the bottom edge |
+| `abuelo_happy.png` | 600 x 760 | Don Chuy (Chapter 2), bust, happy, cut off at the bottom edge |
+| `abuelo_ok.png` | 600 x 760 | Don Chuy (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `abuelo_mad.png` | 600 x 760 | Don Chuy (Chapter 2), bust, angry, cut off at the bottom edge |
+| `nurse_happy.png` | 600 x 760 | Renee (Chapter 2), bust, happy, cut off at the bottom edge |
+| `nurse_ok.png` | 600 x 760 | Renee (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `nurse_mad.png` | 600 x 760 | Renee (Chapter 2), bust, angry, cut off at the bottom edge |
+| `cabbie_happy.png` | 600 x 760 | Sal (Chapter 2), bust, happy, cut off at the bottom edge |
+| `cabbie_ok.png` | 600 x 760 | Sal (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `cabbie_mad.png` | 600 x 760 | Sal (Chapter 2), bust, angry, cut off at the bottom edge |
+| `plow_happy.png` | 600 x 760 | Moose (Chapter 2), bust, happy, cut off at the bottom edge |
+| `plow_ok.png` | 600 x 760 | Moose (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `plow_mad.png` | 600 x 760 | Moose (Chapter 2), bust, angry, cut off at the bottom edge |
+| `sleepless_happy.png` | 600 x 760 | Edith (Chapter 2), bust, happy, cut off at the bottom edge |
+| `sleepless_ok.png` | 600 x 760 | Edith (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `sleepless_mad.png` | 600 x 760 | Edith (Chapter 2), bust, angry, cut off at the bottom edge |
+| `groom_happy.png` | 600 x 760 | Karim (Chapter 2), bust, happy, cut off at the bottom edge |
+| `groom_ok.png` | 600 x 760 | Karim (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `groom_mad.png` | 600 x 760 | Karim (Chapter 2), bust, angry, cut off at the bottom edge |
+| `florist_happy.png` | 600 x 760 | Yara (Chapter 2), bust, happy, cut off at the bottom edge |
+| `florist_ok.png` | 600 x 760 | Yara (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `florist_mad.png` | 600 x 760 | Yara (Chapter 2), bust, angry, cut off at the bottom edge |
+| `uncle_happy.png` | 600 x 760 | Uncle Fadi (Chapter 2), bust, happy, cut off at the bottom edge |
+| `uncle_ok.png` | 600 x 760 | Uncle Fadi (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `uncle_mad.png` | 600 x 760 | Uncle Fadi (Chapter 2), bust, angry, cut off at the bottom edge |
+| `violin_happy.png` | 600 x 760 | Noor (Chapter 2), bust, happy, cut off at the bottom edge |
+| `violin_ok.png` | 600 x 760 | Noor (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `violin_mad.png` | 600 x 760 | Noor (Chapter 2), bust, angry, cut off at the bottom edge |
+| `camera_happy.png` | 600 x 760 | Qiang (Chapter 2), bust, happy, cut off at the bottom edge |
+| `camera_ok.png` | 600 x 760 | Qiang (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `camera_mad.png` | 600 x 760 | Qiang (Chapter 2), bust, angry, cut off at the bottom edge |
+| `courier_happy.png` | 600 x 760 | Xiaoyu (Chapter 2), bust, happy, cut off at the bottom edge |
+| `courier_ok.png` | 600 x 760 | Xiaoyu (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `courier_mad.png` | 600 x 760 | Xiaoyu (Chapter 2), bust, angry, cut off at the bottom edge |
+| `brolly_happy.png` | 600 x 760 | Mr. Fan (Chapter 2), bust, happy, cut off at the bottom edge |
+| `brolly_ok.png` | 600 x 760 | Mr. Fan (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `brolly_mad.png` | 600 x 760 | Mr. Fan (Chapter 2), bust, angry, cut off at the bottom edge |
+| `runner_happy.png` | 600 x 760 | Jia (Chapter 2), bust, happy, cut off at the bottom edge |
+| `runner_ok.png` | 600 x 760 | Jia (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `runner_mad.png` | 600 x 760 | Jia (Chapter 2), bust, angry, cut off at the bottom edge |
+| `usher_happy.png` | 600 x 760 | Kei (Chapter 2), bust, happy, cut off at the bottom edge |
+| `usher_ok.png` | 600 x 760 | Kei (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `usher_mad.png` | 600 x 760 | Kei (Chapter 2), bust, angry, cut off at the bottom edge |
+| `tickets_happy.png` | 600 x 760 | Hana (Chapter 2), bust, happy, cut off at the bottom edge |
+| `tickets_ok.png` | 600 x 760 | Hana (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `tickets_mad.png` | 600 x 760 | Hana (Chapter 2), bust, angry, cut off at the bottom edge |
+| `rival_happy.png` | 600 x 760 | The Adequate Dai (Chapter 2), bust, happy, cut off at the bottom edge |
+| `rival_ok.png` | 600 x 760 | The Adequate Dai (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `rival_mad.png` | 600 x 760 | The Adequate Dai (Chapter 2), bust, angry, cut off at the bottom edge |
+| `critic_happy.png` | 600 x 760 | Ito (Chapter 2), bust, happy, cut off at the bottom edge |
+| `critic_ok.png` | 600 x 760 | Ito (Chapter 2), bust, neutral, cut off at the bottom edge |
+| `critic_mad.png` | 600 x 760 | Ito (Chapter 2), bust, angry, cut off at the bottom edge |
+| `piece_rice.png` | 240 x 180 | white rice, a small handful (Chapter 2) |
+| `piece_beans.png` | 240 x 180 | black beans, a small handful (Chapter 2) |
+| `piece_corn.png` | 240 x 180 | corn, a small handful (Chapter 2) |
+| `piece_salsa.png` | 240 x 180 | tomato salsa, a small handful (Chapter 2) |
+| `piece_cheese.png` | 240 x 180 | grated cheese, a small handful (Chapter 2) |
+| `piece_jalapeno.png` | 240 x 180 | sliced jalapeño, a small handful (Chapter 2) |
+| `piece_cilantro.png` | 240 x 180 | chopped herbs, a small handful (Chapter 2) |
+| `piece_sourcream.png` | 240 x 180 | sour cream, a small handful (Chapter 2) |
+| `piece_hotsauce.png` | 240 x 180 | hot sauce, a small handful (Chapter 2) |
+| `piece_crackers.png` | 240 x 180 | crackers, a small handful (Chapter 2) |
+| `piece_cream.png` | 240 x 180 | cream, a small handful (Chapter 2) |
+| `piece_lemon.png` | 240 x 180 | lemon, a small handful (Chapter 2) |
+| `piece_chili.png` | 240 x 180 | red chili, a small handful (Chapter 2) |
+| `piece_hummus.png` | 240 x 180 | hummus, a small handful (Chapter 2) |
+| `piece_tabbouleh.png` | 240 x 180 | tabbouleh, a small handful (Chapter 2) |
+| `piece_falafel.png` | 240 x 180 | falafel, a small handful (Chapter 2) |
+| `piece_olives.png` | 240 x 180 | olives, a small handful (Chapter 2) |
+| `piece_pita.png` | 240 x 180 | pita bread, a small handful (Chapter 2) |
+| `piece_baba.png` | 240 x 180 | smoky eggplant dip, a small handful (Chapter 2) |
+| `piece_dolma.png` | 240 x 180 | stuffed vine leaves, a small handful (Chapter 2) |
+| `piece_beetdip.png` | 240 x 180 | beet dip, a small handful (Chapter 2) |
+| `piece_halloumi.png` | 240 x 180 | grilled halloumi, a small handful (Chapter 2) |
+| `piece_almonds.png` | 240 x 180 | almonds, a small handful (Chapter 2) |
+| `piece_dates.png` | 240 x 180 | dates, a small handful (Chapter 2) |
+| `piece_garlic.png` | 240 x 180 | garlic, a small handful (Chapter 2) |
+| `piece_ginger.png` | 240 x 180 | ginger, a small handful (Chapter 2) |
+| `piece_shrimp.png` | 240 x 180 | shrimp, a small handful (Chapter 2) |
+| `piece_bokchoy.png` | 240 x 180 | greens, a small handful (Chapter 2) |
+| `piece_mushroom.png` | 240 x 180 | mushrooms, a small handful (Chapter 2) |
+| `piece_scallion.png` | 240 x 180 | scallions, a small handful (Chapter 2) |
+| `piece_tofu.png` | 240 x 180 | tofu, a small handful (Chapter 2) |
+| `piece_pepper.png` | 240 x 180 | bell pepper, a small handful (Chapter 2) |
+| `piece_noodles.png` | 240 x 180 | ramen noodles, a small handful (Chapter 2) |
+| `piece_pork.png` | 240 x 180 | braised pork, a small handful (Chapter 2) |
+| `piece_fishcake.png` | 240 x 180 | swirled fish cake, a small handful (Chapter 2) |
+| `piece_bamboo.png` | 240 x 180 | bamboo shoots, a small handful (Chapter 2) |
+| `piece_nori.png` | 240 x 180 | seaweed, a small handful (Chapter 2) |
+| `piece_soy.png` | 240 x 180 | soy broth, a small handful (Chapter 2) |
+| `piece_salt.png` | 240 x 180 | salt broth, a small handful (Chapter 2) |
+| `piece_miso.png` | 240 x 180 | miso broth, a small handful (Chapter 2) |
+| `piece_radish.png` | 240 x 180 | radish, a small handful (Chapter 2) |
+| `piece_beet.png` | 240 x 180 | beet, a small handful (Chapter 2) |
+| `piece_sprout.png` | 240 x 180 | a seedling, a small handful (Chapter 2) |
+| `piece_tomatosoup.png` | 240 x 180 | a bowl of tomato soup |
+| `piece_noodlesoup.png` | 240 x 180 | a bowl of chicken noodle soup |
+| `piece_chowder.png` | 240 x 180 | a bowl of corn chowder |
+| `piece_blackbean.png` | 240 x 180 | a bowl of black bean soup |
+| `piece_mushsoup.png` | 240 x 180 | a bowl of mushroom soup |
+| `piece_oldpot.png` | 240 x 180 | a bowl of the pot from 1961 |
+| `pot.png` | 520 x 460 | one of Dot's pots, from above, empty (the soup goes in the middle, 170 across) |
+| `platter.png` | 800 x 800 | Layla's big mezze bowl from above, eight empty wedges |
+| `wok.png` | 960 x 840 | the wok from above, its handle to the left |
+| `ramen_bowl.png` | 760 x 760 | Sora's ramen bowl from above, empty |
+| `bed.png` | 316 x 256 | a raised garden bed from above: dark soil in a wooden frame |
+| `tray2.png` | 252 x 208 | a shallow steel tray from above, for Marisol's line |
+| `bowl_small.png` | 340 x 340 | a small empty bowl from above, for the line |
+| `ico_salt.png` | 160 x 180 | a salt shaker |
+| `ico_stock.png` | 160 x 180 | a jug of stock |
+| `ico_spoon.png` | 160 x 180 | a wooden spoon |
+| `ico_ladle.png` | 160 x 180 | a soup ladle |
+| `snail.png` | 180 x 140 | a snail, very pleased with itself |
+| `flame.png` | 180 x 200 | a burner flame |
+| `room_cobb.png` | 2560 x 1440 | Cobb's greenhouse, looking out from the counter: glass walls, rows of plants, dry hills outside |
+| `room_marisol.png` | 2560 x 1440 | Marisol's counter in the old train station: arches, a big clock and the board (customers walk along the top half) |
+| `room_dot.png` | 2560 x 1440 | Dot's all-night diner: red booths, dark windows with snow falling and a neon sign |
+| `room_layla.png` | 2560 x 1440 | Layla's courtyard at dusk: arches, a fountain, strings of lights and long tables |
+| `room_luo.png` | 2560 x 1440 | Luo Min's kitchen studio at the TV station: a weather map, studio lights and a small audience |
+| `room_sora.png` | 2560 x 1440 | Sora's little theater, seen from the stage counter: red curtains, gold trim, rows of seats and a spotlight |
+| `top_cobb.png` | 2560 x 1440 | Cobb's greenhouse bench from above: planks on the left, a gravel bed for the planters on the right |
+| `top_dot.png` | 2560 x 1440 | Dot's stove from above: tiles on the left, a steel range for four pots on the right |
+| `top_layla.png` | 2560 x 1440 | Layla's table from above: a plum cloth, with a board for the dishes on the right |
+| `top_luo.png` | 2560 x 1440 | Luo Min's range from above: dark tiles, with steel trays on the right |
+| `top_sora.png` | 2560 x 1440 | Sora's stage table from above: dark velvet, with a prop tray for the burners on the right |

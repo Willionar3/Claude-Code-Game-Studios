@@ -581,3 +581,803 @@
   tool: "tools/bake-art.js, from art.js, written by Claude Code"
   date: 2026-12-23
   ships: true
+- path: assets/art/abuelo_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/abuelo_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/abuelo_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/bed.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/biker_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/biker_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/biker_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/bowl_small.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/brolly_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/brolly_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/brolly_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/cabbie_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/cabbie_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/cabbie_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/camera_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/camera_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/camera_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/courier_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/courier_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/courier_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/critic_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/critic_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/critic_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/dot_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/dot_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/dot_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/fixer_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/fixer_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/fixer_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/flame.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/florist_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/florist_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/florist_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/groom_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/groom_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/groom_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/hiker_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/hiker_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/hiker_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ico_ladle.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ico_salt.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ico_spoon.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ico_stock.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/layla_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/layla_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/layla_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/luo_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/luo_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/luo_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/mail_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/mail_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/mail_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/marisol_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/marisol_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/marisol_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/nurse2_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/nurse2_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/nurse2_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/nurse_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/nurse_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/nurse_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/painter_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/painter_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/painter_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_almonds.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_baba.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_bamboo.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_beans.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_beet.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_beetdip.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_blackbean.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_bokchoy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_cheese.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_chili.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_chowder.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_cilantro.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_corn.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_crackers.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_cream.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_dates.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_dolma.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_falafel.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_fishcake.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_garlic.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_ginger.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_halloumi.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_hotsauce.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_hummus.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_jalapeno.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_lemon.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_miso.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_mushroom.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_mushsoup.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_noodles.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_noodlesoup.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_nori.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_oldpot.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_olives.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_pepper.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_pita.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_pork.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_radish.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_rice.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_salsa.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_salt.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_scallion.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_shrimp.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_sourcream.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_soy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_sprout.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_tabbouleh.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_tofu.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/piece_tomatosoup.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/platter.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/plow_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/plow_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/plow_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/pot.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ramen_bowl.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ranger_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ranger_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/ranger_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/rival_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/rival_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/rival_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/room_cobb.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/room_dot.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/room_layla.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/room_luo.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/room_marisol.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/room_sora.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/runner_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/runner_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/runner_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/sleepless_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/sleepless_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/sleepless_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/snail.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/sora_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/sora_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/sora_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/tickets_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/tickets_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/tickets_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/top_cobb.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/top_dot.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/top_layla.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/top_luo.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/top_sora.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/tray2.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/uncle_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/uncle_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/uncle_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/usher_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/usher_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/usher_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/violin_happy.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/violin_mad.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/violin_ok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
+- path: assets/art/wok.png
+  origin: code
+  tool: "tools/bake-art.js, from art2.js, written by Claude Code"
+  date: 2026-12-23
+  ships: true
