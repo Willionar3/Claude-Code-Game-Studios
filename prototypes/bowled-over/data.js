@@ -22,7 +22,7 @@ const ING = {
   vinaigrette: { name: 'Vinaigrette', day: 4, price: 0.5, kind: 'dress',  col: 'gold',  bottle: true },
 };
 const TRAYS = Object.keys(ING).filter(k => !ING[k].bottle), BOTTLES = ['ranch', 'vinaigrette'];
-const KEYS = { lettuce: 'Digit1', tomato: 'Digit2', cucumber: 'Digit3', crouton: 'Digit4', carrot: 'Digit5', avocado: 'Digit6', feta: 'KeyQ', onion: 'KeyW', chicken: 'KeyE', kale: 'KeyR', egg: 'KeyT', strawberry: 'KeyY', ranch: 'KeyA', vinaigrette: 'KeyS' };
+const KEYS = { lettuce: 'Digit1', tomato: 'Digit2', cucumber: 'Digit3', crouton: 'Digit4', carrot: 'KeyQ', avocado: 'KeyW', feta: 'KeyE', onion: 'KeyR', chicken: 'KeyA', kale: 'KeyS', egg: 'KeyD', strawberry: 'KeyF', ranch: 'KeyZ', vinaigrette: 'KeyX' }; // laid out as the kitchen's grid is
 const LAST_DAY = 12, RETRY_DAY = 8;
 
 // hello before an order, happy, meh, mad
@@ -99,7 +99,7 @@ const UPGRADES = [
 const TRICKS = {
   3:  { id: 'opening',   name: 'Grand opening', tip: 'Everyone is out to look. Expect a real rush at midday.' },
   4:  { id: 'war',       name: 'Price war', tip: 'MegaLeaf sells dollar salads. You can only charge 75%, so live on tips: be quick and exact.' },
-  5:  { id: 'mascot',    name: 'Sir Crispin', tip: 'Their crouton is stealing your line. Tap him three times to shoo him off.' },
+  5:  { id: 'mascot',    name: 'Sir Crispin', tip: 'Their crouton is stealing your line. Go to the front and tap him three times.' },
   6:  { id: 'heist',     name: 'The avocado heist', tip: 'They bought every avocado in town. When someone orders avocado, use CUCUMBER instead.' },
   7:  { id: 'reviews',   name: 'Fake reviews', tip: 'Everyone is watching you today. Good and bad bowls both count double for the street.' },
   8:  { id: 'jingle',    name: 'The jingle', tip: 'Their speakers drown out your customers. Read each order before the notes cover it.' },
@@ -240,7 +240,7 @@ const DEV = {
   idle: ['Do not mind me. I am loading.', 'If you see a seam in the wallpaper, no you do not.', 'I should have made a puzzle game.', 'That lamp took me nine hours.', 'Someone online said salads are not gameplay. I think about it daily.', 'There is no sky up there, by the way. I just never drew the ceiling.', 'The customers only have one shirt each. Be kind.', 'I gave everyone eyebrows. You are welcome.'],
   clean: ['Clean cuts! Bonus portion!', 'On the line. Show-off.'],
   shoo: ['Yes! Back in the toaster!', 'Be gone, bread!'],
-  stolen: ['The crouton took one! Tap him next time!'],
+  stolen: ['The crouton took one! Go out front and tap him next time!'],
   heist: ['No avocado! Use cucumber! Be cool about it!'],
   back: ["I'm back. Do not say anything. Their chairs were TOO good."],
   open: ['Doors open. Everyone act three-dimensional.', 'And we are live. No take-backs.', 'Showtime. I hope I saved.'],

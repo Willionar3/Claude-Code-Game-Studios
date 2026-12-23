@@ -93,7 +93,7 @@ function get(name) {
   return cache[name] || (cache[name] = render(name, 1.5));
 }
 function load() {
-  for (const n in defs) { const el = new Image(), r = img[n] = { el, ok: false }; el.onload = () => { r.ok = true; delete cache[n]; }; el.src = 'assets/art/' + n + '.png'; }
+  for (const n in defs) { const el = new Image(), r = img[n] = { el, ok: false }; el.onload = () => { r.ok = true; delete cache[n]; window.ART.loaded++; }; el.src = 'assets/art/' + n + '.png'; }
 }
 // draw with the anchor at (ax, ay) of the piece: 0.5,1 is its foot
 function draw(c, name, x, y, { s = 1, sx = 1, sy = 1, rot = 0, ax = 0.5, ay = 1, alpha = 1, flip = false } = {}) {
@@ -430,15 +430,55 @@ def('logo_bowl', 520, 350, 'the title bowl, tipped, with salad flying out', p =>
 function planks(p, x, y, w, h, n, a, b, line) { for (let i = 0; i < n; i++) { p.c.fillStyle = i % 2 ? a : b; p.c.fillRect(x + i * w / n, y, w / n + 1, h); } for (let i = 0; i <= n; i++) p.line([[x + i * w / n, y], [x + i * w / n + 1, y + h]], { w: 2.6, ink: line, t: false }); for (let i = 0; i < n * 2; i++) { const X = x + p.r() * w, Y = y + p.r() * h * 0.8; p.line(smooth([[X, Y], [X + 3, Y + 24], [X - 1, Y + 50]], false), { w: 2, ink: line }); } }
 function plant(p, x, y, s = 1) { for (const [a, b] of [[-34, -30], [-16, -56], [8, -62], [30, -36], [44, -14], [-46, -8]]) p.shape(smooth([[x, y], [x + a * 0.4 * s - b * 0.18 * s, y + b * 0.5 * s + a * 0.18 * s], [x + a * s, y + b * s], [x + a * 0.6 * s + b * 0.16 * s, y + b * 0.42 * s - a * 0.16 * s]]), { f: '#6fb04c', sh: '#4c8a37', d: [-3, -4], w: 3 }); p.shape([[x - 24 * s, y - 4], [x + 24 * s, y - 4], [x + 17 * s, y + 34 * s], [x - 17 * s, y + 34 * s]], { f: '#c8653f', sh: '#9c472a' }); }
 function lamp(p, x, h) { p.line([[x, 0], [x, h]], { w: 4, t: false }); p.flat(smooth([[x - 30, h + 34], [x + 30, h + 34], [x + 96, 400], [x - 96, 400]], true, 2), 'rgba(255,224,140,.13)'); p.shape(smooth([[x - 12, h], [x + 12, h], [x + 44, h + 38], [x - 44, h + 38]], true, 6), { f: '#e2733d', sh: '#b4502a' }); p.shape(ell(x, h + 42, 14, 9), { f: '#fff0b3', w: 3 }); }
-def('bg_shop', 1280, 440, 'inside your shop: warm wood; the street shows in the window at x 40-370, y 84-336', (p, c) => {
-  planks(p, 0, 0, 1280, 440, 16, '#d98f52', '#d28548', '#b36a35'); p.flat(rr(0, 0, 1280, 26, 0), '#8d4f29');
-  p.shape(rr(34, 78, 342, 264, 4), { f: '#aee0ea', w: 0 }); p.flat([[34, 78], [376, 78], [376, 200], [34, 200]], '#c5ebee'); p.flat([[34, 296], [376, 290], [376, 342], [34, 342]], '#b9b3a8');
-  p.shape(rr(556, 236, 390, 16, 3), { f: '#a8602f', sh: '#7f4420', d: [0, -5] });
-  for (const [x, f, s, h] of [[590, '#e8c14a', '#c4962b', 50], [636, '#b8483a', '#8e312a', 62], [684, '#7fb069', '#5b8c49', 46]]) { p.shape(rr(x - 19, 236 - h, 38, h, 7), { f, sh: s }); p.shape(rr(x - 21, 230 - h, 42, 12, 3), { f: '#efe6d3', w: 3 }); p.shape(rr(x - 13, 256 - h - 4, 26, 18, 3), { f: '#fffaf0', w: 2.2 }); }
-  plant(p, 760, 200, 0.9); for (let i = 0; i < 3; i++) p.shape(smooth([[826 + 0, 234 - i * 15], [918, 234 - i * 15], [902, 216 - i * 15], [842, 216 - i * 15]], true, 3), { f: '#f0e4cc', sh: '#d3bf9c', d: [0, -4], w: 3 });
-  lamp(p, 470, 34); lamp(p, 900, 26); plant(p, 1232, 356, 1.1);
+// The shop front is built in layers, back to front: bg_shop, megaleaf, window_frame, shop_tables,
+// the customers, then counter. The room's lines all run to one point (640, 250).
+def('bg_shop', 1280, 720, 'inside your shop, looking from the counter to the street: door on the left, a big window (the street shows at x 384-1164, y 130-372), tiled floor', (p, c) => {
+  const q = (pts, f) => p.flat(pts, f), VX = 640, VY = 250;
+  // floor tiles in perspective
+  q([[0, 430], [1280, 430], [1280, 720], [0, 720]], '#f1dfbb');
+  const Y = z => VY + 470 / z, X = (u, z) => VX + u / z, zs = []; for (let i = 0; i <= 9; i++) zs.push(1 + i * 0.172);
+  for (let i = 0; i < 9; i++) for (let j = -14; j < 14; j++) if ((i + j) % 2) q([[X(j * 128, zs[i]), Y(zs[i])], [X((j + 1) * 128, zs[i]), Y(zs[i])], [X((j + 1) * 128, zs[i + 1]), Y(zs[i + 1])], [X(j * 128, zs[i + 1]), Y(zs[i + 1])]], '#a8c088');
+  c.save(); c.globalAlpha = 0.4; for (const z of zs) p.line([[0, Y(z)], [1280, Y(z)]], { w: 2.2, ink: '#7f8f5f', t: false }); for (let j = -14; j <= 14; j++) p.line([[X(j * 128, 1), 720], [X(j * 128, 2.55), Y(2.55)]], { w: 2.2, ink: '#7f8f5f', t: false }); c.restore();
+  q([[470, 440], [1110, 440], [1220, 640], [330, 640]], 'rgba(255,252,225,.26)');
+  // back wall, ceiling and side walls
+  c.save(); c.beginPath(); c.rect(118, 80, 1064, 362); c.clip(); planks(p, 118, 80, 1064, 362, 15, '#dc9657', '#d38a4b', '#b8713b'); c.restore();
+  q([[0, 0], [1280, 0], [1182, 86], [118, 86]], '#8a4e2a'); for (const x of [0, 260, 520, 780, 1040, 1280]) p.line([[x, 0], [VX + (x - VX) * 0.83, 86]], { w: 5, ink: '#6b3a1d', t: false });
+  p.shape([[-10, -4], [118, 84], [118, 442], [-10, 536]], { f: '#c67f43', sh: '#a96732', d: [-8, 0], w: 4 }); p.shape([[1290, -4], [1182, 84], [1182, 442], [1290, 536]], { f: '#c67f43', sh: '#a96732', d: [8, 0], w: 4 });
+  // leafy green panelling along the bottom of the walls
+  p.shape([[118, 378], [1182, 378], [1182, 442], [118, 442]], { f: '#6f9a57', sh: '#557b41', d: [0, -8], w: 4 }); for (let x = 398; x < 1150; x += 96) p.shape(rr(x, 392, 78, 36, 4), { f: '#7fab64', sh: '#5f874a', d: [-3, -3], w: 2.6 });
+  p.shape([[-10, 442], [118, 378], [118, 442], [-10, 536]], { f: '#5f874a', w: 4 }); p.shape([[1290, 442], [1182, 378], [1182, 442], [1290, 536]], { f: '#5f874a', w: 4 });
+  // the street through the big window
+  q([[384, 130], [1164, 130], [1164, 372], [384, 372]], '#bfe8ee'); for (const [x, y, r] of [[470, 176, 26], [502, 168, 32], [540, 180, 24], [720, 156, 20], [748, 152, 26]]) q(ell(x, y, r * 1.5, r * 0.62), '#e6f7f7');
+  for (const [x, w, h, f, g] of [[384, 90, 120, '#d9b59a', '#f4e3c4'], [476, 74, 160, '#c9a0a0', '#f4e3c4'], [604, 96, 142, '#d6c08c', '#fff1cd'], [702, 120, 112, '#bfa6b8', '#f4e3c4']]) { p.shape(rr(x, 340 - h, w, h, 2), { f, w: 2.6, ink: '#8b6f68' }); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) q(rr(x + 14 + i * (w - 46), 354 - h + j * 40, 18, 24, 2), g); }
+  q([[384, 336], [1164, 336], [1164, 372], [384, 372]], '#a9a4a0'); q([[384, 334], [1164, 334], [1164, 342], [384, 342]], '#d8d0c2');
+  // the door the line comes in by
+  p.shape(rr(150, 122, 184, 320, 6), { f: '#4f7a3c', sh: '#3a5c2b', d: [-5, -5], w: 5 }); p.shape(rr(174, 148, 136, 192, 5), { f: '#d3f0f1', sh: '#a9dbe0', d: [-10, -14] }); p.line([[196, 312], [270, 176]], { w: 9, ink: '#effbfb' }); p.shape(rr(174, 356, 136, 64, 4), { f: '#5f8f49', sh: '#446b33', d: [-4, -4], w: 3 }); p.shape(ell(320, 306, 7), { f: '#f5c94a', w: 3 });
+  p.line([[214, 176], [242, 160], [270, 176]], { w: 3 }); p.shape(rr(200, 176, 86, 40, 6), { f: '#fff3d0', sh: '#e0c996', d: [0, -4], w: 3.4 }); c.fillStyle = '#c8402f'; c.font = '900 24px sans-serif'; c.textAlign = 'center'; c.fillText('OPEN', 243, 205);
+  // corners
+  p.shape(rr(1196, 250, 78, 12, 3), { f: '#8d4f29', w: 3 }); for (const [x, f, g, h] of [[1212, '#b8483a', '#8e312a', 44], [1246, '#e8c14a', '#c4962b', 36]]) { p.shape(rr(x - 13, 250 - h, 28, h, 6), { f, sh: g, w: 3 }); p.shape(rr(x - 15, 244 - h, 32, 9, 3), { f: '#efe6d3', w: 2.6 }); }
+  plant(p, 76, 470, 1.25); plant(p, 1212, 452, 1.15); lamp(p, 362, 66); lamp(p, 1168, 60);
 });
-def('window_frame', 380, 320, 'the shop window frame, open in the middle (300 x 224 at 40, 44)', p => { const o = rr(12, 14, 356, 292, 8), c = p.c; c.save(); c.beginPath(); c.rect(0, 0, 380, 320); c.rect(330, 44, -290, 226); c.clip('evenodd'); p.shape(o, { f: '#f3dfb6', sh: '#cfae76', d: [-4, -6] }); c.restore(); p.line([[40, 44], [330, 44], [331, 270], [40, 270], [40, 44]], { w: 4, t: false }); p.shape(rr(2, 290, 376, 22, 5), { f: '#f3dfb6', sh: '#cfae76', d: [0, -7] }); });
+def('window_frame', 800, 266, 'the big shop window: frame, one upright bar and a neon bowl; the panes are open (20-214 and 234-780 across, 14-240 down)', (p, c) => {
+  c.save(); c.beginPath(); c.rect(0, 0, 800, 266); c.rect(214, 14, -194, 226); c.rect(780, 14, -546, 226); c.clip('evenodd'); p.shape(rr(4, 2, 792, 252, 6), { f: '#4f7a3c', sh: '#3a5c2b', d: [-4, -5] }); c.restore();
+  for (const [a, b] of [[20, 214], [234, 780]]) p.line([[a, 14], [b, 14], [b, 240], [a, 240], [a, 14]], { w: 3.6, t: false });
+  for (const [a, b] of [[40, 90], [262, 330], [700, 764]]) p.flat([[a, 236], [a + 22, 236], [b + 40, 18], [b + 18, 18]], 'rgba(255,255,255,.2)');
+  p.shape(rr(0, 240, 800, 22, 5), { f: '#f3dfb6', sh: '#cfae76', d: [0, -7] });
+  const neon = (l, k) => { p.line(l, { w: 11, ink: k + '55', t: false }); p.line(l, { w: 4.5, ink: k, t: false }); }; neon(smooth([[62, 120], [80, 164], [117, 176], [154, 164], [172, 120]], false), '#ff8a3c'); neon([[54, 118], [180, 118]], '#ff8a3c'); neon(smooth([[84, 108], [78, 78], [104, 60], [116, 84], [112, 108]], false), '#5fd35a'); neon(ell(140, 90, 16), '#ff5a6a');
+});
+function chair(p, x, y, s, side) { // side: -1 its back is on the left, 1 on the right
+  const X = a => x + a * s * side, Y = a => y + a * s, wood = { f: '#b86f3a', sh: '#8d4f29', d: [-3, -4], w: 3.2 };
+  for (const [a, b] of [[-24, -2], [22, 6], [28, -8]]) p.shape([[X(a - 4), Y(-54)], [X(a + 4), Y(-54)], [X(a + 3), Y(b)], [X(a - 3), Y(b)]], wood);
+  p.shape([[X(24), Y(-54)], [X(32), Y(-60)], [X(42), Y(-138)], [X(33), Y(-140)]], wood); p.shape([[X(10), Y(-64)], [X(17), Y(-66)], [X(25), Y(-146)], [X(17), Y(-146)]], wood);
+  for (const h of [-134, -108]) p.shape([[X(18), Y(h - 12)], [X(41), Y(h - 6)], [X(39), Y(h + 10)], [X(16), Y(h + 5)]], wood);
+  p.shape(smooth([[X(-34), Y(-54)], [X(-10), Y(-66)], [X(28), Y(-64)], [X(36), Y(-52)], [X(10), Y(-44)], [X(-24), Y(-44)]]), { f: '#79a85c', sh: '#557b41', d: [0, -5], w: 3.4 });
+}
+function table(p, x, y, s, top) {
+  p.flat(ell(x, y, 118 * s, 20 * s), 'rgba(70,50,20,.2)'); chair(p, x - 124 * s, y - 14 * s, s, -1); chair(p, x + 124 * s, y - 14 * s, s, 1);
+  p.shape(smooth([[x - 44 * s, y], [x - 8 * s, y - 16 * s], [x + 8 * s, y - 16 * s], [x + 44 * s, y], [x, y + 9 * s]]), { f: '#8d4f29', sh: '#6b3a1d', w: 3.4 }); p.shape(rr(x - 9 * s, y - 90 * s, 18 * s, 82 * s, 3), { f: '#a8602f', sh: '#7f4420', d: [-4, 0], w: 3.4 });
+  p.shape(ell(x, y - 90 * s, 100 * s, 28 * s), { f: '#8d4f29', w: 3.8 }); p.shape(ell(x, y - 100 * s, 100 * s, 28 * s), { f: '#efc07c', sh: '#d39a55', d: [-6 * s, -5 * s], w: 3.8 });
+  if (top === 'plant') plant(p, x, y - 126 * s, 0.5 * s); else { p.shape(rr(x - 22 * s, y - 132 * s, 18 * s, 30 * s, 4), { f: '#e8c14a', sh: '#c4962b', w: 2.8 }); p.shape(rr(x + 4 * s, y - 122 * s, 26 * s, 20 * s, 3), { f: '#fffaf0', sh: '#d9ceb8', w: 2.8 }); }
+}
+def('shop_tables', 1280, 420, 'your tables and chairs, smaller toward the back (its top edge sits at y 240 in the room)', p => { for (const [x, y, s, t] of [[590, 232, 0.6, 'plant'], [842, 234, 0.6, ''], [1086, 232, 0.6, 'plant'], [716, 330, 0.92, ''], [1050, 336, 0.92, 'plant']]) table(p, x, y, s, t); });
 function store(p, c, soon) {
   p.shape(rr(14, 40, 272, 176, 5), { f: '#eef8f8', sh: '#c3dfe1', d: [-6, 0] }); p.shape(rr(6, 24, 288, 54, 5), { f: soon ? '#cfd8d8' : '#1fa3a3', sh: soon ? '#a8b5b5' : '#14797d' });
   c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '900 35px sans-serif'; if (!soon) c.fillText('MegaLeaf', 158, 63); else { c.fillStyle = '#5b6868'; c.font = '900 25px sans-serif'; c.fillText('COMING SOON', 150, 60); }
@@ -448,7 +488,23 @@ function store(p, c, soon) {
 }
 def('megaleaf', 300, 220, 'the MegaLeaf shop across the street: cold teal and white', (p, c) => store(p, c, false));
 def('megaleaf_soon', 300, 220, 'the MegaLeaf shop before it opens, boarded up', (p, c) => store(p, c, true));
-def('counter', 1280, 330, 'your counter, seen from behind: the top edge, then the work surface', p => { p.c.fillStyle = '#a5622f'; p.c.fillRect(0, 20, 1280, 310); planks(p, 0, 44, 1280, 286, 7, '#b87238', '#b06a33', '#8a4d22'); p.shape([[-20, 6], [1300, 6], [1300, 46], [-20, 46]], { f: '#edbd78', sh: '#c98f4b', d: [0, -12], w: 5 }); });
+def('counter', 1280, 250, 'your counter from behind, with the register and tip jar standing on it (the wooden top starts 130 down)', (p, c) => {
+  p.c.save(); p.c.beginPath(); p.c.rect(0, 130, 1280, 120); p.c.clip(); p.c.fillStyle = '#e3ab66'; p.c.fillRect(0, 130, 1280, 120); for (let i = 0; i < 26; i++) { const x = p.r() * 1280, y = 164 + p.r() * 70; p.line(smooth([[x, y], [x + 60, y + 4], [x + 130, y]], false), { w: 2.6, ink: '#c78d4a' }); } p.c.restore();
+  p.shape([[-20, 130], [1300, 130], [1300, 152], [-20, 152]], { f: '#f6cf93', sh: '#cf9650', d: [0, -7], w: 5 });
+  p.shape(rr(16, 92, 176, 112, 10), { f: '#5b6b75', sh: '#414e57', d: [-7, -9], w: 4.4 }); p.shape([[34, 96], [174, 96], [160, 52], [48, 52]], { f: '#6d7f8a', sh: '#4f5e68', d: [-5, -5], w: 4 }); p.shape(rr(46, 12, 116, 46, 6), { f: '#3a474f', sh: '#2a343a', w: 4 }); p.shape(rr(56, 20, 96, 28, 4), { f: '#a8e07a', sh: '#7fbf55', d: [-4, -4], w: 3 }); c.fillStyle = '#24401a'; c.font = '900 20px monospace'; c.textAlign = 'center'; c.fillText('SALAD', 104, 41);
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) p.shape(rr(60 + i * 19 - j * 3, 62 + j * 16, 14, 10, 2), { f: ['#fff3d0', '#f0b35a', '#fff3d0', '#8fd05f', '#fff3d0'][i], w: 2 }); p.shape(rr(32, 128, 144, 56, 5), { f: '#6d7f8a', sh: '#4f5e68', d: [-4, -5], w: 3.4 }); p.shape(rr(90, 148, 30, 10, 4), { f: '#e7edf0', w: 2.6 });
+  p.shape(smooth([[212, 116], [262, 116], [268, 140], [264, 196], [210, 196], [206, 140]], true, 5), { f: 'rgba(222,243,244,.85)', sh: 'rgba(170,210,214,.9)', d: [-6, 0], w: 4 }); p.shape(ell(237, 114, 27, 7), { f: '#eef9f9', w: 3.4 }); for (const [x, y, f] of [[224, 184, '#f7c840'], [246, 186, '#f7c840'], [236, 172, '#f7c840']]) p.shape(ell(x, y, 12, 8), { f, sh: '#d3962a', w: 2.6 }); p.shape([[222, 160], [250, 152], [254, 166], [226, 174]], { f: '#8fc765', sh: '#5f9a45', w: 2.6 }); p.shape(rr(215, 134, 44, 18, 3), { f: '#fffaf0', w: 2.4 }); c.fillStyle = '#c8402f'; c.font = '900 13px sans-serif'; c.fillText('TIPS', 237, 148);
+});
+// The kitchen is seen from straight above: a tiled worktop on the left, a steel frame of trays on the right.
+def('bg_kitchen', 1280, 720, 'your kitchen worktop from straight above: pale tiles on the left, a steel frame for a 4 by 4 grid of trays on the right (from x 606)', (p, c) => {
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) { c.fillStyle = (i + j) % 2 ? '#f7ecd2' : '#e6eed0'; c.fillRect(i * 80 - 20, j * 80 + 4, 80, 80); } c.save(); c.globalAlpha = 0.55; for (let i = 0; i < 8; i++) p.line([[i * 80 + 60, 0], [i * 80 + 60, 720]], { w: 2.4, ink: '#b9bf97', t: false }); for (let j = 0; j < 9; j++) p.line([[0, j * 80 + 4], [606, j * 80 + 4]], { w: 2.4, ink: '#b9bf97', t: false }); c.restore();
+  p.shape([[-10, 620], [606, 620], [606, 730], [-10, 730]], { f: '#dfa765', sh: '#c08a4a', d: [0, 8], w: 4 }); for (let i = 0; i < 9; i++) { const x = p.r() * 480, y = 640 + p.r() * 66; p.line(smooth([[x, y], [x + 50, y + 3], [x + 110, y]], false), { w: 2.4, ink: '#c08a4a' }); }
+  p.flat([[592, 0], [608, 0], [608, 720], [592, 720]], 'rgba(70,60,30,.16)'); p.shape(rr(606, 40, 690, 700, 12), { f: '#cfd9dd', sh: '#a9b7be', d: [-6, -6], w: 5 }); for (const [x, y] of [[612, 46]]) p.shape(ell(x + 1, y + 2, 3), { f: '#8b98a0', w: 0 });
+});
+def('bin_top', 158, 128, 'an ingredient tray from straight above, empty', p => { p.shape(rr(3, 3, 152, 122, 13), { f: '#eef3f5', sh: '#b3c0c7', d: [-4, -5] }); p.shape(rr(13, 13, 132, 100, 10), { f: '#75848e', sh: '#56646d', d: [6, 9], w: 3.2 }); });
+def('bin_lid', 158, 158, 'a closed steel lid, over a tray you have not unlocked yet', p => { p.shape(rr(3, 3, 152, 150, 13), { f: '#dfe7ea', sh: '#b3c0c7', d: [-5, -6] }); p.shape(rr(17, 17, 124, 122, 9), { f: '#d3dde1', sh: '#bccacf', d: [4, 5], w: 2.6, ink: '#8b98a0' }); p.shape(rr(50, 68, 58, 20, 9), { f: '#8b98a0', sh: '#66737b', d: [0, -5], w: 3.4 }); });
+def('board_round', 500, 390, 'a round wooden serving board with its handle to the left, from above (the bowl stands on it)', p => { const o = smooth([[10, 195], [18, 168], [70, 164], [126, 154], [148, 98], [204, 34], [298, 8], [396, 36], [470, 110], [490, 195], [470, 280], [396, 354], [298, 382], [204, 356], [148, 292], [126, 236], [70, 226], [18, 222]]); p.flat(o.map(([x, y]) => [x + 5, y + 8]), 'rgba(80,60,30,.25)'); p.shape(o, { f: '#dfae6c', sh: '#b9803f', d: [-7, -9], w: 4.6 }); for (const [x, y, w] of [[180, 90, 120], [330, 70, 90], [160, 300, 100], [350, 330, 80], [60, 196, 60]]) p.line(smooth([[x, y], [x + w / 2, y + 5], [x + w, y]], false), { w: 3, ink: '#c08b4a' }); p.shape(ell(36, 195, 10), { f: '#e6eed0', w: 3.4 }); });
+def('bowl_top', 360, 360, 'the bowl from straight above, empty', p => { p.flat(ell(186, 190, 170, 168), 'rgba(80,50,20,.28)'); p.shape(ell(180, 180, 170, 168), { f: '#cf8c4a', sh: '#a5672f', d: [-7, -9], w: 5 }); p.shape(ell(180, 180, 147, 145), { f: '#935b2e', sh: '#6d3e1b', d: [9, 12], w: 4 }); for (const [r, a, b] of [[158, 3.5, 4.6], [159, 0.4, 1.3], [120, 0.3, 1.2], [104, 0.5, 1.1]]) p.line(ell(180, 180, r, r * 0.985, 0, a, b), { w: 3, ink: r > 140 ? '#a5672f' : '#7a4823' }); });
 def('bg_street', 1280, 720, 'the street at dusk: your warm shop on the left, MegaLeaf on the right', (p, c) => {
   const g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#3d3a6b'); g.addColorStop(0.55, '#c8637a'); g.addColorStop(1, '#f5b06a'); c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
   p.flat(smooth([[-20, 470], [60, 330], [170, 350], [240, 270], [360, 310], [470, 240], [610, 300], [720, 250], [860, 310], [980, 230], [1120, 300], [1300, 260], [1300, 520], [-20, 520]], true, 1), '#5d3b66');
@@ -476,5 +532,5 @@ def('bg_legion', 1280, 720, 'the Legion of Bowls: five hooded figures and one em
   [140, 340, 540, 740, 940, 1140].forEach((x, i) => { const y = 536 - Math.sin((x + 60) / 1400 * Math.PI) * 14, col = [['#c98544', '#f08a2c'], ['#c98544', '#8fd05f'], ['#d8d2c4', '#e2733d'], ['#b8863a', '#f3dfb6'], ['#d5dde2', '#fffdf6'], ['#b53030', '#f7c840']][i]; p.shape(ell(x, y, 52, 14), { f: col[1], w: 4 }); p.shape(smooth([[x - 53, y + 2], [x, y + 15], [x + 53, y + 2], [x + 34, y + 42], [x, y + 48], [x - 34, y + 42]]), { f: col[0], sh: '#3a1d1a', d: [-8, -9], w: 4 }); });
 });
 
-window.ART = { defs, draw, get, load, render, PEOPLE, MOODS, INK, Pen, ell, smooth, rr, hash };
+window.ART = { loaded: 0, defs, draw, get, load, render, PEOPLE, MOODS, INK, Pen, ell, smooth, rr, hash };
 })();

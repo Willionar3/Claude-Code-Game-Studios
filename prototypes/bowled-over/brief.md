@@ -40,11 +40,13 @@ Second answers:
 
 On the brief: "okay for the names, bowled over is good, Megaleaf is good, and the player can also choose their own name"
 
+After play, on the layout (with two screenshots of Good Pizza, Great Pizza: its shop front, and its top-down kitchen): "One thing I'd like to change is the layout. The background should be a shop with depth, the second photo is the example I want. I'd also like the salad making to be in a seperate window in an organized kitchen with a top down look, the first photo is the example"
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you.
 
 **Genre:** Cooking and shop sim (management-tycoon)
 
-**Controls:** Mouse or touch: tap ingredients to build bowls, swipe to chop. Keys on a computer: number and letter keys add ingredients, Space serves, P pauses, M mutes.
+**Controls:** Mouse or touch: take the order in the shop, press Make it, tap trays in the kitchen to build the bowl, Serve; swipe to chop. Keys on a computer: 1-4, Q-R, A-F and Z, X add ingredients, Space makes and serves, Tab changes room, V peeks, P pauses, M mutes.
 
 **Question:** Is juggling customers and shrinking prep bins fun for 12 days? *(guessed)*
 
@@ -56,7 +58,7 @@ On the brief: "okay for the names, bowled over is good, Megaleaf is good, and th
 - Look: hand-drawn 2D cartoon with wobbly ink outlines and exaggerated faces; your shop is warm wood and leafy greens; MegaLeaf is cold teal and white; the Legion gets dramatic spotlights and shadow. Every figure drawn, no emoji, no plain circles. *(guessed)*
 - Signature detail: the assistant sometimes appears as an unfinished sketch. *(guessed)*
 - References: Good Pizza, Great Pizza (the counter, riddle orders and characters).
-- View: 2D · Camera: fixed behind the counter. Every art piece is its own file, so a PNG can replace it by filename.
+- View: 2D · Camera: two rooms. The shop, from behind the counter, with depth: tiled floor, tables, a big window onto MegaLeaf. The kitchen, from straight above: the bowl on the left, an organized steel grid of trays on the right. Every art piece is its own file, so a PNG can replace it by filename.
 
 ## First minute
 *(guessed)* Dev greets you, complaining about the tutorial budget. You swipe-chop lettuce together and open the doors. A clear order comes first, then a riddle. Then the lettuce runs out with someone waiting: chop it yourself, or send Dev?
@@ -66,7 +68,7 @@ On the brief: "okay for the names, bowled over is good, Megaleaf is good, and th
 
 ## Core loop
 - Morning: you and Dev chop against the clock; ingredients are free.
-- Day: read the order, tap the bowl together and get paid for speed and correctness.
+- Day: read the order in the shop, go to the kitchen, tap the bowl together, serve it back in the shop and get paid for speed and correctness.
 - Bins run low: chop it yourself while customers wait, or send Dev, who is slower but lets you keep serving.
 - Night: leftovers spoil, you buy upgrades, and the story moves on.
 
@@ -76,6 +78,7 @@ On the brief: "okay for the names, bowled over is good, Megaleaf is good, and th
 ## Features
 - [x] Tap-to-build bowls, with clear and riddle orders
 - [x] Patience meter and a visible line
+- [x] Two rooms: the shop front with depth, and a top-down kitchen
 - [x] Swipe chopping, in the morning and mid-day
 - [x] Dev: helps, jokes, and complains about being upgraded
 - [x] 12 days, with new ingredients along the way (about 4 growing to 14)

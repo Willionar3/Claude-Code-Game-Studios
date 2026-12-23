@@ -3,10 +3,13 @@
 To replace a picture, save yours over the same filename in `assets/art/` and reload the game.
 Nothing else has to change.
 
-- PNG, transparent background (the `bg_` pictures and `counter` fill their whole frame).
+- PNG, transparent background (only the `bg_` pictures fill their whole frame).
 - Keep each picture's shape (width to height). The size below is a good one; bigger works too.
 - People are busts that touch the bottom edge: the counter hides the rest. Draw the same person
   in all three moods, in the same place in the frame.
+- The shop is stacked back to front: `bg_shop`, `megaleaf`, `window_frame`, `shop_tables`, the
+  customers, `counter`. Keep the empty parts of each one transparent.
+- The kitchen (`bg_kitchen`, `bin_top`, `bin_lid`, `bowl_top`, `board_round`) is seen from straight above.
 - Style to match: hand-drawn 2D cartoon, wobbly dark-brown ink outlines, exaggerated faces, flat
   colour with one hard shadow. Your shop is warm wood and leafy greens; MegaLeaf is cold teal and white.
 
@@ -101,11 +104,17 @@ Nothing else has to change.
 | `padlock.png` | 160 x 180 | a padlock, on a tray MegaLeaf has emptied |
 | `note.png` | 120 x 140 | a teal music note from the MegaLeaf jingle |
 | `logo_bowl.png` | 1040 x 700 | the title bowl, tipped, with salad flying out |
-| `bg_shop.png` | 2560 x 880 | inside your shop: warm wood; the street shows in the window at x 40-370, y 84-336 |
-| `window_frame.png` | 760 x 640 | the shop window frame, open in the middle (300 x 224 at 40, 44) |
+| `bg_shop.png` | 2560 x 1440 | inside your shop, looking from the counter to the street: door on the left, a big window (the street shows at x 384-1164, y 130-372), tiled floor |
+| `window_frame.png` | 1600 x 532 | the big shop window: frame, one upright bar and a neon bowl; the panes are open (20-214 and 234-780 across, 14-240 down) |
+| `shop_tables.png` | 2560 x 840 | your tables and chairs, smaller toward the back (its top edge sits at y 240 in the room) |
 | `megaleaf.png` | 600 x 440 | the MegaLeaf shop across the street: cold teal and white |
 | `megaleaf_soon.png` | 600 x 440 | the MegaLeaf shop before it opens, boarded up |
-| `counter.png` | 2560 x 660 | your counter, seen from behind: the top edge, then the work surface |
+| `counter.png` | 2560 x 500 | your counter from behind, with the register and tip jar standing on it (the wooden top starts 130 down) |
+| `bg_kitchen.png` | 2560 x 1440 | your kitchen worktop from straight above: pale tiles on the left, a steel frame for a 4 by 4 grid of trays on the right (from x 606) |
+| `bin_top.png` | 316 x 256 | an ingredient tray from straight above, empty |
+| `bin_lid.png` | 316 x 316 | a closed steel lid, over a tray you have not unlocked yet |
+| `board_round.png` | 1000 x 780 | a round wooden serving board with its handle to the left, from above (the bowl stands on it) |
+| `bowl_top.png` | 720 x 720 | the bowl from straight above, empty |
 | `bg_street.png` | 2560 x 1440 | the street at dusk: your warm shop on the left, MegaLeaf on the right |
 | `bg_arena.png` | 2560 x 880 | the cook-off: a stage in the street with a crowd and bunting |
 | `bg_legion.png` | 2560 x 1440 | the Legion of Bowls: five hooded figures and one empty chair (second from the left) at a round table, lit from above |

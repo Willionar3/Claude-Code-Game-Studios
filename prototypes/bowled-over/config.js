@@ -56,7 +56,7 @@ window.CONFIG = {
   // MegaLeaf's tricks
   war_price: { value: 0.75, min: 0.3, max: 1, step: 0.05 },       // price war: share of your prices you can charge
   mascot_every: { value: 15, min: 5, max: 60, step: 1 },          // seconds between the mascot's visits
-  mascot_time: { value: 5.5, min: 2, max: 15, step: 0.5 },        // seconds until he steals someone
+  mascot_time: { value: 7.5, min: 2, max: 15, step: 0.5 },        // seconds until he steals someone
   jingle_every: { value: 9, min: 4, max: 30, step: 0.5 },         // seconds
   jingle_time: { value: 3.2, min: 1, max: 8, step: 0.2 },         // seconds the notes cover the order
   dev_back: { value: 0.45, min: 0.1, max: 0.9, step: 0.05 },      // when Dev comes back on the poaching day
