@@ -38,7 +38,7 @@ const FOLK = {
   punk:   { hello: ['Oi.', 'Down with the capitalist construct of lunch. However,'], happy: ['Love it, luv.', 'Sick bowl.'], meh: ['Sellout salad.'], mad: ['I respect the chaos. Not the bowl.'] },
   farmer: { hello: ['Howdy.', 'I probably grew this.'], happy: ['Did my crops proud!', 'Now that is a salad.'], meh: ['The cows would eat it.'], mad: ['That lettuce died for this?'] },
   rabbit: { hello: ["Don't ask about the suit."], happy: ['I felt something. Joy, maybe.', 'Worth taking the paws off.'], meh: ['About as good as my day.'], mad: ['Embarrassing bowl, and I wear this all day.'] },
-  influ:  { hello: ['Hey girl!', 'Wait, this can be a post.'], happy: ['Obsessed. Posting it.', 'This bowl has a face card.'], meh: ['I can fix it with a filter.'], mad: ['One star. With a dance.'] },
+  influ:  { hello: ['Hey girl!', 'Wait, this can be a post.'], happy: ['Obsessed. Posting it.', 'I can do promo! Paid, of course.'], meh: ['I can fix it with a filter.'], mad: ['One star. Me and my 3,000 followers won\'t be back.'] },
 };
 
 // Riddles. r is the recipe. A riddle can appear once all its ingredients are known, until its last day.
@@ -47,9 +47,9 @@ const RIDDLES = [
   { t: 'A salad with no leaves in it. Everything else you have, though.', r: { tomato: 1, cucumber: 1, ranch: 1 }, until: 1 },
   { t: 'What a clown wears on his nose, on a bed of leaves.', r: { tomato: 1, lettuce: 1 }, until: 14 },
   { t: 'Mostly water. Two scoops. Pour the white stuff on it.', r: { cucumber: 2, ranch: 1 } },
-  { t: 'Just leaves. Twice. I am being punished.', r: { lettuce: 2 }, until: 14 },
+  { t: 'Just leaves, twice. Consider it a punishment.', r: { lettuce: 2 }, until: 14 },
   { t: 'Toast, but make it healthy. No sauce.', r: { crouton: 1, lettuce: 1 }, until: 14 },
-  { t: 'Make it loud. Double the stale bread, white sauce so it goes down.', r: { crouton: 2, ranch: 1 } },
+  { t: 'Double up on the stale bread. White sauce to spice it up. I\'ll pass on the vegetables.', r: { crouton: 2, ranch: 1 } },
   { t: 'I want a sandwich, but someone dropped it: bread, tomato, lettuce, ranch.', r: { crouton: 1, tomato: 1, lettuce: 1, ranch: 1 } },
   { t: "A snowman's nose on a green field.", r: { carrot: 1, lettuce: 1 }, until: 14 },
   { t: 'A traffic light. One red, one orange, and lettuce for go.', r: { tomato: 1, carrot: 1, lettuce: 1 } },

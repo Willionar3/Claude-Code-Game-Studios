@@ -60,16 +60,16 @@ number	where	who	line	decision
 59	Chapter 1, customers, saying hello before an order	Bree	Hi besties!	replaced: Hey girl!
 60	Chapter 1, customers, saying hello before an order	Bree	Wait, is this the good light?	replaced: Wait, this can be a post.
 61	Chapter 1, customers, happy with the bowl	Bree	Obsessed. Posting it.	keep
-62	Chapter 1, customers, happy with the bowl	Bree	This bowl has a face card.	
-63	Chapter 1, customers, bowl is a bit off	Bree	I can fix it with a filter.	
-64	Chapter 1, customers, bowl is wrong	Bree	One star. With a dance.	
-65	Chapter 1, riddle orders	Any customer (riddle order)	Green on green. Nothing red, nothing wet.	
-66	Chapter 1, riddle orders	Any customer (riddle order)	A salad with no leaves in it. Everything else you have, though.	
-67	Chapter 1, riddle orders	Any customer (riddle order)	What a clown wears on his nose, on a bed of leaves.	
-68	Chapter 1, riddle orders	Any customer (riddle order)	Mostly water. Two scoops. Pour the white stuff on it.	
-69	Chapter 1, riddle orders	Any customer (riddle order)	Just leaves. Twice. I am being punished.	
-70	Chapter 1, riddle orders	Any customer (riddle order)	Toast, but make it healthy. No sauce.	
-71	Chapter 1, riddle orders	Any customer (riddle order)	Make it loud. Double the stale bread, white sauce so it goes down.	
+62	Chapter 1, customers, happy with the bowl	Bree	This bowl has a face card.	replaced: I can do promo! Paid, of course.
+63	Chapter 1, customers, bowl is a bit off	Bree	I can fix it with a filter.	keep
+64	Chapter 1, customers, bowl is wrong	Bree	One star. With a dance.	replaced: One star. Me and my 3,000 followers won't be back.
+65	Chapter 1, riddle orders	Any customer (riddle order)	Green on green. Nothing red, nothing wet.	keep
+66	Chapter 1, riddle orders	Any customer (riddle order)	A salad with no leaves in it. Everything else you have, though.	keep
+67	Chapter 1, riddle orders	Any customer (riddle order)	What a clown wears on his nose, on a bed of leaves.	keep
+68	Chapter 1, riddle orders	Any customer (riddle order)	Mostly water. Two scoops. Pour the white stuff on it.	keep
+69	Chapter 1, riddle orders	Any customer (riddle order)	Just leaves. Twice. I am being punished.	replaced: Just leaves, twice. Consider it a punishment.
+70	Chapter 1, riddle orders	Any customer (riddle order)	Toast, but make it healthy. No sauce.	keep
+71	Chapter 1, riddle orders	Any customer (riddle order)	Make it loud. Double the stale bread, white sauce so it goes down.	replaced: Double up on the stale bread. White sauce to spice it up. I'll pass on the vegetables.
 72	Chapter 1, riddle orders	Any customer (riddle order)	I want a sandwich, but someone dropped it: bread, tomato, lettuce, ranch.	
 73	Chapter 1, riddle orders	Any customer (riddle order)	A snowman's nose on a green field.	
 74	Chapter 1, riddle orders	Any customer (riddle order)	A traffic light. One red, one orange, and lettuce for go.	
