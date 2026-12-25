@@ -182,11 +182,6 @@ window.CONFIG = {
   cat_pets: { value: 2, min: 1, max: 6, step: 1 }, // pets until it gets off a tray
   cat_calm: { value: 0.08, min: 0, max: 0.5, step: 0.01 }, // patience the front customer gets back from watching you pet it
   cat_chase: { value: 0.5, min: 0, max: 1, step: 0.05 }, // chance it chases Sir Crispin off
-  sit_time: { value: 42, min: 5, max: 180, step: 1 }, // seconds a happy regular stays at a table
-  chat_time: { value: 2.3, min: 0.8, max: 8, step: 0.1 }, // seconds each line at a table is up
-  pals_pull: { value: 0.6, min: 0, max: 1, step: 0.05 }, // chance the next customer is someone a seated regular is getting to know
-  pals_gift: { value: 15, min: 0, max: 100, step: 1 }, // dollars two new friends leave
-  pals_favour: { value: 3, min: 0, max: 20, step: 0.5 }, // and how much of the street they bring
   // After the ten files: one bad day, the fight, and doing Dev's job
   scare_day: { value: 95, min: 30, max: 240, step: 5 }, // seconds the corrupted day is open
   scare_customers: { value: 9, min: 3, max: 20, step: 1 }, // people who come in on it

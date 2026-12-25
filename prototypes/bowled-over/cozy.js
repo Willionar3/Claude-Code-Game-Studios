@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Do a cat, your own decor and friends at the tables make the shop feel like yours?
+// Question: Do a cat and your own decor make the shop feel like yours?
 // Date: 2026-12-23
 // The cozy side of Chapter 1: tossing and dressing by hand, named bowls and the book, decor, the cat,
 // regulars at the tables, and Dev's hidden folder. Words are in data3.js, tuning in config.js.
@@ -95,7 +95,7 @@ function noticed(who) { const D = state.day, l = DECOR.filter(d => isUp(d) && d.
 
 // ==== The cat =============================================================================================
 const COUNTER_Y = 628, hasCat = () => !state.cook && state.meta.day >= tune.cat_day && !!state.cat;
-function newCozy() { state.mix = null; state.pourer = null; state.news = null; state.sit = []; state.chat = null; state.rest = 0; state.cat = { at: 'out', t: 9, x: 1010, k: '', pets: 0, joy: 0 }; }
+function newCozy() { state.mix = null; state.pourer = null; state.news = null; state.sit = []; state.cat = { at: 'out', t: 9, x: 1010, k: '', pets: 0, joy: 0 }; }
 function catOut(t = tune.cat_every) { Object.assign(state.cat, { at: 'out', t, pets: 0, k: '' }); }
 function updateCat(dt) {
   if (!hasCat()) return; const c = state.cat; c.joy = Math.max(0, c.joy - dt); c.t -= dt; if (c.at === 'out') {
@@ -113,44 +113,23 @@ function pet() {
 function drawCatCounter() { if (!hasCat()) return; const c = state.cat; if (c.at === 'in' || c.at === 'leave' || c.at === 'chase') ART.draw(ctx, 'cat_walk' + (1 + Math.floor(state.t * (c.at === 'chase' ? 16 : 7)) % 2), c.x, COUNTER_Y + 8 - (c.at === 'chase' ? Math.abs(Math.sin(state.t * 18)) * 16 : 0), { s: c.at === 'chase' ? 0.95 : 0.8, flip: c.at !== 'leave' }); else if (c.at === 'sit') ART.draw(ctx, c.joy > 0 ? 'cat_happy' : 'cat_sit', c.x, COUNTER_Y + 4, { s: 0.68, sy: 1 + Math.sin(state.t * 2.4) * 0.012, rot: Math.sin(state.t * 1.1) * 0.02 }); }
 function drawCatTray() { const c = state.cat; if (!hasCat() || c.at !== 'tray') return; const [x, y] = trayAt(c.k), nap = c.joy <= 0 && Math.sin(state.t * 0.9) < 0.86; ART.draw(ctx, nap ? 'cat_curl' : 'cat_wake', x, y + 2, { s: 0.78, ay: 0.5, sx: 1 + Math.sin(state.t * 2) * 0.012 }); if (nap) { const q = state.t * 0.5 % 1; ctx.save(); ctx.globalAlpha = Math.sin(q * Math.PI); outlined('z', x + 34 + q * 14, y - 40 - q * 22, 20 + q * 10, '#fff', INK, 5); ctx.restore(); } }
 
-// ==== Regulars at the tables ==============================================================================
+// ==== The chairs. Nobody sits in them, until the day after file ten (stayHere in scare.js) ================
 const TABLES = [[716, 570, 0.92], [590, 472, 0.6], [842, 474, 0.6], [1086, 472, 0.6]], CHAIRS = TABLES.flatMap(([x, y, s], t) => [-1, 1].map(d => ({ t, d, x: x + d * 50 * s, y: y - 90 * s, s: 0.42 * s, tx: x + d * 46 * s, ty: y - 88 * s, ts: s })));
-const pairKey = (a, b) => [a, b].sort().join('+'), palsOf = k => (state.meta.pals || {})[k] || 0, sitter = i => state.sit.find(q => q.chair === i), across = i => sitter(i ^ 1), friends = (a, b) => palsOf(pairKey(a, b)) >= 4;
-function seekFriend(list) { // someone sits alone: the one they are getting to know is likelier to walk in
-  if (state.cook || state.meta.day < 2 || !state.sit.length || rng() > tune.pals_pull) return null; const l = state.sit.filter(q => !across(q.chair) && q.t > 12).flatMap(q => list.filter(w => TALKS[pairKey(q.who, w)] && palsOf(pairKey(q.who, w)) < 4 && !(w === 'suit' && state.meta.day < 13))); return l.length ? pick(l) : null;
-}
-function sitDown(c) { // someone who loved their bowl stays to eat it, near a face they know if they can
-  if (state.cook || !FOLK[c.who] || state.sit.some(q => q.who === c.who) || (c.who === 'suit' && state.meta.day < 13)) return; const free = CHAIRS.map((_, i) => i).filter(i => !sitter(i)); if (!free.length) return; const score = i => { const o = across(i); return (o ? TALKS[pairKey(o.who, c.who)] ? 9 : 2 : 0) + (CHAIRS[i].t === 0 ? 1.5 : 0) + rng(); }, i = free.map(q => [score(q), q]).sort((a, b) => b[0] - a[0])[0][1];
-  state.sit.push({ who: c.who, chair: i, id: 20 + i, t: tune.sit_time * (0.85 + rng() * 0.3), in: -1.1, bowl: [...c.bowl], said: '', saidT: 0 });
-}
-function updateTables(dt) {
-  if (state.cook) return; const talking = i => state.chat && CHAIRS[i].t === state.chat.table; for (const s of state.sit) { s.in += dt; s.saidT = Math.max(0, s.saidT - dt); if (!talking(s.chair)) s.t -= dt * (inKitchen() ? 0.6 : 1); } state.sit = state.sit.filter(s => s.t > 0);
-  if (inKitchen()) return; const c = state.chat; if (c) { c.t -= dt; if (c.t <= 0) { if (++c.i >= c.lines.length) endChat(); else c.t = tune.chat_time; } return; } if ((state.rest -= dt) > 0) return;
-  for (let t = 0; t < TABLES.length; t++) { const a = sitter(t * 2), b = sitter(t * 2 + 1); if (!a || !b || a.in < 0.6 || b.in < 0.6 || a.met === b.who) continue; const key = pairKey(a.who, b.who), n = palsOf(key), T = TALKS[key]; a.met = b.who; b.met = a.who; const small = pick(SMALLTALK); state.chat = { table: t, key, arc: !!T && n < 4, i: 0, t: tune.chat_time, lines: T && n < 4 ? T[n] : [[a.who, small[0]], [b.who, small[1]]] }; if (state.chat.arc) state.meta.pals = { ...(state.meta.pals || {}), [key]: n + 1 }; return; }
-}
-function endChat() {
-  const c = state.chat, [x, y] = TABLES[c.table]; state.chat = null; state.rest = 1.2; if (!c.arc) return; const n = palsOf(c.key), top = y - 210 * TABLES[c.table][2]; for (let i = 0; i < n; i++) state.fx.push({ kind: 'art', name: 'heart', x: x + (i - (n - 1) / 2) * 26, y: top, vx: 0, vy: -230, s: 0.6, t: 0.9, life: 0.9 }); sfx.clean();
-  if (n === 4) { const [a, b] = c.key.split('+').map(w => ART.PEOPLE[w].label); state.meta.money += tune.pals_gift; state.day.tips += tune.pals_gift; favour(tune.pals_favour); float(x, top, `Friends! +${money(tune.pals_gift)}`, '#ffb3c4'); sfx.win(); sayText(`${a} and ${b} are friends now. I only wrote them one line each.`, 6); }
-}
-function greet(s) { s.said = HI[s.who]; s.saidT = 3.2; sfx.tap(); }
 // The front table's people go over the chairs behind them, then the tabletop is laid over them again
 function drawFront() { if (!state.sit.some(s => s.chair < 2)) return; drawSitters(true); ctx.save(); ctx.beginPath(); ctx.ellipse(716, 479, 96, 30, 0, 0, 7); ctx.rect(690, 440, 62, 40); ctx.rect(600, 486, 232, 100); ctx.clip(); ART.draw(ctx, 'shop_tables', 0, 240, { ax: 0, ay: 0 }); ctx.restore(); }
-function drawSitters(front = false) { for (const s of state.sit) { if (s.chair < 2 !== front) continue; const c = CHAIRS[s.chair], a = clamp(Math.min(s.in, s.t) * 2.5, 0, 1); if (a <= 0) continue; const o = chatLine(s); person(s.who, 'happy', c.x, c.y + 6, c.s, { id: s.id, alpha: a, flip: false, lean: c.d * -0.03, ...(o ? speaks(s, o) : { nod: !!state.chat && CHAIRS[s.chair].t === state.chat.table }), hand: 0 }); } }
+function drawSitters(front = false) { for (const s of state.sit) { if (s.chair < 2 !== front) continue; const c = CHAIRS[s.chair], a = clamp(Math.min(s.in, s.t) * 2.5, 0, 1); if (a <= 0) continue; person(s.who, 'happy', c.x, c.y + 6, c.s, { id: s.id, alpha: a, flip: false, lean: c.d * -0.03, hand: 0 }); } }
 function drawTableTops() { for (const s of state.sit) { const c = CHAIRS[s.chair]; if (s.in < 0.2 || s.t < 0.4) continue; const z = 0.2 * c.ts + 0.03, l = s.bowl.slice(0, 5); ctx.drawImage(mini(`b${z}${l}`, 300 * z, 260 * z, q => { q.scale(z, z); bowlOn(q, 150, 190, l); }), c.tx - 150 * z, c.ty - 4 * c.ts - 190 * z, 300 * z, 260 * z); } }
-const chatLine = s => { const c = state.chat; return c && CHAIRS[s.chair].t === c.table && c.lines[c.i][0] === s.who ? c.lines[c.i][1] : s.saidT > 0 ? s.said : ''; };
-function drawChats() { for (const s of state.sit) { const l = chatLine(s); if (!l || s.in < 0) continue; const c = CHAIRS[s.chair], w = Math.min(238, wrap(l, 206, 20).length > 1 ? 238 : (ctx.font = `20px ${BODY}`, ctx.measureText(l).width + 34)), h = wrap(l, w - 34, 20).length * 23.6 + 24, x = clamp(c.x + c.d * 24 - w / 2, 530, (state.dev.sayT > 0 && !state.dev.away ? 944 : 1200) - w); bubble(l, x, c.y - 372 * c.s - h, w, 20, { tail: 'down', f: '#fffaf0' }); } }
 
-// ==== The book: named bowls and who likes whom ============================================================
+// ==== The book of named bowls =============================================================
 Object.assign(scenes, {
   book: {
     card: i => ({ x: 24 + (i % 4) * 310, y: 82 + Math.floor(i / 4) * 143, w: 302, h: 135 }),
-    buttons() { const l = [['recipes', 'Named bowls'], ['friends', 'Regulars']].map(([id, label], i) => ({ x: 700 + i * 200, y: 16, w: 188, h: 50, label, size: 18, f: (state.page || 'recipes') === id ? GREEN : '#6b4a38', act() { state.page = id; sfx.tap(); } })); l.push({ x: 1106, y: 16, w: 146, h: 50, label: 'Close', size: 19, f: '#a5622f', act() { sfx.tap(); go(state.from || 'title'); } }); return l; },
+    buttons() { return [{ x: 1106, y: 16, w: 146, h: 50, label: 'Close', size: 19, f: '#a5622f', act() { sfx.tap(); go(state.from || 'title'); } }]; },
     update(dt) { state.t += dt; music('shop'); runButtons(this.buttons()); },
     draw() {
       ctx.fillStyle = '#6f9a57'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#5f874a'; for (let i = 0; i < 16; i++) ctx.fillRect(i * 80, 0, 40, H); outlined('The recipe book', 24, 42, 38, '#fff3d0', INK, 10, 'left'); this.buttons().forEach(drawButton);
-      if ((state.page || 'recipes') === 'recipes') RECIPES.forEach((q, i) => { const b = this.card(i), n = book()[q.id], can = canMake(q); panel(b.x, b.y, b.w, b.h, n ? '#fffaf0' : can ? '#efe0bd' : '#d3c7a6', { r: 10 }); if (n) { let z = 21; ctx.font = `${z}px ${DISPLAY}`; while (z > 13 && ctx.measureText(q.name).width > b.w - 28) ctx.font = `${--z}px ${DISPLAY}`; text(q.name, b.x + b.w / 2, b.y + 28, z, INK, 'center', DISPLAY); q.r.forEach((k, j) => ART.draw(ctx, 'piece_' + k, b.x + b.w / 2 + (j - (q.r.length - 1) / 2) * 56, b.y + 72, { s: 0.45, ay: 0.5 })); text(`made ${n} time${n > 1 ? 's' : ''}`, b.x + b.w / 2, b.y + 114, 19, '#8a5a34'); } else { text('???', b.x + 18, b.y + 24, 20, '#a5622f', 'left', DISPLAY); const s = can ? q.hint : 'This one needs something you have not learned yet.'; para(s, b.x + 18, b.y + 54, b.w - 34, 20, can ? INK : '#7a6a50'); } });
-      else Object.keys(TALKS).forEach((key, i) => { const x = 24 + (i % 4) * 310, y = 90 + Math.floor(i / 2 / 2) * 296, n = palsOf(key), [a, c] = key.split('+'); panel(x, y, 302, 284, n === 4 ? '#fff1c9' : '#efe0bd', { r: 12 }); ctx.save(); ctx.beginPath(); ctx.rect(x + 12, y + 12, 278, 172); ctx.clip(); ctx.fillStyle = n === 4 ? '#f7b9a6' : '#a9c08d'; ctx.fillRect(x + 12, y + 12, 278, 172); const near2 = 72 - n * 5; person(a, n > 2 ? 'happy' : 'ok', x + 151 - near2, y + 192, 0.44, { id: 1, lean: n * 0.012 }); person(c, n > 2 ? 'happy' : 'ok', x + 151 + near2, y + 192, 0.44, { id: 2, lean: n * -0.012 }); ctx.restore(); text(`${ART.PEOPLE[a].label} and ${ART.PEOPLE[c].label}`, x + 151, y + 208, 19, INK, 'center', DISPLAY); for (let j = 0; j < 4; j++) ART.draw(ctx, 'heart', x + 91 + j * 40, y + 238, { s: 0.7, ay: 0.5, alpha: j < n ? 1 : 0.18 }); text(PALS[n], x + 151, y + 266, 20, '#8a5a34'); });
-      if ((state.page || 'recipes') === 'recipes') { text('Not sure? Fill a bowl and let Dev taste it.', 960, 584, 23, '#fff3d0'); text(`${found().length} of ${RECIPES.length} found. A named bowl sells for ${Math.round(tune.recipe_bonus * 100)}% more.`, 960, 616, 23, '#fff3d0'); } else text('Serve someone a perfect bowl and they stay to eat. Listen in from the shop.', 640, 700, 23, '#fff3d0');
+      RECIPES.forEach((q, i) => { const b = this.card(i), n = book()[q.id], can = canMake(q); panel(b.x, b.y, b.w, b.h, n ? '#fffaf0' : can ? '#efe0bd' : '#d3c7a6', { r: 10 }); if (n) { let z = 21; ctx.font = `${z}px ${DISPLAY}`; while (z > 13 && ctx.measureText(q.name).width > b.w - 28) ctx.font = `${--z}px ${DISPLAY}`; text(q.name, b.x + b.w / 2, b.y + 28, z, INK, 'center', DISPLAY); q.r.forEach((k, j) => ART.draw(ctx, 'piece_' + k, b.x + b.w / 2 + (j - (q.r.length - 1) / 2) * 56, b.y + 72, { s: 0.45, ay: 0.5 })); text(`made ${n} time${n > 1 ? 's' : ''}`, b.x + b.w / 2, b.y + 114, 19, '#8a5a34'); } else { text('???', b.x + 18, b.y + 24, 20, '#a5622f', 'left', DISPLAY); const s = can ? q.hint : 'This one needs something you have not learned yet.'; para(s, b.x + 18, b.y + 54, b.w - 34, 20, can ? INK : '#7a6a50'); } });
+      text('Not sure? Fill a bowl and let Dev taste it.', 960, 584, 23, '#fff3d0'); text(`${found().length} of ${RECIPES.length} found. A named bowl sells for ${Math.round(tune.recipe_bonus * 100)}% more.`, 960, 616, 23, '#fff3d0');
     },
   },
   // ==== Dev's folder ==========================================================================================
@@ -173,7 +152,7 @@ function keepFolder() { try { localStorage.setItem(FSAVE, JSON.stringify(kept));
 const fileCount = () => Object.keys(folder().at).length;
 // Where each file hides: the screen, whether it is there yet, and the place on it
 const HIDES = {
-  title: ['title', () => true, 1238, 640], pause: ['pause', () => true, 44, 676], book: ['book', () => (state.page || 'recipes') === 'recipes' && found().length > 2, 1226, 672], night: ['night', () => state.meta.day >= 7, 22, 700],
+  title: ['title', () => true, 1238, 640], pause: ['pause', () => true, 44, 676], book: ['book', () => found().length > 2, 1226, 672], night: ['night', () => state.meta.day >= 7, 22, 700],
   shop: ['play', () => !inKitchen() && state.meta.day >= 3, 318, 690], kitchen: ['play', () => inKitchen() && state.meta.day >= 5, 576, 584], cat: ['play', () => !inKitchen() && hasCat() && state.cat.at === 'sit' && (state.meta.cat || 0) >= 5, 862, 616],
   quit: ['play', () => !inKitchen() && state.dev.away, 1236, 560], quit2: ['night', () => state.meta.day > 18, 1262, 88], table: ['table', () => true, 330, 676], knight: ['knight', () => true, 22, 700],
 };

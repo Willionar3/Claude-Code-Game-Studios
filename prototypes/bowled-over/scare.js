@@ -115,12 +115,10 @@ const darkLine = (pool, i = '') => pick(DARK[pool] || DARK.idle).replace(/\{i\}/
 { const was = say; say = function (pool, i = '', o = {}) { if (isJob()) return jobSays(pool, i); if (!isScare()) return was(pool, i, o); if (state.dev.queue.length || (o.now === false && state.dev.sayT > 0) || !DARK[pool] && rng() < 0.6) return; state.dev.say = darkLine(pool, i); state.dev.sayT = 4.4; state.dev.quiet = 0; }; }
 { const was = meetRecipe; meetRecipe = b => isScare() || isJob() ? null : was(b); }
 { const was = serve; serve = function () {
-  if (!isScare() || state.cook) return was(); const c = state.line[0], his = mostlyHis(), n = state.day.perfect + state.day.ok; if (!c || !c.ready || !state.bowl.length) return was(); was(); const good = state.day.perfect + state.day.ok > n; state.sit = state.sit.filter(s => s.who !== c.who || s.stay);
+  if (!isScare() || state.cook) return was(); const c = state.line[0], his = mostlyHis(), n = state.day.perfect + state.day.ok; if (!c || !c.ready || !state.bowl.length) return was(); was(); const good = state.day.perfect + state.day.ok > n;
   if (!good) c.quip = pick(DARK.mad); else if (his) { c.quip = pick(DARK.fed); c.mood = 'ok'; stayHere(c); say('perfect'); } else { state.woken.push(c.who); c.mood = 'happy'; c.quip = DARK.woke[c.who] || 'Where am I? I have to go.'; float(c.x, 200, 'Woke up!', '#b9e58c', 34); sfx.win(); sayText(darkLine('woken'), 5); }
 }; }
-function stayHere(c) { if (!FACES[c.who] || state.sit.some(s => s.who === c.who)) return; const i = CHAIRS.findIndex((_, q) => !sitter(q)); if (i >= 0) state.sit.push({ who: c.who, chair: i, id: 20 + i, t: 9999, in: -1.1, bowl: [...c.bowl], said: '', saidT: 0, stay: true }); }
-{ const was = updateTables; updateTables = function (dt) { if (isScare()) { for (const s of state.sit) { s.in += dt; s.saidT = Math.max(0, s.saidT - dt); } return; } was(dt); }; }
-{ const was = greet; greet = function (s) { if (!isScare()) return was(s); s.said = DARK.hello[s.who]; s.saidT = 3.2; tone(90, 0.3, 'sine', 0.3, 70); }; }
+function stayHere(c) { if (!FACES[c.who] || state.sit.some(s => s.who === c.who)) return; const i = CHAIRS.findIndex((_, q) => !state.sit.some(s => s.chair === q)); if (i >= 0) state.sit.push({ who: c.who, chair: i, id: 20 + i, t: 9999, in: -1.1, bowl: [...c.bowl] }); }
 { const was = sendDev; sendDev = function (kind, k) { const ok = was(kind, k); if (ok && isScare() && kind === 'peek') state.fedN += 3; return ok; }; } // you let him help
 { const was = trick; trick = id => isJob() ? id === 'heist' && was(id) : mode === 'won' && id === 'poach' ? false : was(id); }
 { const was = endDay; endDay = function () { if (!isScare()) return was(); const s = clamp(state.fedN / Math.max(1, state.fedN + state.ownN), 0, 1); setFate('r1', { strong: s, woke: state.woken.length, broke: 0 }); startStory('scare1', () => startFight(1)); }; }

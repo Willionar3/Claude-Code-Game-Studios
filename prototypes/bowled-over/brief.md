@@ -92,6 +92,8 @@ After that, on the third round of the fight: "make it so the desktop scene is un
 
 After play, on the story and Chapter 2's orders: "okay so first, i want you to add more scenes between winning the cookoff and being introduced to the legion of bowls. Secondly, I want you to remove the fucntion of picking indgredients based off vibes and bring back them telling ingredients either straight up or through a riddle. Lastly, when you are done, I want you to begin telling me each line that a character says or orders one by one and telling me who says it. I'll either let you know if you should keep the line, or give you a line to replace it with" (this replaces the "feelings" orders of Chapter 2)
 
+During the line review: "remove the act of customers sitting down and conversating. Also remove any dilogue that comes up during the sitting down conversations" (this takes back the regulars at the tables)
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
@@ -166,7 +168,6 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] 14 named bowls to find, in a recipe book with hints. Dev tastes any bowl you try; customers start asking for found ones by name, and pay more
 - [x] Decorating: 12 pieces of wallpaper, lamps, plants and posters. Regulars comment, and some people only come in for the right piece
 - [x] A shop cat from day 3: sits on trays, chases Sir Crispin away, likes to be petted. Dev files it as a bug
-- [x] Regulars who sit down after a perfect bowl and talk; eight pairs slowly become friends, over four conversations each
 - [x] Dev's secret folder: ten hidden files, kept across saves. Send all ten and the game turns on you
 - [x] The rooms come apart: torn strips, melting, blocky patches, and holes with code in them, getting worse through the day. Never over the words or buttons, no jump scares, no flashing
 - [x] One corrupted day: he fills your trays, but serving his food makes him stronger. Throw it out and chop your own

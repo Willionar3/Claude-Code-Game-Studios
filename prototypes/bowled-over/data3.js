@@ -1,7 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Do a cat, your own decor and friends at the tables make the shop feel like yours?
+// Question: Do a cat and your own decor make the shop feel like yours?
 // Date: 2026-12-23
-// Words for the cozy side of the shop: named bowls, decor, talk at the tables, the cat, and Dev's hidden files.
+// Words for the cozy side of the shop: named bowls, decor, the cat, and Dev's hidden files.
 // The code that uses them is cozy.js. {P} is the player's name and {S} the shop's.
 'use strict';
 // ==== Named bowls. Any amounts count, as long as these and nothing else are in there. ====================
@@ -46,56 +46,6 @@ const DECOR = [
   { id: 'poster_sea', slot: 'poster', name: '"Go away"', cost: 50, gripe: 'You want customers, and you bought a sign that says "go away".', say: { beard: 'I went there before the water did.', influ: 'Is that real? Can I tag it?' }, guest: { who: 'mail', hello: ['Nine years on this route, and nobody ever sent ME a beach.', 'Just looking at the beach. And lunch. Lunch and the beach.'], happy: ['I am putting a stamp on this and mailing it to myself.'] } },
 ];
 const SLOTS = { wall: 'Walls', lamp: 'Lamps', plant: 'Plants', poster: 'Poster' };
-
-// ==== The tables. Each pair has four talks, and after the fourth they are friends ==========================
-const TALKS = {
-  'gran+punk': [
-    [['gran', 'Is that a nail in your ear, dear?'], ['punk', 'It is a statement.'], ['gran', 'It is a nail.']],
-    [['punk', 'What do you knit, then?'], ['gran', 'A cover for my fork.'], ['punk', '...Metal.']],
-    [['gran', 'I made you something. It has skulls.'], ['punk', 'They are smiling.'], ['gran', 'They had a nice time.']],
-    [['punk', 'My band needs a drummer.'], ['gran', 'I have two spoons and no plans.'], ['punk', 'You are SO in.']] ],
-  'kid+rabbit': [
-    [['kid', 'Are you a real rabbit?'], ['rabbit', 'I am a real accountant.'], ['kid', 'Whoa.']],
-    [['kid', 'Do you want my carrot?'], ['rabbit', 'I am allergic.'], ['kid', 'That is the saddest thing.']],
-    [['kid', 'I told my class about you.'], ['rabbit', 'What did they say?'], ['kid', 'They want to come to your taxes.']],
-    [['rabbit', 'I have a spare suit. It is small.'], ['kid', 'Can I be a rabbit TOO?'], ['rabbit', 'It comes with paperwork.']] ],
-  'beard+suit': [
-    [['suit', 'You are in my light.'], ['beard', 'I was in it first.']],
-    [['beard', 'You eat very fast.'], ['suit', 'You eat like it is a museum.']],
-    [['suit', 'Fine. What is a "note" in a tomato?'], ['beard', 'Close your eyes.'], ['suit', '...Oh.']],
-    [['suit', 'I made pickles.'], ['beard', 'On purpose?'], ['suit', 'It took nine days. I did not send one email.']] ],
-  'farmer+teen': [
-    [['farmer', 'What are you looking at in there?'], ['teen', 'A video of a farm.'], ['farmer', 'I have one of those.']],
-    [['teen', 'Is it loud? Like, at night?'], ['farmer', 'There is one owl. He has opinions.']],
-    [['farmer', 'I got a phone.'], ['teen', 'You are holding it upside down.'], ['farmer', 'The owl looks better this way.']],
-    [['teen', 'So I drove your tractor and nothing broke.'], ['farmer', 'One fence.'], ['teen', 'One SMALL fence.']] ],
-  'gym+influ': [
-    [['influ', 'Can you hold my phone?'], ['gym', 'How many reps?']],
-    [['gym', 'Film my left side. It is my leg side.'], ['influ', 'Everyone has a leg side?']],
-    [['influ', 'Your video got nine likes!'], ['gym', 'NINE people, bro?'], ['influ', 'One is your mom.']],
-    [['gym', 'I turned my phone off today.'], ['influ', 'Me too. It is so quiet.'], ['gym', 'Bro. I can hear lettuce.']] ],
-  'gran+suit': [
-    [['gran', 'You are late for something, dear.'], ['suit', 'I am always late for something.']],
-    [['suit', 'What did you do for work?'], ['gran', 'I sat in a chair and voted.'], ['suit', 'Same.']],
-    [['gran', 'You smiled at that cucumber.'], ['suit', 'It was a good cucumber.']],
-    [['suit', 'Do you have a minute?'], ['gran', 'I have all of them, dear.'], ['suit', 'Can I borrow some?']] ],
-  'gym+kid': [
-    [['kid', 'Can you lift this table?'], ['gym', 'With you on it, little bro.']],
-    [['gym', 'What do YOU bench?'], ['kid', 'My backpack.'], ['gym', 'Respect. Those are heavy.']],
-    [['kid', 'I ate the kale.'], ['gym', 'ALL of it?'], ['kid', 'I am so strong now.']],
-    [['kid', 'You are my show and tell.'], ['gym', 'Bro. I wore a tie.']] ],
-  'punk+teen': [
-    [['teen', 'Is that your real hair?'], ['punk', 'Is that your real face?'], ['teen', 'Unfortunately.']],
-    [['punk', 'What are you listening to?'], ['teen', 'You, sadly.'], ['punk', 'Good answer.']],
-    [['teen', 'I wrote a song. It is bad.'], ['punk', 'How bad?'], ['teen', 'Two chords.'], ['punk', 'That is one too many.']],
-    [['punk', 'First gig Friday. Gran is on spoons.'], ['teen', 'I will be sick. I will be there.']] ],
-};
-const SMALLTALK = [
-  ['Is it always this green in here?', 'It is a salad shop.'], ['Did you see the cat?', 'The helper says there is no cat.'], ['Good bowl?', 'I am not sharing.'], ['I come here for the chairs.', 'They are fine chairs.'],
-  ['Have you been across the street?', 'Once. It smelled like a printer.'], ['You have something on your chin.', 'That is lunch.'], ['Same time tomorrow?', 'I live upstairs.'], ['What did yours taste like?', 'Like someone cared.'],
-];
-const HI = { gran: 'Sit down, dear. Oh. You are working.', gym: 'Bro. This chair. Great form.', teen: 'I am not crying. It is the onions.', suit: 'I am SITTING. On a weekday.', kid: 'I am saving this crouton for later!', beard: 'I am pairing it with silence.', punk: 'I am not relaxing. I am loitering.', farmer: 'Feet up. First time since March.', rabbit: 'The tail makes chairs difficult.', influ: 'No photos. I am just eating. Weird, right?' };
-const PALS = ['Strangers', 'They talked', 'They save each other a seat', 'Nearly friends', 'Friends'];
 
 // ==== The cat. Dev calls it a bug, so that is its name ====================================================
 const CAT = {
