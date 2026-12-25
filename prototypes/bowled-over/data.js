@@ -60,7 +60,7 @@ const RIDDLES = [
   { t: 'Guacamole, before anyone mashed it. The green one and the red one.', r: { avocado: 1, tomato: 1 } },
   { t: 'The fruit with the big stone in it. Two. Hide them under ranch.', r: { avocado: 2, ranch: 1 } },
   { t: 'Take me to Greece: red, cool and crumbly. Dress it in oil.', r: { tomato: 1, cucumber: 1, feta: 1, vinaigrette: 1 } },
-  { t: 'Fresh snow on a carrot. No leaves. Winter has no leaves.', r: { feta: 1, carrot: 1 } },
+  { t: 'Fresh snow on a carrot. No leaves, it\'s winter after all.', r: { feta: 1, carrot: 1 } },
   { t: 'I want to cry in public with an excuse. On lettuce.', r: { onion: 1, lettuce: 1 } },
   { t: 'Make my breath a weapon. Purple, twice. Oil it.', r: { onion: 2, vinaigrette: 1 } },
   { t: 'The one who crossed the road. On lettuce, with crunchy bread.', r: { chicken: 1, lettuce: 1, crouton: 1 } },
