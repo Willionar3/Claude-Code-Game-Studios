@@ -50,16 +50,16 @@ number	where	who	line	decision
 49	Chapter 1, customers, saying hello before an order	June	I probably grew this.	keep
 50	Chapter 1, customers, happy with the bowl	June	Did my crops proud!	keep
 51	Chapter 1, customers, happy with the bowl	June	Now that is a salad.	keep
-52	Chapter 1, customers, bowl is a bit off	June	The cows would eat it.	
-53	Chapter 1, customers, bowl is wrong	June	That lettuce died for this?	
-54	Chapter 1, customers, saying hello before an order	Harold	Don't ask about the suit.	
-55	Chapter 1, customers, happy with the bowl	Harold	I felt something. Joy, maybe.	
-56	Chapter 1, customers, happy with the bowl	Harold	Worth taking the paws off.	
-57	Chapter 1, customers, bowl is a bit off	Harold	About as good as my day.	
-58	Chapter 1, customers, bowl is wrong	Harold	Even the rabbit is disappointed.	
-59	Chapter 1, customers, saying hello before an order	Bree	Hi besties!	
-60	Chapter 1, customers, saying hello before an order	Bree	Wait, is this the good light?	
-61	Chapter 1, customers, happy with the bowl	Bree	Obsessed. Posting it.	
+52	Chapter 1, customers, bowl is a bit off	June	The cows would eat it.	keep
+53	Chapter 1, customers, bowl is wrong	June	That lettuce died for this?	keep
+54	Chapter 1, customers, saying hello before an order	Harold	Don't ask about the suit.	keep
+55	Chapter 1, customers, happy with the bowl	Harold	I felt something. Joy, maybe.	keep
+56	Chapter 1, customers, happy with the bowl	Harold	Worth taking the paws off.	keep
+57	Chapter 1, customers, bowl is a bit off	Harold	About as good as my day.	keep
+58	Chapter 1, customers, bowl is wrong	Harold	Even the rabbit is disappointed.	replaced: Embarrassing bowl, and I wear this all day.
+59	Chapter 1, customers, saying hello before an order	Bree	Hi besties!	replaced: Hey girl!
+60	Chapter 1, customers, saying hello before an order	Bree	Wait, is this the good light?	replaced: Wait, this can be a post.
+61	Chapter 1, customers, happy with the bowl	Bree	Obsessed. Posting it.	keep
 62	Chapter 1, customers, happy with the bowl	Bree	This bowl has a face card.	
 63	Chapter 1, customers, bowl is a bit off	Bree	I can fix it with a filter.	
 64	Chapter 1, customers, bowl is wrong	Bree	One star. With a dance.	

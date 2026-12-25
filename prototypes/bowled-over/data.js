@@ -37,8 +37,8 @@ const FOLK = {
   beard:  { hello: ['Greetings.', 'I heard this place is organic.'], happy: ['Honest food.', 'Woah, is this artisanal?'], meh: ['A bit mainstream.'], mad: ['I brewed something better by accident.'] },
   punk:   { hello: ['Oi.', 'Down with the capitalist construct of lunch. However,'], happy: ['Love it, luv.', 'Sick bowl.'], meh: ['Sellout salad.'], mad: ['I respect the chaos. Not the bowl.'] },
   farmer: { hello: ['Howdy.', 'I probably grew this.'], happy: ['Did my crops proud!', 'Now that is a salad.'], meh: ['The cows would eat it.'], mad: ['That lettuce died for this?'] },
-  rabbit: { hello: ["Don't ask about the suit."], happy: ['I felt something. Joy, maybe.', 'Worth taking the paws off.'], meh: ['About as good as my day.'], mad: ['Even the rabbit is disappointed.'] },
-  influ:  { hello: ['Hi besties!', 'Wait, is this the good light?'], happy: ['Obsessed. Posting it.', 'This bowl has a face card.'], meh: ['I can fix it with a filter.'], mad: ['One star. With a dance.'] },
+  rabbit: { hello: ["Don't ask about the suit."], happy: ['I felt something. Joy, maybe.', 'Worth taking the paws off.'], meh: ['About as good as my day.'], mad: ['Embarrassing bowl, and I wear this all day.'] },
+  influ:  { hello: ['Hey girl!', 'Wait, this can be a post.'], happy: ['Obsessed. Posting it.', 'This bowl has a face card.'], meh: ['I can fix it with a filter.'], mad: ['One star. With a dance.'] },
 };
 
 // Riddles. r is the recipe. A riddle can appear once all its ingredients are known, until its last day.
