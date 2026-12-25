@@ -160,7 +160,7 @@ const TRICKS = {
 // an ingredient. 'bot' is BowlBot, typing into Dev's console. lines can be a function of the save.
 const STORY = {
   1: { bg: 'bg_shop', lines: [
-    ["dev", "happy", "{P}! You made it. Welcome to {S}. I'm Dev. I chop things, and I also made this game."],
+    ["dev", "happy", "{P}! You made it. Welcome to {S}. My name is Dev. I'll help around the kitchen, and I also created this game."],
     ["dev", "mad", "Please ignore how I look right now. We spent the art budget on the lettuce."],
     ["dev", "ok", "There was going to be a tutorial, but it got cut, so you get me, talking."],
     ["dev", "happy", "The trays are already full. I did that before you came in."],
