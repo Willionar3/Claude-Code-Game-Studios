@@ -1,15 +1,15 @@
 number	where	who	line	decision
 1	Chapter 1, day 1 story	Dev	{P}! You made it. Welcome to {S}. I'm Dev. I chop things, and I also made this game.	replaced: {P}! You made it. Welcome to {S}. My name is Dev. I'll help around the kitchen, and I also created this game.
-2	Chapter 1, day 1 story	Dev	Please ignore how I look right now. We spent the art budget on the lettuce.	
-3	Chapter 1, day 1 story	Dev	There was going to be a tutorial, but it got cut, so you get me, talking.	
-4	Chapter 1, day 1 story	Dev	The trays are already full. I did that before you came in.	
-5	Chapter 1, day 1 story	Dev	I refill the trays all day, too. If one runs out and you cannot wait, tap it and swipe down through the food, on the dotted lines.	
-6	Chapter 1, customers, saying hello before an order	Gran	Hello, dear.	
-7	Chapter 1, customers, saying hello before an order	Gran	Morning, sweetheart.	
-8	Chapter 1, customers, happy with the bowl	Gran	Oh, lovely!	
-9	Chapter 1, customers, happy with the bowl	Gran	Just like I never made.	
-10	Chapter 1, customers, bowl is a bit off	Gran	Well. It is a salad.	
-11	Chapter 1, customers, bowl is wrong	Gran	In my day we had standards.	
+2	Chapter 1, day 1 story	Dev	Please ignore how I look right now. We spent the art budget on the lettuce.	replaced: Please don't judge the art, I spent all the budget on ingredients. You have no idea how expensive virtual avocado is.
+3	Chapter 1, day 1 story	Dev	There was going to be a tutorial, but it got cut, so you get me, talking.	replaced: There was going to be an awesome tutorial, but well, budget...
+4	Chapter 1, day 1 story	Dev	The trays are already full. I did that before you came in.	keep
+5	Chapter 1, day 1 story	Dev	I refill the trays all day, too. If one runs out and you cannot wait, tap it and swipe down through the food, on the dotted lines.	keep
+6	Chapter 1, customers, saying hello before an order	Gran	Hello, dear.	keep
+7	Chapter 1, customers, saying hello before an order	Gran	Morning, sweetheart.	keep
+8	Chapter 1, customers, happy with the bowl	Gran	Oh, lovely!	keep
+9	Chapter 1, customers, happy with the bowl	Gran	Just like I never made.	keep
+10	Chapter 1, customers, bowl is a bit off	Gran	Well. It is a salad.	keep
+11	Chapter 1, customers, bowl is wrong	Gran	In my day we had standards.	keep
 12	Chapter 1, customers, saying hello before an order	Rex	BRO.	
 13	Chapter 1, customers, saying hello before an order	Rex	Leaf day, bro.	
 14	Chapter 1, customers, happy with the bowl	Rex	GAINS!	

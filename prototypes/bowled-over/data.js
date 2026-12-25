@@ -161,8 +161,8 @@ const TRICKS = {
 const STORY = {
   1: { bg: 'bg_shop', lines: [
     ["dev", "happy", "{P}! You made it. Welcome to {S}. My name is Dev. I'll help around the kitchen, and I also created this game."],
-    ["dev", "mad", "Please ignore how I look right now. We spent the art budget on the lettuce."],
-    ["dev", "ok", "There was going to be a tutorial, but it got cut, so you get me, talking."],
+    ["dev", "mad", "Please don't judge the art, I spent all the budget on ingredients. You have no idea how expensive virtual avocado is."],
+    ["dev", "ok", "There was going to be an awesome tutorial, but well, budget..."],
     ["dev", "happy", "The trays are already full. I did that before you came in."],
     ["new", "lettuce", "I refill the trays all day, too. If one runs out and you cannot wait, tap it and swipe down through the food, on the dotted lines."],
   ] },
