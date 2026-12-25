@@ -94,8 +94,9 @@ window.CONFIG = {
   k_test_ease: { value: 2, min: 0, max: 10, step: 1 }, // fewer points needed for each time you failed it
   k_bench: { value: 0.12, min: 0, max: 0.5, step: 0.01 }, // more patience per Comfy benches level
   k_menu: { value: 0.12, min: 0, max: 0.5, step: 0.01 }, // more pay per Fancy menu level
-  k_riddles: { value: 0.16, min: 0, max: 1, step: 0.02 }, // share of riddle orders, in Cobb's and Dot's kitchens
-  k_usual: { value: 0.3, min: 0, max: 1, step: 0.05 }, // share who say "the usual" once you know their favorite
+  k_riddles: { value: 0.24, min: 0, max: 1, step: 0.02 }, // share of riddle orders on day 2 of a kitchen; day 1 has none
+  k_riddle_step: { value: 0.012, min: 0, max: 0.1, step: 0.002 }, // more each day
+  k_riddle_wait: { value: 1.2, min: 1, max: 2, step: 0.05 }, // times longer they wait when it is a riddle
   k_fade: { value: 3, min: 1, max: 15, step: 0.5 }, // seconds an order stays readable when orders fade
   k_again: { value: 0.08, min: 0, max: 0.5, step: 0.01 }, // patience it costs to ask again (0 to 1)
   cobb_patience: { value: 46, min: 10, max: 160, step: 1 }, // seconds a customer waits, day 1

@@ -1,8 +1,8 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Is cooking with your hands, on a streak, for people who only tell you how they feel, fun in six ways?
+// Question: Is cooking with your hands, on a streak, for people who order plainly or in riddles, fun in six ways?
 // Date: 2026-12-23
 // A day in one of Chapter 2's six kitchens. The first half is what they share: people at a window who say
-// how they feel, streaks, the big move, the morning cards, and dragging. The second half is one block a kitchen.
+// what they want or make it a riddle, streaks, the big move, the morning cards, and dragging. The second half is one block a kitchen.
 'use strict';
 
 // ==== What every kitchen shares =====================================================================
@@ -10,14 +10,14 @@ const TOP = 244, FOOTER = 654, SLOT = i => 8 + i * 316, OWN = { marisol: true, l
 SONGS.fever = { bpm: 150, bass: [0, 12, 7, 12], root: [130.8, 116.5, 98, 110], tune: [12, 7, 12, 14, 15, -1, 12, -1, 10, 7, 10, 12, 14, -1, 10, -1] };
 const card = id => !!state.k && state.k.card === id, perk = id => (state.meta.perks || {})[id] || 0, near = (x, y, a, b, r) => Math.hypot(x - a, y - b) < r, lerp = (a, b, p) => a + (b - a) * p;
 const clean = t => clamp(t, 0, 1);
-const loud = s => s.endsWith('!') ? s : s + '!', needMove = () => Math.max(2, tune.k_move - perk('spark')), feel = k => FEEL[kid()][k], nameOf = k => KD().items[k].name;
+const loud = s => s.endsWith('!') ? s : s + '!', needMove = () => Math.max(2, tune.k_move - perk('spark')), nameOf = k => KD().items[k].name;
 const seatsOpen = d => twist('rush') || card('crowd') ? 4 : d < 2 ? 2 : d < 6 ? 3 : 4;
 function kstart(id) { // the doors open, with the card you picked
   const m = state.meta, d = lvl(), kitchen = kid(), P = PLAY[kitchen]; m.known = m.known || {}; m.perks = m.perks || {};
   state.k = { id: kitchen, card: id || null, twist: twistNow(), streak: 0, best: 0, charge: 0, ready: perk('early') > 0, saves: 0, g: null, trail: [], fly: [], conf: [], banner: null, shake: 0, seats: [], free: [], said: [], flair: 0 };
   Object.assign(state, { line: [], leaving: [], fx: [], cook: null, view: 'kitchen', slide: 0, bowl: [], tapT: 0, dev: newDev(), chop: null, popup: null, grill: null });
   state.day = { t: 0, len: Math.min(tune.k_day_max, tune.k_day_length + tune.k_day_step * (d - 1)), n: 0, recent: [], used: [], perfect: 0, ok: 0, bad: 0, walk: 0, sales: 0, tips: 0, points: 0, need: Math.max(4, tune.k_test_points - tune.k_test_ease * (m.tries || 0)) };
-  const k = state.k; if (card('fever')) k.streak = k.charge = 3; if (card('moon')) k.moon = pick(feelings()); for (let i = 0; i < perk('notes') * 2; i++) { const who = pick(KD().folk); learn(who, 'love', true); }
+  const k = state.k; if (card('fever')) k.streak = k.charge = 3; if (card('moon')) k.moon = pick(all(i => !i.soup && !i.broth)); for (let i = 0; i < perk('notes') * 2; i++) { const who = pick(KD().folk); learn(who, 'love', true); }
   P.start(k, d); if (!OWN[kitchen]) for (let i = 0; i < seatsOpen(d); i++) k.free[i] = 0.4 + i * 1.5;
   sayText(twist('test') ? `Two points for a perfect bowl, one for a close one. We need ${state.day.need}. No pressure. All of the pressure.` : d <= KD().tips.length && !pathDay() ? KD().tips[d - 1] : pick(KD().tips), 8); sfx.bell(); go('kday');
 }
@@ -25,23 +25,29 @@ function folkOf(who) { return FOLK2[who] || FOLK[who] || { happy: ['Yes.'], meh:
 function whoNext() { const D = state.day, l = KD().folk.filter(q => !D.recent.includes(q)), own = l.filter(q => FOLK2[q]), who = pick(own.length && rng() < 0.6 ? own : l); D.recent.push(who); if (D.recent.length > 4) D.recent.shift(); return who; }
 const customer = seat => { const D = state.day, first = twist('test') && D.n === 0; return { who: first ? kid() : whoNext(), id: D.n++, seat, patience: 1, mood: 'ok', shown: 0, out: 0, again: 0, up: 0 }; };
 
-// ---- What someone wants: feelings, not food --------------------------------------------------------
-function taste(who) { let h = 7; for (const ch of who + kid()) h = Math.imul(h, 31) + ch.charCodeAt(0) >>> 0; const l = Object.keys(KD().items).filter(q => KD().items[q].day <= 12), a = h % l.length; return { love: l[a], hate: l[(a + 1 + (h >>> 8) % (l.length - 1)) % l.length] }; }
-function learn(who, what, quiet) { const m = state.meta, q = m.known[who] = m.known[who] || {}; if (q[what]) return false; q[what] = true; if (!quiet) sayText(what === 'love' ? `${ART.PEOPLE[who].label} loves ${nameOf(taste(who).love).toLowerCase()}. It works for any mood. I wrote it down.` : `${ART.PEOPLE[who].label} cannot stand ${nameOf(taste(who).hate).toLowerCase()}. Noted.`, 6); return true; }
-const feelings = hate => [...new Set(all().filter(q => q !== hate).map(feel))];
-function lineFor(f) { const k = state.k, l = [...LINES[f][0], ...(lvl() >= 8 ? LINES[f][1] : [])].filter(q => !k.said.includes(q)), s = pick(l.length ? l : LINES[f][0]); k.said.push(s); if (k.said.length > 14) k.said.shift(); return s; }
-function wish(c) { // fills in needs, words and how many things go in the bowl
-  const d = lvl(), k = state.k, t = taste(c.who), kn = state.meta.known[c.who] || {}, R = (KD().riddles || []).filter(q => Object.keys(q[1]).every(z => has(z) && z !== t.hate) && !state.day.used.includes(q[0])); c.love = t.love; c.hate = has(t.hate) ? t.hate : null; if (card('gossip')) learn(c.who, 'love', true);
-  let n = 2 + (d >= 4 && rng() < 0.5 ? 1 : 0) + (d >= 11 && rng() < 0.5 ? 1 : 0); const F = card('moon') ? [k.moon] : feelings(c.hate), two = F.length > 1 && rng() < (d < 3 ? 0 : d < 12 ? 0.45 : 0.75);
-  if (d > 1 && R.length && rng() < tune.k_riddles) { const q = pick(R); state.day.used.push(q[0]); c.words = q[0]; c.needs = Object.keys(q[1]).map(item => ({ item })); n = c.needs.length; }
-  else if (kn.love && has(c.love) && rng() < tune.k_usual) { c.words = pick(USUAL); c.needs = [{ item: c.love }]; } else { const fs = some(F, two ? 2 : 1); c.needs = fs.map(f => ({ f })); c.words = fs.map(lineFor).join(' '); }
-  c.n = Math.min(5, Math.max(n, c.needs.length + (['dot', 'sora'].includes(kid()) && c.needs.some(q => q.f) ? 1 : 0)) + (card('big') ? 1 : 0)); return c;
+// ---- What someone wants: said plainly, or as a riddle -----------------------------------------------
+const single = q => !!(KD().items[q].soup || KD().items[q].broth); // one of these to a bowl, and it goes in first
+function taste(who) { let h = 7; for (const ch of who + kid()) h = Math.imul(h, 31) + ch.charCodeAt(0) >>> 0; const l = Object.keys(KD().items).filter(q => KD().items[q].day <= 12 && !single(q)); return { love: l[h % l.length] }; }
+function learn(who, what, quiet) { const m = state.meta, q = m.known[who] = m.known[who] || {}; if (q[what]) return false; q[what] = true; if (!quiet) sayText(`${ART.PEOPLE[who].label} loves ${nameOf(taste(who).love).toLowerCase()}. Add some as an extra, and the tip doubles. I wrote it down.`, 6); return true; }
+const sayName = q => SOUPS[q] || nameOf(q).toLowerCase(), sentence = l => { const a = l.map(sayName), s = a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; return s[0].toUpperCase() + s.slice(1) + ', please.'; };
+function clueFor(q) { const k = state.k, l = CLUES[q].filter(c => !k.said.includes(c)), s = pick(l.length ? l : CLUES[q]); k.said.push(s); if (k.said.length > 14) k.said.shift(); return s; }
+function reword(c) { c.words = c.riddle ? c.needs.map(n => n.clue).join(' ') || c.words : c.needs.length ? sentence(c.needs.map(n => n.item)) : c.words; c.shown = 0; } // what is still missing, in the way they said it
+function wish(c) { // fills in what goes in the bowl, and how they say it
+  const d = lvl(), k = state.k, moon = card('moon') ? k.moon : null, R = (KD().riddles || []).filter(q => Object.keys(q[1]).every(has) && !state.day.used.includes(q[0]) && (!moon || q[1][moon])), hard = state.meta.day > 1 && rng() < tune.k_riddles + tune.k_riddle_step * (d - 2); c.love = taste(c.who).love; if (card('gossip')) learn(c.who, 'love', true);
+  c.riddle = hard; if (hard && R.length && !card('big') && rng() < 0.4) { const q = pick(R); state.day.used.push(q[0]); c.words = q[0]; c.needs = Object.keys(q[1]).map(item => ({ item })); c.whole = true; }
+  else {
+    const n = (hard ? 2 + (d >= 12 && kid() !== 'layla' && rng() < 0.4 ? 1 : 0) : 2 + (d >= 4 && rng() < 0.5 ? 1 : 0) + (d >= 11 && rng() < 0.4 ? 1 : 0)) + (card('big') ? 1 : 0), first = all().filter(single), l = first.length ? [pick(first)] : []; if (moon) l.push(moon);
+    l.push(...some(all().filter(q => !single(q) && !l.includes(q)), Math.max(0, n - l.length))); c.needs = l.map(item => hard ? { item, clue: clueFor(item) } : { item }); reword(c); const F = FOLK2[c.who] || FOLK[c.who]; if (!hard && F && F.hello && l.length < 4 && rng() < 0.45 && kid() !== 'layla') { const h = pick(F.hello); if (h.length < 34) c.words = `${/[.!?]$/.test(h) ? h : h.replace(/,$/, '') + '.'} ${c.words}`; }
+  }
+  c.n = c.needs.length; return c;
 }
-const fits = (need, q, c) => need.item ? need.item === q : feel(q) === need.f || q === c.love; // a favorite answers any mood
-function judgeMood(c, items) {
-  const left = [...items], miss = []; for (const nd of [...c.needs].sort((a, b) => (b.item ? 1 : 0) - (a.item ? 1 : 0))) { let i = left.findIndex(q => (nd.item ? nd.item === q : feel(q) === nd.f && q !== c.love)); if (i < 0) i = left.findIndex(q => fits(nd, q, c)); if (i < 0) miss.push(nd); else left.splice(i, 1); }
-  const size = items.length - c.n, kn = state.meta.known[c.who] || {}, who = ART.PEOPLE[c.who].label, love = items.includes(c.love); let right = 1 - miss.length * (c.needs.length > 1 ? 0.4 : 0.6) - Math.abs(size) * 0.15, why = miss.length ? miss[0].item ? `${who} wanted ${nameOf(miss[0].item).toLowerCase()}.` : `${who} is ${MISS[miss[0].f]}. That needed ${FEELINGS[miss[0].f].name}.` : size ? `${who} wanted ${c.n} things in there. That was ${items.length}.` : '';
-  if (c.hate && items.includes(c.hate)) { if (kn.hate) { right -= 0.45; why = `${who} cannot stand ${nameOf(c.hate).toLowerCase()}. It is in my notes!`; } else learn(c.who, 'hate'); } return { right: clean(right), why, love };
+const extraOf = (c, items) => !c.needs.some(n => n.item === c.love) && items.includes(c.love); // their favorite, on top of what they asked for
+function swapOne(c, had = []) { // they change their mind about one thing they do not have yet
+  if (c.riddle || card('moon')) return false; const i = c.needs.findIndex(n => !n.first && !had.includes(n.item)), l = i < 0 ? [] : all().filter(q => single(q) === single(c.needs[i].item) && !c.needs.some(n => n.item === q)); if (!l.length) return false; c.needs[i] = { item: pick(l) }; reword(c); c.words = pick(WANTS_CHANGED) + ' ' + c.words; return true;
+}
+function judgeOrder(c, items) {
+  const left = [...items], miss = []; for (const n of c.needs) { const i = left.indexOf(n.item); if (i < 0) miss.push(n.item); else left.splice(i, 1); } const love = extraOf(c, items); if (love) left.splice(left.indexOf(c.love), 1);
+  const wrong = Math.max(miss.length, left.length), who = ART.PEOPLE[c.who].label, why = miss.length ? `${who} wanted ${miss.map(sayName).join(' and ')}.` : left.length ? `${who} did not ask for ${sayName(left[0])}.` : ''; return { right: clean(1 - wrong * 0.4), why, love };
 }
 
 // ---- Getting paid, streaks and the big move ---------------------------------------------------------
@@ -58,7 +64,8 @@ function settle(c, right, stuff, tip, why, x, y) {
     k.streak++; k.charge++; k.best = Math.max(k.best, k.streak); const t = tune.k_tip * tip * (1 + tune.k_streak * Math.min(10, k.streak)) * (1 + 0.2 * perk('jar')) * (card('blink') || card('candle') ? 2 : 1) * (card('nap') ? 0.5 : 1) * (lastCall() ? 2 : 1) * gala * (c.loved ? 2 : 1); D.perfect++; m.perfect++; D.points += 2; D.sales += pay; D.tips += t; m.money += pay + t;
     float(x, y, `${c.loved ? 'Favorite!' : 'Perfect!'} +${money(Math.round(pay + t))}`, '#fff3b0', 32); sfx.cash(); tone(392 * 2 ** (Math.min(k.streak, 14) / 12), 0.25, 'triangle', 0.25); cheer(Math.min(1, k.streak / 6)); confetti(x, y + 60, 8 + Math.min(30, k.streak * 3)); k.shake = 0.15;
     if (CHEER[k.streak]) { banner(CHEER[k.streak]); if (k.streak === 3) sayText(pick(DEV3.streak), 4.5); } if (k.charge >= needMove() && !k.ready) { k.ready = true; k.charge = 0; sfx.win(); sayText(pick(DEV3.ready), 5); } if (card('dare') && k.streak >= 8 && !k.dared) { k.dared = true; m.money += 80; D.tips += 80; banner('Dare won! +$80', '#b9e58c', 2); }
-    if (c.loved) { if (!learn(c.who, 'love')) sayText(pick([].concat(DEV3.love)), 4.5); }
+    if (!c.loved && c.needs.some(n => n.item === c.love)) learn(c.who, 'love');
+    if (c.loved) { learn(c.who, 'love', true); sayText(pick([].concat(DEV3.love)), 4.5); }
   } else { if (res === 'ok') { pay *= tune.ok_pay; D.ok++; D.points++; D.sales += pay; m.money += pay; float(x, y, 'Close. +' + money(Math.round(pay)), '#ffd9a0'); sfx.ok(); } else { D.bad++; float(x, y, 'Wrong!', '#ffb3a5', 34); sfx.bad(); k.shake = 0.3; } endStreak(); if (why) sayText(why, 5.5); }
   c.mood = res === 'perfect' ? 'happy' : res === 'ok' ? 'ok' : 'mad'; c.quip = pick(res === 'perfect' ? F.happy : res === 'ok' ? F.meh : F.mad); c.out = 1.5; return res;
 }
@@ -68,11 +75,11 @@ function bigMove() { const k = state.k, [n] = MOVES[kid()]; if (!k.ready) return
 // ---- Handing a bowl over ----------------------------------------------------------------------------
 function serveTo(c) {
   const P = PLAY[kid()], k = state.k, p = P.plate(k); if (!c || c.out) return; if (!p) { if (faded(c)) { c.again = 2.5; c.patience = Math.max(0.05, c.patience - tune.k_again); return sfx.tap(); } sayText(P.empty, 4); return sfx.no(); }
-  const j = judgeMood(c, p.items), x = SLOT(c.seat) + 156; c.loved = j.love; k.fly.push({ bowl: true, x0: P.bowl ? P.bowl.x : x, y0: P.bowl ? P.bowl.y : 500, x1: x - 80, y1: 190, t: 0, d: 0.22, h: 40 }); settle(c, clean(j.right - (p.pen || 0)), worth(p.items), p.tip === undefined ? 1 : p.tip, j.right >= 0.999 ? p.why : j.why, clamp(x, 170, W - 170), 292); P.clear(k);
+  const j = judgeOrder(c, p.items), x = SLOT(c.seat) + 156; c.loved = j.love; k.fly.push({ bowl: true, x0: P.bowl ? P.bowl.x : x, y0: P.bowl ? P.bowl.y : 500, x1: x - 80, y1: 190, t: 0, d: 0.22, h: 40 }); settle(c, clean(j.right - (p.pen || 0)), worth(p.items), p.tip === undefined ? 1 : p.tip, j.right >= 0.999 ? p.why : j.why, clamp(x, 170, W - 170), 292); P.clear(k);
 }
 const faded = c => c.again <= 0 && ((card('blink') || twist('quiet')) && c.shown > tune.k_fade || twist('fog') && (state.t + c.id * 1.9) % 7 > 3.6);
 function windowTick(dt) {
-  const k = state.k, D = state.day, open = D.t < D.len, slow = twist('rush') || card('crowd') || lastCall() ? 0.3 : 1; for (let i = 0; i < k.free.length; i++) { const c = k.seats[i]; if (!c) { if (open && (k.free[i] -= dt) <= 0) { const n = k.seats[i] = wish(customer(i)); n.max = patienceFor(); sfx.bell(); } continue; }
+  const k = state.k, D = state.day, open = D.t < D.len, slow = twist('rush') || card('crowd') || lastCall() ? 0.3 : 1; for (let i = 0; i < k.free.length; i++) { const c = k.seats[i]; if (!c) { if (open && (k.free[i] -= dt) <= 0) { const n = k.seats[i] = wish(customer(i)); n.max = patienceFor() * (n.riddle ? tune.k_riddle_wait : 1); sfx.bell(); } continue; }
     c.up = Math.min(1, c.up + dt * 5); if (c.out) { if ((c.out -= dt) <= 0) { k.seats[i] = null; k.free[i] = tune.k_refill * slow; } continue; } c.shown += dt; c.again -= dt; c.patience -= dt / c.max; c.mood = c.patience < tune.angry_at ? 'mad' : 'ok'; if (c.patience <= 0) walkOff(c, SLOT(i) + 156); }
 }
 const patienceFor = () => Math.max(12, tune[kid() + '_patience'] - tune[kid() + '_patience_step'] * (lvl() - 1)) * (1 + tune.k_bench * kup('bench') + tune.layla_band * kup('band') + 0.12 * perk('chair')) * (state.meta.day === 1 ? 1.4 : 1) * (card('nap') ? 1.8 : 1) * (card('crowd') ? 0.65 : 1);
@@ -83,18 +90,18 @@ function footTaps(dt) { const w = Math.max(0, ...peopleNow().filter(c => !c.out)
 const icon = (q, x, y, s = 0.5, o = {}) => ART.draw(ctx, 'piece_' + q, x, y, { s, ay: 0.5, ...o }), beatNow = () => { const s = 60 / SONGS[state.k.song || 'shop'].bpm / 4, p = ((beat + 3) % 4) * s + (s - beatT); return { off: Math.min(p, 4 * s - p), pulse: clean(1 - p / (3 * s)) }; };
 function heapOn(x, y, q, i, n, far, s) { for (let z = 0; z < n; z++) { const h = i * 17 + z * 3, r = far * Math.sqrt((z + 0.35 + hash01(h) * 0.5) / n), a = z * 2.4 + i * 1.9 + hash01(h + 1) * 0.6; ART.draw(ctx, 'piece_' + q, x + Math.cos(a) * r, y + Math.sin(a) * r, { s, ax: 0.5, ay: 0.5, rot: (hash01(h + 2) - 0.5) * 2.4 }); } }
 function fitText(s, x, y, w, size, c, align = 'center', font = BODY) { ctx.font = `${size}px ${font}`; while (size > 11 && ctx.measureText(s).width > w) ctx.font = `${--size}px ${font}`; text(s, x, y, size, c, align, font); }
-function food(b, q, { on, note, dim, flames } = {}) { // one ingredient: its picture, its name and the feeling it answers
-  const f = FEELINGS[feel(q)], wide = b.w > b.h * 1.8, hot = !ptr.touch && inside(b, ptr.x, ptr.y), y = b.y - (hot || on ? 3 : 0), loved = peopleNow().some(c => !c.out && c.love === q && (state.meta.known[c.who] || {}).love); ctx.save(); if (dim) ctx.globalAlpha = 0.6; panel(b.x, y, b.w, b.h, on ? '#ffe08a' : CREAM, { r: 12, ink: on ? 5 : 3, sh: 'rgba(0,0,0,.12)' });
-  if (wide) { icon(q, b.x + 50, y + b.h / 2, Math.min(0.72, (b.h - 14) / 90)); fitText(nameOf(q), b.x + 98, y + b.h * 0.32, b.w - 108, 20, INK, 'left'); chip(f, b.x + 98, y + b.h * 0.54, 74, 24); } else { const s = Math.min((b.w - 16) / 120, (b.h - 54) / 78); icon(q, b.x + b.w / 2 + (flames ? 16 : note ? -16 : 0), y + (b.h - 48) / 2 + 2, s); fitText(nameOf(q), b.x + b.w / 2, y + b.h - 40, b.w - 12, 18, INK); chip(f, b.x + 9, y + b.h - 28, b.w - 18, 21); }
+function food(b, q, { on, note, dim, flames } = {}) { // one ingredient: its picture and its name
+  const wide = b.w > b.h * 1.8, hot = !ptr.touch && inside(b, ptr.x, ptr.y), y = b.y - (hot || on ? 3 : 0), loved = peopleNow().some(c => !c.out && c.love === q && (state.meta.known[c.who] || {}).love); ctx.save(); if (dim) ctx.globalAlpha = 0.6; panel(b.x, y, b.w, b.h, on ? '#ffe08a' : CREAM, { r: 12, ink: on ? 5 : 3, sh: 'rgba(0,0,0,.12)' });
+  if (wide) { icon(q, b.x + 50, y + b.h / 2, Math.min(0.72, (b.h - 14) / 90)); fitText(nameOf(q), b.x + 98, y + b.h / 2, b.w - 106, 23, INK, 'left'); } else { const s = Math.min((b.w - 12) / 116, (b.h - 38) / 78); icon(q, b.x + b.w / 2 + (flames ? 14 : note ? -14 : 0), y + (b.h - 30) / 2 + 2, s); fitText(nameOf(q), b.x + b.w / 2, y + b.h - 17, b.w - 10, 20, INK); }
   if (note) outlined(note, b.x + b.w - 8, y + 16, 17, '#fff', INK, 6, 'right'); for (let i = 0; i < (flames || 0); i++) ART.draw(ctx, 'flame', b.x + 15 + i * 15, y + 26, { s: 0.22 }); if (loved) heart(b.x + b.w - 14, y + (note ? 40 : 14), 11); ctx.restore();
 }
-function chip(f, x, y, w, h) { ctx.fillStyle = f.col; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); text(f.name, x + w / 2, y + h / 2 + 1, Math.min(16, h * 0.68), INK, 'center', DISPLAY); }
 function heart(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y + r); ctx.bezierCurveTo(x - r * 1.7, y - r * 0.2, x - r * 0.8, y - r * 1.3, x, y - r * 0.35); ctx.bezierCurveTo(x + r * 0.8, y - r * 1.3, x + r * 1.7, y - r * 0.2, x, y + r); ctx.fillStyle = '#e2483d'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
 function cross(x, y, r) { ctx.strokeStyle = RED; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
-function said(c, x, y, w, h, tail, rings = true) { // what someone says, and what Dev knows about them
+function said(c, x, y, w, h, tail) { // what someone says, and what Dev knows about them
   const kn = state.meta.known[c.who] || {}, over = c.out > 0, hid = !over && faded(c), low = over ? 0 : 32, s = over ? c.quip : hid ? '...' : c.words; panel(x, y, w, h, over ? (c.mood === 'happy' ? '#dff3c4' : c.mood === 'mad' ? '#ffd0c4' : CREAM) : c.hot ? '#ffe9a8' : CREAM, { r: 14, ink: 3, tail }); let z = 21; while (z > 13 && wrap(s, w - 20, z).length * z * 1.1 > h - low - 12) z--; const n = wrap(s, w - 20, z).length; para(s, x + w / 2, y + 6 + (h - low - 8) / 2 - (n - 1) * z * 0.55, w - 20, z, INK, 'center', 1.1);
-  if (over) return; const yy = y + h - 19; if (state.meta.day <= 2 && !hid && !pathDay()) { c.needs.filter(q => q.f).forEach((q, i) => chip(FEELINGS[q.f], x + 8 + i * 58, yy - 11, 54, 21)); if (rings) text(`${c.n} things`, x + w - 10, yy, 17, '#8a5a34', 'right'); return; }
-  if (rings) for (let i = 0; i < c.n; i++) { ctx.beginPath(); ctx.arc(x + 17 + i * 17, yy, 6.5, 0, 7); const got = c.bowl ? i < c.bowl.length : false; ctx.fillStyle = got ? GREEN : '#fff'; ctx.fill(); ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 2.5; ctx.stroke(); } if (kn.love && has(c.love)) { icon(c.love, x + w - 24, yy, 0.27); heart(x + w - 11, yy - 9, 6); } if (kn.hate && c.hate) { icon(c.hate, x + w - 62, yy, 0.27); cross(x + w - 62, yy, 9); }
+  if (over) return; const yy = y + h - 19, heartRoom = kn.love && !c.needs.some(q => q.item === c.love) ? 40 : 4, got = [...(c.bowl || [])], step = Math.min(40, (w - 16 - heartRoom) / Math.max(1, c.needs.length));
+  if (!hid) c.needs.forEach((q, i) => { const j = got.indexOf(q.item), have = j >= 0; if (have) got.splice(j, 1); const cx = x + 10 + step * (i + 0.5); if (!c.riddle) { ctx.save(); if (have) ctx.globalAlpha = 0.35; icon(q.item, cx, yy, Math.min(0.36, step / 100)); ctx.restore(); } else { ctx.beginPath(); ctx.arc(cx, yy, 11, 0, 7); ctx.fillStyle = have ? GREEN : '#fff'; ctx.fill(); ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 2.5; ctx.stroke(); if (!have) text('?', cx, yy + 1, 17, '#8a5a34'); } });
+  if (heartRoom > 4) { icon(c.love, x + w - 24, yy, 0.27); heart(x + w - 11, yy - 9, 6); }
 }
 function windowDraw() { // the serving window: everyone at once, over the top of the kitchen
   const k = state.k, B = beatNow().pulse, hop = k.streak >= 3 ? B * Math.min(9, k.streak) : 0; ctx.save(); ctx.beginPath(); ctx.rect(0, 44, W, TOP - 44); ctx.clip(); backdrop('room_' + kid(), -150); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(0, 44, W, 200); beams();

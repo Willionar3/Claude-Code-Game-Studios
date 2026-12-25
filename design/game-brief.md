@@ -90,6 +90,8 @@ After play, on the scary ending: "remove the jumpscares, and make the game look 
 
 After that, on the third round of the fight: "make it so the desktop scene is unlosable, and make it slightly easier"
 
+After play, on the story and Chapter 2's orders: "okay so first, i want you to add more scenes between winning the cookoff and being introduced to the legion of bowls. Secondly, I want you to remove the fucntion of picking indgredients based off vibes and bring back them telling ingredients either straight up or through a riddle. Lastly, when you are done, I want you to begin telling me each line that a character says or orders one by one and telling me who says it. I'll either let you know if you should keep the line, or give you a line to replace it with" (this replaces the "feelings" orders of Chapter 2)
+
 **Pitch:** Run a tiny salad shop with an assistant who knows they're in a video game, and out-bowl the corporate chain across the street until a secret society of bowl masters notices you. Then learn all six of their kitchens, and decide which of them to accuse.
 
 **Genre:** Cooking and shop sim (management-tycoon)
@@ -136,8 +138,8 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 | Sora Mori | Ramen | It surprises you | Throw each thing up so it all lands together, then slam the lid, on the beat for more | Freeze: the next lid catches everything |
 
 - One screen: everyone waits at a window over the worktop, two people at first and four later. Nobody waits long for the next customer.
-- Orders are feelings (wake, calm, cozy, joy) and a number of things. You choose what goes in. Later the hints go sideways, and a few are still riddles.
-- Every regular has one favorite, which works for any mood and doubles the tip, and one thing they cannot stand. You find out by serving them, and Dev writes it down.
+- Customers name their ingredients plainly, or give a riddle. The first day in a kitchen has no riddles; they get more common after that, and people wait longer for them.
+- Every regular has one favorite. Added on top of the order, it is always welcome and doubles the tip. You find out by serving them, and Dev writes it down.
 - Streaks: each perfect bowl in a row raises the tips, the music, the lights and the crowd. Five in a row readies the big move. One mistake or one walkout ends the streak.
 - Mornings, from day 2: pick one of three cards for the day. Every third morning they are cards you keep for the rest of that kitchen.
 - Last call: the end of every day is a rush with double tips.
@@ -174,7 +176,8 @@ Someone at the table sells recipes to MegaLeaf. You work 24 days in each member'
 - [x] Upgrades, reputation and saving after each day
 - [x] MegaLeaf's tricks, the cook-off and the scouting scene
 - [x] Chapter 2: six kitchens of 24 days, each with its own mechanic, story, regulars and upgrades, in the order you choose
-- [x] Chapter 2: hands-on cooking, several orders at once, streaks with a big move, morning cards, and customers who say how they feel
+- [x] Chapter 2: hands-on cooking, several orders at once, streaks with a big move, morning cards, and customers who name their ingredients or give a riddle
+- [x] Five scenes between the cook-off and the Legion: the party, Blaine leaving, three quiet days and a letter, a visit at nine o'clock, and the walk to a door
 - [x] Clues that can point at any of the six, a board to read them on, and an accusation that is yours to make
 - [x] Six paths, one for each seat you can take, of 12 days each
 - [x] Everyone breathes, sways, blinks, glances around and talks: three mouth shapes for each mood, matched to the words, and two hand gestures

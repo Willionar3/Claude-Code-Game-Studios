@@ -314,11 +314,11 @@ const STORY = {
     ['bot', '', 'taste(lettuce); // returned: JOY'],
     ['dev', 'happy', 'I slipped BowlBot a leaf. Do not tell Blaine.'],
     ['crispin', 'happy', 'I quit! Dost thou have any openings? I come with my own lunch!'],
-    ['stranger', 'ok', 'Everyone else, look away. {P}, look here.'],
+    ['stranger', 'ok', 'Go and celebrate, {P}. We will talk when it is quiet.'],
   ] },
   scout: { bg: 'bg_legion', lines: [
     ['cobb', 'happy', 'The name is Cobb. I hold the Western seat of a table that does not exist.'],
-    ['narr', '', 'The street is gone. There are five hooded figures, six bowls, and one empty chair. It has a C on it.'],
+    ['narr', '', 'The stairs are gone. There are five hooded figures, six bowls, and one empty chair. It has a C on it.'],
     ['legion', '', 'WE ARE THE LEGION OF BOWLS.'],
     ['cobb', 'happy', 'We had a letter about you. The one who sat in that chair before me wrote it. She brings her own fork.'],
     ['dev', 'mad', 'GRAN?!'],

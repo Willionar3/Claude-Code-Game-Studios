@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Is cooking with your hands, on a streak, for people who only tell you how they feel, fun in six ways?
+// Question: Is cooking with your hands, on a streak, for people who order plainly or in riddles, fun in six ways?
 // Date: 2026-12-23
 // Chapter 2 around the cooking: the save, the table, the story, nights, the accusation and the path after it.
 // A day in a kitchen is in kitchens.js. Words are in data2.js, tuning in config.js.
