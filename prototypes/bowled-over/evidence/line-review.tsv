@@ -10,16 +10,16 @@ number	where	who	line	decision
 9	Chapter 1, customers, happy with the bowl	Gran	Just like I never made.	keep
 10	Chapter 1, customers, bowl is a bit off	Gran	Well. It is a salad.	keep
 11	Chapter 1, customers, bowl is wrong	Gran	In my day we had standards.	keep
-12	Chapter 1, customers, saying hello before an order	Rex	BRO.	
-13	Chapter 1, customers, saying hello before an order	Rex	Leaf day, bro.	
-14	Chapter 1, customers, happy with the bowl	Rex	GAINS!	
-15	Chapter 1, customers, happy with the bowl	Rex	Bowl of champions, bro.	
-16	Chapter 1, customers, bowl is a bit off	Rex	Mid, bro.	
-17	Chapter 1, customers, bowl is wrong	Rex	This is not on my plan.	
-18	Chapter 1, customers, saying hello before an order	Milo	Hey.	
-19	Chapter 1, customers, saying hello before an order	Milo	So, like,	
-20	Chapter 1, customers, happy with the bowl	Milo	Okay, that slaps.	
-21	Chapter 1, customers, happy with the bowl	Milo	No notes.	
+12	Chapter 1, customers, saying hello before an order	Rex	BRO.	replaced: What up dude.
+13	Chapter 1, customers, saying hello before an order	Rex	Leaf day, bro.	replaced: Apparently plant based protein is a new thing.
+14	Chapter 1, customers, happy with the bowl	Rex	GAINS!	replaced: Dude, this is great!
+15	Chapter 1, customers, happy with the bowl	Rex	Bowl of champions, bro.	keep
+16	Chapter 1, customers, bowl is a bit off	Rex	Mid, bro.	keep
+17	Chapter 1, customers, bowl is wrong	Rex	This is not on my plan.	keep
+18	Chapter 1, customers, saying hello before an order	Milo	Hey.	keep
+19	Chapter 1, customers, saying hello before an order	Milo	So, like,	keep
+20	Chapter 1, customers, happy with the bowl	Milo	Okay, that slaps.	replaced: Ya, this slaps.
+21	Chapter 1, customers, happy with the bowl	Milo	No notes.	keep
 22	Chapter 1, customers, bowl is a bit off	Milo	It's fine, I guess.	
 23	Chapter 1, customers, bowl is wrong	Milo	Wow. Okay.	
 24	Chapter 1, customers, saying hello before an order	Ms. Park	I have four minutes.	

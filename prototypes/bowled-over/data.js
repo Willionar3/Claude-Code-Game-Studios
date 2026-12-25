@@ -30,8 +30,8 @@ const LAST_DAY = 24, RETRY_DAY = 16, OPEN_DAY = 6, HEIST_DAY = 12;
 // hello before an order, happy, meh, mad
 const FOLK = {
   gran:   { hello: ['Hello, dear.', 'Morning, sweetheart.'], happy: ['Oh, lovely!', 'Just like I never made.'], meh: ['Well. It is a salad.'], mad: ['In my day we had standards.'] },
-  gym:    { hello: ['BRO.', 'Leaf day, bro.'], happy: ['GAINS!', 'Bowl of champions, bro.'], meh: ['Mid, bro.'], mad: ['This is not on my plan.'] },
-  teen:   { hello: ['Hey.', 'So, like,'], happy: ['Okay, that slaps.', 'No notes.'], meh: ["It's fine, I guess."], mad: ['Wow. Okay.'] },
+  gym:    { hello: ['What up dude.', 'Apparently plant based protein is a new thing.'], happy: ['Dude, this is great!', 'Bowl of champions, bro.'], meh: ['Mid, bro.'], mad: ['This is not on my plan.'] },
+  teen:   { hello: ['Hey.', 'So, like,'], happy: ['Ya, this slaps.', 'No notes.'], meh: ["It's fine, I guess."], mad: ['Wow. Okay.'] },
   suit:   { hello: ['I have four minutes.', 'Quickly, please.'], happy: ['Efficient. Good.', "I'll allow it."], meh: ['Per my last order...'], mad: ['I will be writing an email.'] },
   kid:    { hello: ['Hi! Hi! Hi!', 'My mom gave me money.'], happy: ['VEGETABLES!!', 'Best day ever!'], meh: ["I'll trade it at lunch."], mad: ['I am telling everyone.'] },
   beard:  { hello: ['Greetings.', 'I knew this shop before it opened.'], happy: ['Honest food.', 'Small batch. I can tell.'], meh: ['A bit mainstream.'], mad: ['I brewed something better by accident.'] },
