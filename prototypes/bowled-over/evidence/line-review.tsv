@@ -30,16 +30,16 @@ number	where	who	line	decision
 29	Chapter 1, customers, bowl is wrong	Ms. Park	I will be writing an email.	keep
 30	Chapter 1, customers, saying hello before an order	Pip	Hi! Hi! Hi!	keep
 31	Chapter 1, customers, saying hello before an order	Pip	My mom gave me money.	keep
-32	Chapter 1, customers, happy with the bowl	Pip	VEGETABLES!!	
-33	Chapter 1, customers, happy with the bowl	Pip	Best day ever!	
-34	Chapter 1, customers, bowl is a bit off	Pip	I'll trade it at lunch.	
-35	Chapter 1, customers, bowl is wrong	Pip	I am telling everyone.	
-36	Chapter 1, customers, saying hello before an order	Gus	Greetings.	
-37	Chapter 1, customers, saying hello before an order	Gus	I knew this shop before it opened.	
-38	Chapter 1, customers, happy with the bowl	Gus	Honest food.	
-39	Chapter 1, customers, happy with the bowl	Gus	Small batch. I can tell.	
-40	Chapter 1, customers, bowl is a bit off	Gus	A bit mainstream.	
-41	Chapter 1, customers, bowl is wrong	Gus	I brewed something better by accident.	
+32	Chapter 1, customers, happy with the bowl	Pip	VEGETABLES!!	replaced: YES!!
+33	Chapter 1, customers, happy with the bowl	Pip	Best day ever!	keep
+34	Chapter 1, customers, bowl is a bit off	Pip	I'll trade it at lunch.	keep
+35	Chapter 1, customers, bowl is wrong	Pip	I am telling everyone.	keep
+36	Chapter 1, customers, saying hello before an order	Gus	Greetings.	keep
+37	Chapter 1, customers, saying hello before an order	Gus	I knew this shop before it opened.	replaced: I heard this place is organic.
+38	Chapter 1, customers, happy with the bowl	Gus	Honest food.	keep
+39	Chapter 1, customers, happy with the bowl	Gus	Small batch. I can tell.	replaced: Woah, is this artisanal?
+40	Chapter 1, customers, bowl is a bit off	Gus	A bit mainstream.	keep
+41	Chapter 1, customers, bowl is wrong	Gus	I brewed something better by accident.	keep
 42	Chapter 1, customers, saying hello before an order	Vex	Oi.	
 43	Chapter 1, customers, saying hello before an order	Vex	Down with lunch. Also,	
 44	Chapter 1, customers, happy with the bowl	Vex	Anarchy, but tasty.	
