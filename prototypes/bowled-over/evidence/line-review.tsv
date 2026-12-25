@@ -20,16 +20,16 @@ number	where	who	line	decision
 19	Chapter 1, customers, saying hello before an order	Milo	So, like,	keep
 20	Chapter 1, customers, happy with the bowl	Milo	Okay, that slaps.	replaced: Ya, this slaps.
 21	Chapter 1, customers, happy with the bowl	Milo	No notes.	keep
-22	Chapter 1, customers, bowl is a bit off	Milo	It's fine, I guess.	
-23	Chapter 1, customers, bowl is wrong	Milo	Wow. Okay.	
-24	Chapter 1, customers, saying hello before an order	Ms. Park	I have four minutes.	
-25	Chapter 1, customers, saying hello before an order	Ms. Park	Quickly, please.	
-26	Chapter 1, customers, happy with the bowl	Ms. Park	Efficient. Good.	
-27	Chapter 1, customers, happy with the bowl	Ms. Park	I'll allow it.	
-28	Chapter 1, customers, bowl is a bit off	Ms. Park	Per my last order...	
-29	Chapter 1, customers, bowl is wrong	Ms. Park	I will be writing an email.	
-30	Chapter 1, customers, saying hello before an order	Pip	Hi! Hi! Hi!	
-31	Chapter 1, customers, saying hello before an order	Pip	My mom gave me money.	
+22	Chapter 1, customers, bowl is a bit off	Milo	It's fine, I guess.	keep
+23	Chapter 1, customers, bowl is wrong	Milo	Wow. Okay.	keep
+24	Chapter 1, customers, saying hello before an order	Ms. Park	I have four minutes.	keep
+25	Chapter 1, customers, saying hello before an order	Ms. Park	Quickly, please.	keep
+26	Chapter 1, customers, happy with the bowl	Ms. Park	Efficient. Good.	keep
+27	Chapter 1, customers, happy with the bowl	Ms. Park	I'll allow it.	keep
+28	Chapter 1, customers, bowl is a bit off	Ms. Park	Per my last order...	keep
+29	Chapter 1, customers, bowl is wrong	Ms. Park	I will be writing an email.	keep
+30	Chapter 1, customers, saying hello before an order	Pip	Hi! Hi! Hi!	keep
+31	Chapter 1, customers, saying hello before an order	Pip	My mom gave me money.	keep
 32	Chapter 1, customers, happy with the bowl	Pip	VEGETABLES!!	
 33	Chapter 1, customers, happy with the bowl	Pip	Best day ever!	
 34	Chapter 1, customers, bowl is a bit off	Pip	I'll trade it at lunch.	
